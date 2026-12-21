@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>DrovVault — உங்க வாழ்க்கை, உங்க பாதுகாப்பு</title>
 <meta name="description" content="DrovVault v1 prototype — private offline-first personal & family life-vault. Demo only, no real data.">
 <meta name="theme-color" content="#2e123b">
@@ -218,6 +218,35 @@ label{font-weight:800;font-size:14px}
 input[type=file]{width:100%;border:2px dashed var(--line);border-radius:15px;padding:12px;background:#fbf9ff;margin:6px 0 13px}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== layout fit: iPhone + Android full coverage (22 Dec 2026) ===== */
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh;overflow-x:hidden}
+.phone{width:100%;height:100dvh;min-height:100dvh}
+@media(min-width:520px){.phone{height:min(92dvh,932px);min-height:0}}
+.topbar{padding:calc(12px + env(safe-area-inset-top)) 16px 10px;gap:10px}
+.brand{flex:1 1 auto;min-width:0}
+.brand h1{font-size:clamp(21px,6vw,24px);white-space:nowrap}
+.brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{flex:0 0 auto}
+.lang-toggle button{padding:8px 11px;font-size:14px}
+.screen{padding:6px 16px calc(96px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.hero{padding:18px}.hero h2{font-size:clamp(21px,6vw,24px)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mod{min-width:0;padding:16px 14px}.mod h3{font-size:clamp(15px,4.4vw,16.5px);overflow-wrap:break-word}
+.lock{padding:calc(14px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));width:100%}
+.lock .logo{width:clamp(68px,19vw,78px);height:clamp(68px,19vw,78px);margin-top:10px}
+.lock h2{font-size:clamp(25px,7vw,27px)}
+.lock p{max-width:340px;width:100%}
+.auth-box{max-width:360px}
+.keypad{grid-template-columns:repeat(3,1fr);width:min(320px,100%);gap:12px}
+.keypad button{height:clamp(56px,15vw,64px);width:100%}
+.pin-dots{gap:12px;margin:22px 0 8px}
+.emg-open{margin-top:22px}
+@media(max-height:700px){.lock .logo{width:60px;height:60px}.keypad button{height:52px}.pin-dots{margin:14px 0 6px}.lock h2{margin:10px 0 4px}}
+.sheet{max-height:92dvh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.set-row{min-width:0}.set-row>span{min-width:0}
+.cloud-status{font-weight:800}
 </style>
 </head>
 <body>
@@ -276,6 +305,8 @@ svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
+<script>window.DROVVAULT_BACKEND={supabaseUrl:"https://pdpngsymiqkysnateljx.supabase.co",supabaseAnonKey:"sb_publishable_8tcP5jJscnZhtdBhx-CE4Q_GqFqmyAq",otpChannel:"email"};</script>
+<script src="sync.js"></script>
 <script>
 "use strict";
 /* ================= i18n ================= */
@@ -714,6 +745,8 @@ function render(){
       <div class="set-row"><span><h4>🔑 ${t("recovery")}</h4><p>${t("recoveryP")}</p></span><b>12</b></div>
       <div class="set-row"><span><h4 style="color:var(--bad)">🗑 ${t("deleteAll")}</h4><p>${t("deleteAllP")}</p></span>
         <button class="btn danger" id="deleteAllBtn">${t("deleteBtn")}</button></div>
+      <div class="set-row"><span><h4>☁️ Cloud Backup / Restore</h4><p class="cloud-status" id="cloudStatus">${lang==="ta"?"Supabase connect ஆயிடுச்சு — check பண்ணுங்க":"Supabase connected — tap check"}</p></span>
+        <button class="btn primary" id="cloudCheckBtn">Check</button></div>
       <div class="legal">${t("legal")}</div>
     </section>`;
   }
@@ -742,6 +775,18 @@ function render(){
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
     a.download="drovvault-demo-backup.dvault"; a.click(); URL.revokeObjectURL(a.href);
     toast(t("backupDone"));
+  };
+  const cc = $("#cloudCheckBtn");
+  if(cc) cc.onclick = async () => {
+    const el=$("#cloudStatus"); el.textContent = lang==="ta"?"Check பண்றேன்…":"Checking…";
+    try{
+      const cfg=window.DROVVAULT_BACKEND;
+      const r=await fetch(cfg.supabaseUrl+"/rest/v1/vault_profiles?select=user_id&limit=1",
+        {headers:{apikey:cfg.supabaseAnonKey,Authorization:"Bearer "+cfg.supabaseAnonKey}});
+      if(r.status===200) el.textContent=lang==="ta"?"✅ Cloud ready — schema run ஆயிடுச்சு":"✅ Cloud ready — schema is live";
+      else if(r.status===404||r.status===400) el.textContent=lang==="ta"?"⚠️ Project connect ஆயிடுச்சு, schema இன்னும் run பண்ணல — SQL Editor-ல schema.sql run பண்ணுங்க":"⚠️ Project connected, schema not run yet — run schema.sql in SQL Editor";
+      else el.textContent=(lang==="ta"?"⚠️ Cloud check: ":"⚠️ Cloud check: ")+r.status;
+    }catch(e){ el.textContent=lang==="ta"?"⚠️ Internet இல்ல / cloud reach ஆகல":"⚠️ No internet / cloud unreachable"; }
   };
   const da = $("#deleteAllBtn");
   if(da) da.onclick = () => {

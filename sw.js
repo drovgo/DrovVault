@@ -1,7 +1,7 @@
 /* DrovVault prototype service worker — offline app shell only.
    Demo data stays on-device; nothing is uploaded. */
-const CACHE = "drovvault-v6";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "drovvault-v7";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./sync.js"];
 self.addEventListener("install", (e) => {
   // Cache each asset separately so one missing file (e.g. a PNG icon
   // not yet uploaded) never blocks the whole offline shell.
