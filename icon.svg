@@ -1,9 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#1c0d26"/><stop offset=".65" stop-color="#4c1d95"/><stop offset="1" stop-color="#7c3aed"/>
-  </linearGradient></defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <rect x="18" y="18" width="476" height="476" rx="98" fill="none" stroke="#d4a017" stroke-width="10" opacity=".8"/>
-  <text x="256" y="348" font-family="system-ui,Arial,sans-serif" font-size="300" font-weight="900" fill="#ffffff" text-anchor="middle">D</text>
-  <circle cx="388" cy="128" r="26" fill="#f3c94c"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DrovVault logo">
+  <title>DrovVault</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b1454"/><stop offset=".48" stop-color="#1c0d26"/><stop offset="1" stop-color="#5b21b6"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9a3"/><stop offset=".42" stop-color="#f3c94c"/><stop offset=".78" stop-color="#d4a017"/><stop offset="1" stop-color="#9a6b08"/>
+    </linearGradient>
+    <linearGradient id="shieldIn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c1d95"/><stop offset=".55" stop-color="#2e123b"/><stop offset="1" stop-color="#170f24"/>
+    </linearGradient>
+    <linearGradient id="dface" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eaff"/><stop offset="1" stop-color="#c9b3f2"/>
+    </linearGradient>
+    <clipPath id="clip"><rect width="512" height="512" rx="112"/></clipPath>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#0d0518" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#tile)"/>
+  <g clip-path="url(#clip)">
+    <ellipse cx="150" cy="52" rx="300" ry="150" fill="#ffffff" opacity=".13"/>
+    <circle cx="452" cy="452" r="190" fill="#7c3aed" opacity=".28"/>
+    <circle cx="70" cy="470" r="120" fill="#f3c94c" opacity=".10"/>
+  </g>
+  <rect x="17" y="17" width="478" height="478" rx="98" fill="none" stroke="url(#gold)" stroke-width="9" opacity=".9"/>
+  <!-- shield: dark extruded edge for 3D depth -->
+  <path d="M256 96 L392 146 V258 C392 354 334 416 256 452 C178 416 120 354 120 258 V146 Z" fill="#0d0518" opacity=".55" transform="translate(0 14)"/>
+  <path d="M256 84 L392 134 V252 C392 348 334 410 256 446 C178 410 120 348 120 252 V134 Z" fill="url(#gold)" filter="url(#soft)"/>
+  <path d="M256 106 L370 148 V250 C370 334 322 388 256 420 C190 388 142 334 142 250 V148 Z" fill="url(#shieldIn)"/>
+  <path d="M256 106 L370 148 V250 C370 334 322 388 256 420 C190 388 142 334 142 250 V148 Z" fill="none" stroke="#ffe9a3" stroke-width="3" opacity=".45"/>
+  <!-- bold D -->
+  <path d="M196 352 V176 h58 c58 0 98 38 98 88 s-40 88-98 88 Z" fill="#12071f" opacity=".5" transform="translate(7 9)"/>
+  <path d="M196 352 V176 h58 c58 0 98 38 98 88 s-40 88-98 88 Z" fill="url(#dface)"/>
+  <path d="M240 216 h12 c34 0 56 20 56 48 s-22 48-56 48 h-12 Z" fill="#241033"/>
+  <!-- keyhole lock in the D counter -->
+  <circle cx="276" cy="252" r="17" fill="url(#gold)"/>
+  <path d="M266 262 h20 l7 34 h-34 Z" fill="url(#gold)"/>
+  <!-- gloss sweep -->
+  <path d="M150 150 C210 118 320 118 368 150 C320 132 210 132 150 150 Z" fill="#ffffff" opacity=".35"/>
 </svg>
