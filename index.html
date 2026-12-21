@@ -194,6 +194,13 @@ label{font-weight:800;font-size:14px}
 .set-row{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fff;border:2px solid var(--line);
   border-radius:18px;padding:15px;margin-bottom:11px}
 .set-row h4{margin:0 0 3px;font-size:15.5px}.set-row p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.auth-box{width:100%;max-width:340px;margin-top:20px;text-align:left}
+.auth-box input{margin:6px 0 12px}
+.otp-demo{background:#fff8e6;border:2px dashed var(--gold);border-radius:15px;padding:12px;text-align:center;font-weight:900;letter-spacing:3px;font-size:22px;margin:8px 0 14px;color:var(--plum)}
+.photo-thumb{width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-top:12px;border:2px solid var(--line);display:block}
+.photo-full{width:100%;border-radius:18px;display:block}
+input[type=file]{width:100%;border:2px dashed var(--line);border-radius:15px;padding:12px;background:#fbf9ff;margin:6px 0 13px}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
@@ -208,6 +215,8 @@ svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
     <div class="logo"><img src="icon.svg?v=dark1" alt="DrovVault logo"></div>
     <h2>Drov<span>Vault</span></h2>
     <p id="lockTag">உங்க முக்கியமான எல்லாம், ஒரே பாதுகாப்பான இடத்துல. PIN போட்டு திறங்க.</p>
+    <div class="auth-box" id="authBox"></div>
+    <div id="pinWrap">
     <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pin-hint" id="pinHint">Demo: எந்த 6 இலக்க PIN-ம் திறக்கும் — கீழ number தொடுங்க</div>
     <div class="keypad" id="keypad">
@@ -224,7 +233,8 @@ svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
       <button type="button" data-key="0" aria-label="0">0</button>
       <button type="button" data-key="⌫" aria-label="Delete">⌫</button>
     </div>
-    <button type="button" class="bio" id="bioBtn">👆 Fingerprint / Face ID-ல திறங்க (demo)</button>
+    <button type="button" class="bio" id="bioBtn">👆 Fingerprint / Face ID-ல திறங்க</button>
+    </div>
     <button type="button" class="emg-open" id="emgOpenBtn">🚨 Emergency Card — unlock இல்லாம பாருங்க</button>
   </section>
 
@@ -245,6 +255,7 @@ svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
   </div>
 </div>
 
+<input type="file" id="photoInput" accept="image/*,application/pdf" hidden>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -255,10 +266,10 @@ const L = {
 ta:{
   brandSub:"உங்க வாழ்க்கை • உங்க பாதுகாப்பு",
   lockTag:"உங்க முக்கியமான எல்லாம், ஒரே பாதுகாப்பான இடத்துல. PIN போட்டு திறங்க.",
-  pinHint:"Demo: எந்த 6 இலக்க PIN-ம் திறக்கும்",
-  bio:"👆 Fingerprint / Face ID-ல திறங்க (demo)",
+  pinHint:"உங்க 6 இலக்க PIN போடுங்க",
+  bio:"👆 Fingerprint / Face ID-ல திறங்க",
   emgOpen:"🚨 Emergency Card — unlock இல்லாம பாருங்க",
-  heroT:"வணக்கம் 👋 உங்க Vault பாதுகாப்பா இருக்கு",
+  heroT:"Hi 👋 உங்க Vault பாதுகாப்பா இருக்கு",
   heroP:"Aadhaar, card, bill, password — எல்லாம் இங்க தான். மறந்தாலும், அவசரத்துலயும் உடனே கிடைக்கும்.",
   chip1:"🔐 Zero-Knowledge", chip2:"📴 Offline-first", chip3:"🚫 விளம்பரம் இல்ல",
   searchPh:"தேடுங்க… Aadhaar, HDFC, bill",
@@ -295,6 +306,34 @@ ta:{
   demoTag:"DEMO", photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty மீதி", days:"நாள்",
   renewed:"Renew பண்ண வேண்டியது", birthday:"🎂 பிறந்தநாள் நினைவூட்டல்",
   searchRes:"தேடல் முடிவு",
+  setupT:"முதல் setup", setupP:"பேர் + mobile number போடுங்க. OTP வரும், அப்புறம் உங்க PIN / password set பண்ணலாம்.",
+  yourName:"உங்க பேர்", mobile:"Mobile Number", sendOtp:"OTP அனுப்புங்க", otpT:"OTP போடுங்க",
+  otpP:"Demo version: SMS இன்னும் இல்ல, அதனால OTP இங்கயே காட்டுறோம். உண்மையான app-ல SMS-ல வரும். OTP save ஆகாது.",
+  verifyOtp:"OTP Confirm பண்ணுங்க", wrongOtp:"OTP தப்பு, மறுபடி பாருங்க", resend:"OTP மறுபடி அனுப்புங்க",
+  setPinT:"PIN / Password set பண்ணுங்க", setPinP:"6 இலக்க PIN — இது தான் உங்க Vault password. மறக்காதீங்க.",
+  newPin:"புது 6 இலக்க PIN", confirmPin:"PIN மறுபடி போடுங்க", pinMismatch:"PIN ரெண்டும் ஒண்ணா இல்ல",
+  finishSetup:"Vault திறங்க", wrongPin:"PIN தப்பு, மறுபடி try பண்ணுங்க",
+  badMobile:"சரியான 10 இலக்க mobile number போடுங்க", needName:"பேர் போடுங்க",
+  faceSetup:"Face ID / Fingerprint on பண்ணுங்க", faceOn:"Face ID / Fingerprint on ஆயிடுச்சு ✓",
+  faceFail:"இந்த phone/browser-ல Face ID setup ஆகல — PIN use பண்ணுங்க",
+  faceNotSet:"Face ID இன்னும் set ஆகல — Settings-ல on பண்ணலாம், இல்ல PIN போடுங்க",
+  photoSaved:"Photo save ஆயிடுச்சு ✓ இந்த phone-லயே இருக்கும்", photoView:"Photo பாருங்க",
+  photoRemove:"Photo நீக்குங்க", addPhoto:"Photo / PDF சேருங்க (optional)",
+  profile:"Profile", changeName:"பேர் மாத்துங்க",
+  setupT:"First setup", setupP:"Enter your name + mobile number. You will get an OTP, then set your PIN / password.",
+  yourName:"Your name", mobile:"Mobile Number", sendOtp:"Send OTP", otpT:"Enter OTP",
+  otpP:"Demo version: no SMS yet, so the OTP is shown here. In the real app it comes by SMS. OTP is never stored.",
+  verifyOtp:"Confirm OTP", wrongOtp:"Wrong OTP, please check", resend:"Resend OTP",
+  setPinT:"Set PIN / Password", setPinP:"6-digit PIN — this is your Vault password. Do not forget it.",
+  newPin:"New 6-digit PIN", confirmPin:"Enter PIN again", pinMismatch:"PINs do not match",
+  finishSetup:"Open Vault", wrongPin:"Wrong PIN, try again",
+  badMobile:"Enter a correct 10-digit mobile number", needName:"Enter your name",
+  faceSetup:"Turn on Face ID / Fingerprint", faceOn:"Face ID / Fingerprint is on ✓",
+  faceFail:"Face ID could not be set up on this phone/browser — use PIN",
+  faceNotSet:"Face ID not set yet — turn it on in Settings, or enter PIN",
+  photoSaved:"Photo saved ✓ stays on this phone", photoView:"View photo",
+  photoRemove:"Remove photo", addPhoto:"Add Photo / PDF (optional)",
+  profile:"Profile", changeName:"Change name",
   mod:{
     govt:["Govt Proofs","Aadhaar, PAN, Ration Card, Licence, RC, Passport"],
     cards:["Cards","Credit / Debit card — CVV மறைச்சு, பாதுகாப்பா"],
@@ -306,10 +345,10 @@ ta:{
 en:{
   brandSub:"Your life • Your safety",
   lockTag:"Everything important, in one safe place. Enter your PIN to open.",
-  pinHint:"Demo: any 6-digit PIN opens it",
-  bio:"👆 Open with Fingerprint / Face ID (demo)",
+  pinHint:"Enter your 6-digit PIN",
+  bio:"👆 Open with Fingerprint / Face ID",
   emgOpen:"🚨 Emergency Card — view without unlocking",
-  heroT:"Hello 👋 Your Vault is safe",
+  heroT:"Hi 👋 Your Vault is safe",
   heroP:"Aadhaar, cards, bills, passwords — all here. Available instantly, even if you forget, even in an emergency.",
   chip1:"🔐 Zero-Knowledge", chip2:"📴 Offline-first", chip3:"🚫 No ads",
   searchPh:"Search… Aadhaar, HDFC, bill",
@@ -358,8 +397,12 @@ en:{
    webviews — never let that kill the whole script (keypad included). */
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  remove(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
+let profile = null;
+try{ profile = JSON.parse(store.get("dv_profile")||"null"); }catch(e){ profile=null; }
+const firstName = () => profile && profile.name ? profile.name.trim().split(/\s+/)[0] : "";
 let lang = store.get("dv_lang") || "ta";
 const t = k => (L[lang][k] ?? k);
 
@@ -414,6 +457,37 @@ let notes = [
 const EMG = {name:"Demo User", blood:"B+", allergies:"Penicillin (demo)", insurance:"POL-000000 (demo)",
   c1:["Family (demo)","90000 00001"], c2:["Friend (demo)","90000 00002"]};
 
+/* ================= local persistence (IndexedDB, on-device only) ================= */
+const idb = {
+  db:null,
+  open(){ return new Promise(res=>{
+    if(!window.indexedDB) return res(null);
+    const r=indexedDB.open("drovvault",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+    r.onsuccess=()=>{ idb.db=r.result; res(r.result); };
+    r.onerror=()=>res(null);
+  });},
+  get(k){ return new Promise(res=>{
+    if(!idb.db){ try{ res(JSON.parse(store.get("dv_"+k)||"null")); }catch(e){ res(null); } return; }
+    const rq=idb.db.transaction("kv").objectStore("kv").get(k);
+    rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null);
+  });},
+  set(k,v){ return new Promise(res=>{
+    if(!idb.db){ store.set("dv_"+k,JSON.stringify(v)); return res(); }
+    const tx=idb.db.transaction("kv","readwrite");
+    tx.objectStore("kv").put(v,k); tx.oncomplete=()=>res(); tx.onerror=()=>res();
+  });},
+  clear(){ return new Promise(res=>{
+    store.remove("dv_state");
+    if(!idb.db) return res();
+    const tx=idb.db.transaction("kv","readwrite");
+    tx.objectStore("kv").clear(); tx.oncomplete=()=>res(); tx.onerror=()=>res();
+  });}
+};
+let saveTimer=null;
+function saveState(){ clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>idb.set("state",{data,notes}),150); }
+
 /* ================= state / helpers ================= */
 let view = {name:"home", mod:null, query:""};
 let pin = "", idleTimer = null;
@@ -460,25 +534,30 @@ function itemHTML(mod, it, i){
   } else if(mod==="govt"){
     actions = `<button class="btn" data-copy="${esc(it.copy||it.sub)}">${t("copy")}</button>
       <button class="btn" data-share="${esc(it.name)}">${t("maskedShare")}</button>
-      <button class="btn" data-photo="1">${t("photoPdf")}</button>`;
+`;
   } else if(mod==="bills"){
-    actions = `<button class="btn" data-photo="1">${t("photoPdf")}</button>
-      <button class="btn" data-share="${esc(it.name)}">${t("share")}</button>`;
+    actions = `<button class="btn" data-share="${esc(it.name)}">${t("share")}</button>`;
   }
+  const photoHTML = it.photo ? (it.photo.startsWith("data:application/pdf")
+    ? `<div class="actions"><a class="btn" style="text-decoration:none" href="${it.photo}" target="_blank" rel="noopener">📄 PDF ${t("photoView")}</a></div>`
+    : `<img class="photo-thumb" src="${it.photo}" alt="${esc(it.name)}" data-viewphoto="${mod}:${i}">`) : "";
   return `<div class="item"><div class="row">
       <span class="ic ${cls}">${ICONS[mod]}</span>
       <span style="flex:1"><h4>${esc(it.name)} <span class="tag">${t("demoTag")}</span></h4>
       <div class="sub">${esc(it.sub||"")}</div>
       ${it.meta&&it.meta.length?`<div class="meta">${it.meta.map(metaTag).join("")}</div>`:""}
-      </span></div>${extra}
+      </span></div>${extra}${photoHTML}
     <div class="actions">${actions}
+      <button class="btn" data-photoitem="${mod}:${i}">${t("photoPdf")}</button>
+      ${it.photo?`<button class="btn" data-viewphoto="${mod}:${i}">${t("photoView")}</button>
+      <button class="btn danger" data-delphoto="${mod}:${i}">${t("photoRemove")}</button>`:""}
       <button class="btn danger" data-del="${mod}:${i}">${t("del")}</button></div></div>`;
 }
 function emergencyHTML(backTo){
   return `<div class="back-row"><button class="back-btn" data-nav="${backTo}">←</button>
     <div><h2>${t("emgT")}</h2><p>${t("emgSub")}</p></div></div>
   <div class="emg">
-    <h2>${esc(EMG.name)} <span class="tag">${t("demoTag")}</span></h2>
+    <h2>${esc((profile&&profile.name)||EMG.name)} <span class="tag">${t("demoTag")}</span></h2>
     <div class="blood">${esc(EMG.blood)}</div>
     <div style="color:var(--muted);font-weight:700">${t("blood")}</div>
     <dl>
@@ -500,6 +579,7 @@ function render(){
   $("#bioBtn").textContent = t("bio");
   $("#emgOpenBtn").textContent = t("emgOpen");
   $("#brandSub").textContent = t("brandSub");
+  if($("#lockScreen").classList.contains("on")) renderAuth();
   const nav = [["home",t("home")],["vault",t("vault")],["notes",t("notes")],["settings",t("settings")]];
   $("#bottomNav").innerHTML = nav.map(([id,label]) =>
     `<button data-nav="${id}" class="${(view.name===id||(id==="vault"&&view.name==="module"))?"on":""}">${ICONS[id]}${label}</button>`).join("");
@@ -518,7 +598,7 @@ function render(){
         (hits.length ? hits.map(([m,it,i])=>itemHTML(m,it,i)).join("") : `<div class="empty">${t("noResult")}</div>`);
     }
     html = `<section class="screen on">
-      <div class="hero"><h2>${t("heroT")}</h2><p>${t("heroP")}</p>
+      <div class="hero"><h2>Hi${firstName()?", "+esc(firstName()):""} 👋</h2><p style="font-weight:800;margin-bottom:4px">${lang==="ta"?"உங்க Vault பாதுகாப்பா இருக்கு":"Your Vault is safe"}</p><p>${t("heroP")}</p>
         <div class="chips"><span class="chip">${t("chip1")}</span><span class="chip">${t("chip2")}</span><span class="chip">${t("chip3")}</span></div></div>
       <div class="search"><input id="searchBox" type="text" placeholder="${t("searchPh")}" value="${esc(view.query)}"></div>
       <div class="reminder"><span style="font-size:20px">⏰</span><span><b>${t("reminderT")}</b> ${t("reminderB")}<br>
@@ -556,6 +636,10 @@ function render(){
       <div class="set-row"><span><h4>🌐 Language / மொழி</h4><p>தமிழ் • English</p></span>
         <span class="lang-toggle"><button data-lang="ta" class="langBtn ${lang==="ta"?"on":""}">தமிழ்</button>
         <button data-lang="en" class="langBtn ${lang==="en"?"on":""}">EN</button></span></div>
+      <div class="set-row"><span><h4>👤 ${t("profile")}</h4><p>${profile?esc(profile.name)+" • ••••••"+esc(String(profile.mobile||"").slice(-4)):""}</p></span>
+        <button class="btn" id="changeNameBtn">${t("changeName")}</button></div>
+      <div class="set-row"><span><h4>👆 Face ID / Fingerprint</h4><p>${store.get("dv_webauthn")?t("faceOn"):t("faceNotSet")}</p></span>
+        <button class="btn primary" id="faceSetupBtn">${t("faceSetup")}</button></div>
       <div class="set-row"><span><h4>🔒 ${t("autoLock")}</h4><p>${t("autoLockP")}</p></span><b>30s</b></div>
       <div class="set-row"><span><h4>💾 ${t("backup")}</h4><p>${t("backupP")}</p></span>
         <button class="btn primary" id="backupBtn">${t("backupBtn")}</button></div>
@@ -574,8 +658,15 @@ function render(){
   if(sn) sn.onclick = () => {
     const title=$("#noteTitle").value.trim(), body=$("#noteBody").value.trim();
     if(!body && !title) return;
-    notes.unshift({title:title||t("notesT"), body}); toast(t("noteSaved")); render();
+    notes.unshift({title:title||t("notesT"), body}); saveState(); toast(t("noteSaved")); render();
   };
+  const cn = $("#changeNameBtn");
+  if(cn) cn.onclick = () => {
+    const n = prompt(t("yourName"), profile?profile.name:"");
+    if(n && n.trim()){ profile.name=n.trim(); store.set("dv_profile",JSON.stringify(profile)); render(); }
+  };
+  const fs = $("#faceSetupBtn");
+  if(fs) fs.onclick = async () => { toast(await registerFace() ? t("faceOn") : t("faceFail")); render(); };
   const bk = $("#backupBtn");
   if(bk) bk.onclick = () => {
     const blob = new Blob([JSON.stringify({app:"DrovVault",demo:true,exported:new Date().toISOString(),data,notes},null,2)],
@@ -588,7 +679,8 @@ function render(){
   if(da) da.onclick = () => {
     if(!confirm(t("confirmDelete"))) return;
     data={govt:[],cards:[],bills:[],logins:[],emergency:[]}; notes=[];
-    toast(t("deletedAll")); view={name:"home",mod:null,query:""}; render();
+    profile=null; ["dv_profile","dv_pin_hash","dv_pin_salt","dv_webauthn"].forEach(k=>store.remove(k));
+    idb.clear(); toast(t("deletedAll")); showLock();
   };
   bindDynamic();
   resetIdle();
@@ -608,12 +700,27 @@ function bindDynamic(){
   });
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.dataset.copy));
   document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>toast("↗ "+b.dataset.share+" — "+t("demoTag")));
-  document.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>toast(t("photoPdf")+" — "+t("demoTag")));
+  document.querySelectorAll("[data-photoitem]").forEach(b=>b.onclick=()=>{
+    photoTarget=b.dataset.photoitem; $("#photoInput").click();
+  });
+  document.querySelectorAll("[data-delphoto]").forEach(b=>b.onclick=()=>{
+    const [mod,i]=b.dataset.delphoto.split(":"); delete data[mod][+i].photo;
+    saveState(); toast(t("deleted")); render();
+  });
+  document.querySelectorAll("[data-viewphoto]").forEach(b=>b.onclick=()=>{
+    const [mod,i]=b.dataset.viewphoto.split(":"); const it=data[mod][+i];
+    if(!it||!it.photo) return;
+    if(it.photo.startsWith("data:application/pdf")){ window.open(it.photo,"_blank"); return; }
+    $("#sheet").innerHTML=`<h3>${esc(it.name)}</h3><p class="sub">${esc(it.sub||"")}</p>
+      <img class="photo-full" src="${it.photo}" alt="${esc(it.name)}">
+      <button class="btn primary block" style="margin-top:14px" id="photoClose">${t("cancel")}</button>`;
+    $("#modal").classList.add("on"); $("#photoClose").onclick=closeModal;
+  });
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
-    const [mod,i]=b.dataset.del.split(":"); data[mod].splice(+i,1); toast(t("deleted")); render();
+    const [mod,i]=b.dataset.del.split(":"); data[mod].splice(+i,1); saveState(); toast(t("deleted")); render();
   });
   document.querySelectorAll("[data-delnote]").forEach(b=>b.onclick=()=>{
-    notes.splice(+b.dataset.delnote,1); toast(t("deleted")); render();
+    notes.splice(+b.dataset.delnote,1); saveState(); toast(t("deleted")); render();
   });
   document.querySelectorAll("[data-cvv]").forEach(b=>b.onclick=()=>{
     const i=b.dataset.cvv, el=$("#cvv-"+i); if(!el) return;
@@ -639,24 +746,174 @@ function openAdd(mod){
     <label>${t("fName")}</label><input type="text" id="addName" placeholder="Five Star Clinic / HDFC Card">
     <label>${t("fDetail")}</label><input type="text" id="addDetail" placeholder="XXXX 1234 / ₹999">
     <label>${t("fDate")}</label><input type="date" id="addDate">
+    <label>${t("addPhoto")}</label><input type="file" id="addPhoto" accept="image/*,application/pdf">
     <button class="btn primary block" id="addSave">${t("save")}</button>
     <button class="btn block" style="margin-top:10px" id="addCancel">${t("cancel")}</button>`;
   $("#modal").classList.add("on");
   $("#addCancel").onclick=closeModal;
-  $("#addSave").onclick=()=>{
+  $("#addSave").onclick=async ()=>{
     const m=$("#addMod").value, name=$("#addName").value.trim();
     if(!name) return;
+    const pf=$("#addPhoto").files[0];
+    const photo = pf ? await fileToData(pf) : null;
     const detail=$("#addDetail").value.trim(), date=$("#addDate").value;
     const sub=[detail,date].filter(Boolean).join(" • ")||t("demoTag");
-    if(m==="cards") data.cards.unshift({name,sub:"Demo User",num:"•••• •••• •••• "+(detail.slice(-4)||"0000"),
-      exp:date?date.slice(5,7)+"/"+date.slice(2,4):"12/28",cvv:"000",meta:[],helpline:"1800 000 0000"});
-    else if(m==="logins") data.logins.unshift({name,sub:detail||name,user:detail||name,pass:"demo-password"});
-    else data[m].unshift({name,sub,meta:[],copy:detail||name});
-    closeModal(); toast(t("saved")); view={name:"module",mod:m,query:""}; render();
+    let item;
+    if(m==="cards") item={name,sub:(profile&&profile.name)||"Demo User",num:"•••• •••• •••• "+(detail.slice(-4)||"0000"),
+      exp:date?date.slice(5,7)+"/"+date.slice(2,4):"12/28",cvv:"000",meta:[],helpline:"1800 000 0000"};
+    else if(m==="logins") item={name,sub:detail||name,user:detail||name,pass:"demo-password"};
+    else item={name,sub,meta:[],copy:detail||name};
+    if(photo) item.photo=photo;
+    data[m].unshift(item);
+    saveState(); closeModal(); toast(photo?t("photoSaved"):t("saved"));
+    view={name:"module",mod:m,query:""}; render();
   };
 }
 function closeModal(){ $("#modal").classList.remove("on"); }
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
+
+
+/* ================= auth: mobile + OTP + PIN/password + Face ID =================
+   Demo honesty: no SMS server yet, OTP is shown on screen and kept only
+   in memory (never stored). PIN is stored as a salted SHA-256 hash.
+   Face ID uses WebAuthn platform authenticator when the phone allows. */
+let authStep = "pin";           // setup | otp | setpin | pin
+let pendingProfile = null, pendingOtp = null, otpExpiry = 0;
+let photoTarget = null;
+async function sha256(txt){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function setPinHash(pinVal){
+  const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  store.set("dv_pin_salt", salt);
+  store.set("dv_pin_hash", await sha256(salt+":"+pinVal));
+}
+async function checkPin(pinVal){
+  const hash = store.get("dv_pin_hash"), salt = store.get("dv_pin_salt");
+  if(!hash) return true; /* legacy demo before PIN was set */
+  return (await sha256(salt+":"+pinVal)) === hash;
+}
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c=>c.charCodeAt(0));
+async function registerFace(){
+  try{
+    if(!window.PublicKeyCredential) return false;
+    const cred = await navigator.credentials.create({publicKey:{
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:"DrovVault", id:location.hostname},
+      user:{id:new TextEncoder().encode((profile&&profile.mobile)||"drovvault-user"),
+            name:(profile&&profile.mobile)||"user", displayName:(profile&&profile.name)||"DrovVault"},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
+      timeout:60000
+    }});
+    if(!cred) return false;
+    store.set("dv_webauthn", b64u(cred.rawId));
+    return true;
+  }catch(e){ return false; }
+}
+async function faceUnlock(){
+  const id = store.get("dv_webauthn");
+  if(!id){ toast(t("faceNotSet")); return; }
+  try{
+    const cred = await navigator.credentials.get({publicKey:{
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rpId: location.hostname,
+      allowCredentials:[{type:"public-key", id:fromB64u(id)}],
+      userVerification:"required", timeout:60000
+    }});
+    if(cred) unlock(); else toast(t("faceFail"));
+  }catch(e){ toast(t("faceFail")); }
+}
+function renderAuth(){
+  const box=$("#authBox"), pinWrap=$("#pinWrap");
+  if(!box) return;
+  const hasAccount = !!(profile && store.get("dv_pin_hash"));
+  if(hasAccount && authStep==="pin"){
+    box.innerHTML = firstName() ? `<p style="text-align:center;font-weight:900;font-size:19px;color:var(--plum)">Hi, ${esc(firstName())} 👋</p>` : "";
+    pinWrap.style.display=""; return;
+  }
+  pinWrap.style.display="none";
+  if(authStep==="setup" || !hasAccount && authStep==="pin"){
+    authStep="setup";
+    box.innerHTML=`<h3 style="margin:0 0 4px">${t("setupT")}</h3><p style="margin:0 0 12px">${t("setupP")}</p>
+      <label>${t("yourName")}</label><input type="text" id="suName" autocomplete="name" placeholder="Mohamed">
+      <label>${t("mobile")}</label><input type="tel" id="suMobile" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="98765 43210">
+      <button type="button" class="btn primary block" id="suSend">${t("sendOtp")}</button>`;
+    $("#suSend").onclick=()=>{
+      const name=$("#suName").value.trim();
+      const mobile=$("#suMobile").value.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
+      if(!name) return toast(t("needName"));
+      if(!/^[6-9]\d{9}$/.test(mobile)) return toast(t("badMobile"));
+      pendingProfile={name,mobile};
+      pendingOtp=String(Math.floor(100000+Math.random()*900000));
+      otpExpiry=Date.now()+5*60*1000;
+      authStep="otp"; renderAuth();
+    };
+  } else if(authStep==="otp"){
+    box.innerHTML=`<h3 style="margin:0 0 4px">${t("otpT")}</h3><p style="margin:0 0 8px">${t("otpP")}</p>
+      <div class="otp-demo">${pendingOtp}</div>
+      <label>OTP</label><input type="tel" id="otpInput" inputmode="numeric" maxlength="6" placeholder="123456">
+      <button type="button" class="btn primary block" id="otpVerify">${t("verifyOtp")}</button>
+      <button type="button" class="btn block" style="margin-top:10px" id="otpResend">${t("resend")}</button>`;
+    $("#otpResend").onclick=()=>{
+      pendingOtp=String(Math.floor(100000+Math.random()*900000));
+      otpExpiry=Date.now()+5*60*1000; renderAuth();
+    };
+    $("#otpVerify").onclick=()=>{
+      if($("#otpInput").value.trim()!==pendingOtp || Date.now()>otpExpiry) return toast(t("wrongOtp"));
+      pendingOtp=null; authStep="setpin"; renderAuth();
+    };
+  } else if(authStep==="setpin"){
+    box.innerHTML=`<h3 style="margin:0 0 4px">${t("setPinT")}</h3><p style="margin:0 0 12px">${t("setPinP")}</p>
+      <label>${t("newPin")}</label><input type="password" id="pin1" inputmode="numeric" maxlength="6" placeholder="••••••">
+      <label>${t("confirmPin")}</label><input type="password" id="pin2" inputmode="numeric" maxlength="6" placeholder="••••••">
+      <button type="button" class="btn primary block" id="pinSave">${t("finishSetup")}</button>
+      <button type="button" class="btn block" style="margin-top:10px" id="faceSave">👆 ${t("faceSetup")}</button>`;
+    const finish=async(withFace)=>{
+      const a=$("#pin1").value.trim(), b=$("#pin2").value.trim();
+      if(!/^\d{6}$/.test(a) || a!==b) return toast(t("pinMismatch"));
+      profile=pendingProfile; store.set("dv_profile",JSON.stringify(profile));
+      await setPinHash(a); authStep="pin";
+      if(withFace) toast(await registerFace() ? t("faceOn") : t("faceFail"));
+      unlock();
+    };
+    $("#pinSave").onclick=()=>finish(false);
+    $("#faceSave").onclick=()=>finish(true);
+  }
+}
+/* photo file -> compressed data URL (images) / data URL (PDF, size-capped) */
+function fileToData(file){
+  return new Promise(res=>{
+    if(file.type==="application/pdf"){
+      if(file.size>2*1024*1024){ toast("PDF 2MB"); return res(null); }
+      const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>res(null);
+      r.readAsDataURL(file); return;
+    }
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const scale=Math.min(1,1200/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");
+      c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg",0.82));
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); res(null); };
+    img.src=url;
+  });
+}
+document.addEventListener("change", async e=>{
+  if(e.target.id!=="photoInput") return;
+  const file=e.target.files[0]; e.target.value="";
+  if(!file || !photoTarget) return;
+  const photo=await fileToData(file);
+  if(!photo) return;
+  const [mod,i]=photoTarget.split(":");
+  if(data[mod] && data[mod][+i]){ data[mod][+i].photo=photo; saveState(); toast(t("photoSaved")); render(); }
+  photoTarget=null;
+});
 
 /* ================= lock / unlock ================= */
 function drawPin(){ document.querySelectorAll("#pinDots i").forEach((d,i)=>d.classList.toggle("full",i<pin.length)); }
@@ -669,7 +926,7 @@ function unlock(){
 function showLock(){
   const app=$("#app"); app.style.display="none";
   $("#lockScreen").classList.add("on");
-  pin=""; drawPin(); render();
+  pin=""; drawPin(); authStep="pin"; render(); renderAuth();
 }
 function resetIdle(){
   clearTimeout(idleTimer);
@@ -686,7 +943,11 @@ function pressKey(k){
   if(k==="⌫") pin=pin.slice(0,-1);
   else if(pin.length<6) pin+=k;
   drawPin();
-  if(pin.length===6) setTimeout(unlock,180);
+  if(pin.length===6) setTimeout(async ()=>{
+    if(await checkPin(pin)) unlock();
+    else{ pin=""; drawPin(); toast(t("wrongPin"));
+      const d=$("#pinDots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake"); }
+  },180);
 }
 function keyFromEvent(e){
   const btn = e.target && e.target.closest ? e.target.closest("[data-key]") : null;
@@ -704,7 +965,7 @@ $("#keypad").addEventListener("click",e=>{
   if(k===lastPointerKey && Date.now() < suppressKeyClickUntil) return;
   pressKey(k);
 });
-$("#bioBtn").onclick=unlock;
+$("#bioBtn").onclick=faceUnlock;
 $("#lockBtn").onclick=showLock;
 $("#emgOpenBtn").onclick=()=>{
   $("#lockScreen").classList.remove("on");
@@ -713,7 +974,13 @@ $("#emgOpenBtn").onclick=()=>{
 };
 function setLang(l){ lang=l; store.set("dv_lang",l); render(); }
 document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
-render(); drawPin();
+(async()=>{
+  await idb.open();
+  const saved=await idb.get("state");
+  if(saved && saved.data){ data=saved.data; notes=saved.notes||notes; }
+  else saveState();
+  render(); drawPin(); renderAuth();
+})();
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
