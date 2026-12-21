@@ -123,21 +123,32 @@
       /* OTP login: channel "email" (free) or "phone" (SMS provider needed).
          Supabase Auth REST: POST /auth/v1/otp then /auth/v1/verify. */
       async sendOtp(id, channel) {
-        const body = channel === "phone" ? { phone: id } : { email: id };
+        const body = channel === "phone"
+          ? { phone: id, create_user: true }
+          : { email: id, create_user: true };
         const r = await fetch(cfg.supabaseUrl + "/auth/v1/otp",
           { method: "POST", headers, body: JSON.stringify(body) });
         if (!r.ok) throw new Error("sendOtp -> " + r.status + " " +
           (await r.text()).slice(0, 160));
       },
       async verifyOtp(id, token, channel) {
-        const body = channel === "phone"
-          ? { phone: id, token, type: "sms" }
-          : { email: id, token, type: "email" };
-        const r = await fetch(cfg.supabaseUrl + "/auth/v1/verify",
-          { method: "POST", headers, body: JSON.stringify(body) });
-        if (!r.ok) throw new Error("verifyOtp -> " + r.status + " " +
-          (await r.text()).slice(0, 160));
-        return r.json(); // { access_token, refresh_token, user: { id, ... } }
+        /* First-time email uses the "Confirm signup" template; later
+           logins use "Magic Link". Both must show {{ .Token }} as a
+           6-digit number (see EMAIL_OTP_GUIDE_TA.md). Try the types
+           in order so either template's number works. */
+        const types = channel === "phone" ? ["sms"] : ["email", "signup", "magiclink"];
+        let lastErr = "";
+        for (const type of types) {
+          const body = channel === "phone"
+            ? { phone: id, token, type }
+            : { email: id, token, type };
+          const r = await fetch(cfg.supabaseUrl + "/auth/v1/verify",
+            { method: "POST", headers, body: JSON.stringify(body) });
+          if (r.ok) return r.json(); // { access_token, refresh_token, user }
+          lastErr = "verifyOtp -> " + r.status + " " +
+            (await r.text()).slice(0, 160);
+        }
+        throw new Error(lastErr);
       },
       async refreshSession(refreshToken) {
         const r = await fetch(cfg.supabaseUrl +
