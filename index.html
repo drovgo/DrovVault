@@ -132,11 +132,11 @@ input,select,textarea{font:inherit;font-size:16px}
 .empty{text-align:center;color:var(--muted);padding:34px 18px;border:2px dashed var(--line);border-radius:20px;background:#fff}
 .note-box{background:#fff;border:2px solid var(--line);border-radius:20px;padding:15px;margin-bottom:12px}
 .note-box h4{margin:0 0 5px}.note-box p{margin:0;color:var(--muted);font-size:14px;line-height:1.6;white-space:pre-wrap}
-textarea,input[type=text],input[type=date],input[type=number],select{
+textarea,input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],input[type=number],select{
   width:100%;border:2px solid var(--line);border-radius:15px;padding:13px 14px;background:#fff;outline:none;margin:6px 0 13px;
 }
 textarea:focus,input:focus,select:focus{border-color:var(--gold)}
-label{font-weight:800;font-size:14px}
+label{display:block;font-weight:800;font-size:14px;text-align:left;margin-top:2px}
 .card-look{
   border-radius:22px;padding:18px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden;
   background:linear-gradient(135deg,#170f24,#4c1d95 60%,#7c3aed);border:2px solid rgba(212,160,23,.6);box-shadow:var(--shadow);
@@ -292,6 +292,17 @@ body{min-height:100dvh;overflow-x:hidden}
 .brand h1{font-size:clamp(25px,6.8vw,29px);line-height:1.1}
 .lock h2 span,.brand h1 span{color:#a87b00}
 .legal b{color:#170f24}
+/* ===== language toggle visible + setup form align (22 Dec 2026) ===== */
+.lang-toggle{border-color:#c9b8ec;box-shadow:0 6px 16px rgba(46,18,59,.14);flex:0 0 auto;background:#fff}
+.lang-toggle button{min-height:40px;padding:9px 14px;font-size:14.5px;line-height:1}
+.lock .lang-toggle{position:sticky;top:0;z-index:30;align-self:flex-end;margin-bottom:8px}
+.auth-box{width:100%;max-width:380px;text-align:left}
+.auth-box h3{text-align:left;font-size:21px}
+.auth-box>p{text-align:left;max-width:none}
+.auth-box label{display:block;text-align:left}
+.auth-box input{display:block;width:100%;min-height:52px;margin:6px 0 14px}
+.topbar .lang-toggle button{padding:8px 10px;font-size:13.5px;min-height:38px}
+@media(max-width:380px){.topbar{gap:8px;padding-left:12px;padding-right:12px}.brand h1{font-size:23px}.logo{width:42px;height:42px}.icon-btn{width:38px;height:38px}}
 </style>
 </head>
 <body>
@@ -299,7 +310,7 @@ body{min-height:100dvh;overflow-x:hidden}
 
   <!-- ===== LOCK SCREEN ===== -->
   <section class="lock on" id="lockScreen">
-    <div class="lang-toggle" style="align-self:flex-end">
+    <div class="lang-toggle" role="group" aria-label="Language / மொழி">
       <button data-lang="ta" class="langBtn">தமிழ்</button><button data-lang="en" class="langBtn">EN</button>
     </div>
     <div class="logo"><img src="icon.svg?v=small1" alt="DrovVault logo"></div>
@@ -1445,6 +1456,7 @@ function openCloudSheet(mode){
    salted SHA-256 hash. Face ID uses WebAuthn when the phone allows. */
 let authStep = "pin";           // setup | otp | password | pin
 let pendingProfile = null; /* memory only; password/PIN never stored */
+let authDraftOtp = ""; /* memory only, so language switch keeps typed OTP */
 let photoTarget = null;
 async function sha256(txt){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
@@ -1511,10 +1523,10 @@ function renderAuth(){
       <label>${t("yourName")}</label><input type="text" id="suName" autocomplete="name" placeholder="Mohamed" value="${esc(p.name||"")}">
       <label>${t("mobile")}</label><input type="tel" id="suMobile" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="98765 43210" value="${esc(p.mobile||"")}">
       <label>Email (${ct("optional","optional")})</label><input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com" value="${esc(p.email||"")}">
-      <label>Password (8+)</label><input type="password" id="suPass" autocomplete="new-password">
-      <label>${ct("Password மறுபடி","Password again")}</label><input type="password" id="suPass2" autocomplete="new-password">
+      <label>Password (8+)</label><input type="password" id="suPass" autocomplete="new-password" value="${esc(p.password||"")}">
+      <label>${ct("Password மறுபடி","Password again")}</label><input type="password" id="suPass2" autocomplete="new-password" value="${esc(p.password2||"")}">
       <label>${ct("6 இலக்க PIN (தினமும் திறக்க)","6-digit PIN (daily opening)")}</label>
-      <input type="password" id="suPin" inputmode="numeric" maxlength="6" placeholder="••••••">
+      <input type="password" id="suPin" inputmode="numeric" maxlength="6" placeholder="••••••" value="${esc(p.pin||"")}">
       <button type="button" class="btn primary block" id="suSend">${t("sendOtp")} →</button>
       <p id="suNote" style="text-align:center;font-weight:800;font-size:13px;color:var(--muted);margin:12px 0 0"></p>`;
     const suNote=()=>{ const has=!!$("#suEmail").value.trim();
@@ -1547,7 +1559,7 @@ function renderAuth(){
     };
   } else if(authStep==="otp"){
     box.innerHTML=`<h3 style="margin:0 0 4px">${t("otpT")}</h3><p style="margin:0 0 8px">${t("otpP")} (${esc(pendingProfile.email)})</p>
-      <label>OTP</label><input type="tel" id="otpInput" inputmode="numeric" maxlength="6" placeholder="123456">
+      <label>OTP</label><input type="tel" id="otpInput" inputmode="numeric" maxlength="6" placeholder="123456" value="${esc(authDraftOtp||"")}">
       <button type="button" class="btn primary block" id="otpVerify">${ct("Confirm — Vault திறங்க","Confirm — open Vault")}</button>
       <button type="button" class="btn block" style="margin-top:10px" id="otpResend">${t("resend")}</button>
       <button type="button" class="btn block" style="margin-top:10px" id="otpBack">${ct("விவரம் மாத்துங்க","Change details")}</button>`;
@@ -1573,9 +1585,9 @@ function renderAuth(){
     box.innerHTML=`<h3 style="margin:0 0 4px">🔐 Password</h3>
       <p style="margin:0 0 12px">${ct("இந்த email-ல ஏற்கனவே Vault இருக்கு. அந்த password போடுங்க — எல்லாம் தானா திரும்ப வரும். OTP மறுபடி வேண்டாம்.",
         "A Vault already exists for this email. Enter its password — everything comes back automatically. No new OTP needed.")}</p>
-      <label>Password</label><input type="password" id="rsPass" autocomplete="current-password">
+      <label>Password</label><input type="password" id="rsPass" autocomplete="current-password" value="${esc((pendingProfile&&pendingProfile.password)||"")}">
       <label>${ct("6 இலக்க PIN (இந்த phone-ல தினமும் திறக்க)","6-digit PIN (daily opening on this phone)")}</label>
-      <input type="password" id="rsPin" inputmode="numeric" maxlength="6" placeholder="••••••">
+      <input type="password" id="rsPin" inputmode="numeric" maxlength="6" placeholder="••••••" value="${esc((pendingProfile&&pendingProfile.pin)||"")}">
       <button type="button" class="btn primary block" id="rsGo">${ct("Vault திறங்க","Open Vault")}</button>`;
     $("#rsGo").onclick=async()=>{
       pendingProfile.password=$("#rsPass").value;
@@ -1782,7 +1794,13 @@ $("#emgOpenBtn").onclick=()=>{
   const app=$("#app"); app.style.display="flex";
   view={name:"emergency",fromLock:true}; render();
 };
-function setLang(l){ lang=l; store.set("dv_lang",l); render(); }
+function captureAuthDraft(){
+  if($("#suName")) pendingProfile={name:$("#suName").value,mobile:$("#suMobile").value,
+    email:$("#suEmail").value,password:$("#suPass").value,password2:$("#suPass2").value,pin:$("#suPin").value};
+  if($("#otpInput")) authDraftOtp=$("#otpInput").value;
+  if($("#rsPass") && pendingProfile){ pendingProfile.password=$("#rsPass").value; pendingProfile.pin=$("#rsPin").value; }
+}
+function setLang(l){ captureAuthDraft(); lang=l; store.set("dv_lang",l); render(); }
 document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 (async()=>{
   await idb.open();
