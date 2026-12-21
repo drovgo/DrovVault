@@ -367,7 +367,7 @@ body{min-height:100dvh;overflow-x:hidden}
 <div class="toast" id="toast"></div>
 <div class="crop-overlay" id="cropOverlay" role="dialog" aria-modal="true"><div class="crop-box" id="cropBox"></div></div>
 
-<script>window.DROVVAULT_BACKEND={supabaseUrl:"https://pdpngsymiqkysnateljx.supabase.co",supabaseAnonKey:"sb_publishable_8tcP5jJscnZhtdBhx-CE4Q_GqFqmyAq",otpChannel:"email"};</script>
+<script>window.DROVVAULT_BACKEND={supabaseUrl:"https://pdpngsymiqkysnateljx.supabase.co",supabaseAnonKey:"sb_publishable_8tcP5jJscnZhtdBhx-CE4Q_GqFqmyAq",otpChannel:"email",emailRedirectTo:"https://drovgo.github.io/DrovVault/"};</script>
 <script src="sync.js"></script>
 <script>
 "use strict";
@@ -420,10 +420,10 @@ ta:{
   photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty மீதி", days:"நாள்",
   renewed:"Renew பண்ண வேண்டியது", birthday:"🎂 பிறந்தநாள் நினைவூட்டல்",
   searchRes:"தேடல் முடிவு",
-  setupT:"Hi 👋 Start பண்ணுங்க", setupP:"பேர் + mobile தான் முக்கியம். Email optional — email கொடுத்தா OTP வரும், cloud save தானா ON ஆகும், uninstall / வேற phone-லயும் எல்லாம் தானா திரும்ப வரும். Email இல்லாட்டி இந்த phone-ல மட்டும் save ஆகும்; அப்புறம் Settings-ல email சேர்க்கலாம்.",
-  yourName:"உங்க பேர்", mobile:"Mobile Number", sendOtp:"OTP அனுப்புங்க", otpT:"OTP போடுங்க",
-  otpP:"Email-ல பெரிய 6 இலக்க OTP number வரும். Link தொட வேண்டாம் — அந்த number-ஐ மட்டும் இங்க போடுங்க.",
-  verifyOtp:"OTP Confirm பண்ணுங்க", wrongOtp:"OTP தப்பு, மறுபடி பாருங்க", resend:"OTP மறுபடி அனுப்புங்க",
+  setupT:"Hi 👋 Start பண்ணுங்க", setupP:"பேர் + mobile தான் முக்கியம். Email optional — email கொடுத்தா Sign in link வரும், cloud save தானா ON ஆகும், uninstall / வேற phone-லயும் எல்லாம் தானா திரும்ப வரும். Email இல்லாட்டி இந்த phone-ல மட்டும் save ஆகும்; அப்புறம் Settings-ல email சேர்க்கலாம்.",
+  yourName:"உங்க பேர்", mobile:"Mobile Number", sendOtp:"Email link அனுப்புங்க", otpT:"Email link தொடுங்க",
+  otpP:"Email-ல Sign in link வரும் — அதை தொடுங்க, DrovVault தானா திறக்கும். Email-ல 6 இலக்க number வந்தா அதை இங்க போடலாம்.",
+  verifyOtp:"OTP Confirm பண்ணுங்க", wrongOtp:"OTP தப்பு, மறுபடி பாருங்க", resend:"Email link மறுபடி அனுப்புங்க",
   setPinT:"Password", setPinP:"6 இலக்க PIN Password ஒண்ணே தான் — தினமும் திறக்கவும், restore-க்கும் அதே. மறக்காதீங்க.",
   newPin:"புது 6 இலக்க PIN", confirmPin:"PIN மறுபடி போடுங்க", pinMismatch:"PIN ரெண்டும் ஒண்ணா இல்ல",
   finishSetup:"Vault திறங்க", wrongPin:"PIN தப்பு, மறுபடி try பண்ணுங்க",
@@ -495,10 +495,10 @@ en:{
   photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty left", days:"days",
   renewed:"Renewal due", birthday:"🎂 Birthday reminder",
   searchRes:"Search results",
-  setupT:"Hi 👋 Get started", setupP:"Name + mobile are the main details. Email is optional — with email you get an OTP, cloud save turns on automatically, and everything returns after uninstall or on another phone. Without email, data saves on this phone only; you can add email later in Settings.",
-  yourName:"Your name", mobile:"Mobile Number", sendOtp:"Send OTP", otpT:"Enter OTP",
-  otpP:"Your email has a big 6-digit OTP number. Do not tap any link — enter that number here.",
-  verifyOtp:"Confirm OTP", wrongOtp:"Wrong OTP, please check", resend:"Resend OTP",
+  setupT:"Hi 👋 Get started", setupP:"Name + mobile are the main details. Email is optional — with email you get a sign-in link, cloud save turns on automatically, and everything returns after uninstall or on another phone. Without email, data saves on this phone only; you can add email later in Settings.",
+  yourName:"Your name", mobile:"Mobile Number", sendOtp:"Send email link", otpT:"Tap the email link",
+  otpP:"Your email has a Sign in link — tap it and DrovVault opens automatically. If the email shows a 6-digit number, you can enter it here instead.",
+  verifyOtp:"Confirm OTP", wrongOtp:"Wrong OTP, please check", resend:"Resend email link",
   setPinT:"Password", setPinP:"One 6-digit PIN Password only — same code for daily opening and restore. Do not forget it.",
   newPin:"New 6-digit PIN", confirmPin:"Enter PIN again", pinMismatch:"PINs do not match",
   finishSetup:"Open Vault", wrongPin:"Wrong PIN, try again",
@@ -1172,6 +1172,46 @@ function saveCloudSession(resp, email){
     expires_at: Date.now() + ((resp.expires_in||3600)*1000) };
   store.set("dv_cloud_session", JSON.stringify(cloud.session));
 }
+/* Magic-link return: Supabase free email sends a Sign in link, not an
+   OTP number (template editing needs custom SMTP). The link lands back
+   here with the session in the URL hash. Save it, clean the URL, and
+   finish the account with the password entered once more — the
+   password itself is never stored anywhere. */
+function savePendingDraft(p){
+  try{ store.set("dv_pending_account", JSON.stringify(
+    {name:p.name||"", mobile:p.mobile||"", email:p.email||""})); }catch(e){}
+}
+function loadPendingDraft(){
+  try{ return JSON.parse(store.get("dv_pending_account")||"null"); }catch(e){ return null; }
+}
+function clearPendingDraft(){ try{ store.remove("dv_pending_account"); }catch(e){} }
+function jwtClaims(token){
+  try{
+    const part=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    return JSON.parse(atob(part + "=".repeat((4-part.length%4)%4)));
+  }catch(e){ return {}; }
+}
+function handleMagicLinkReturn(){
+  const hash=new URLSearchParams((location.hash||"").replace(/^#/,""));
+  const query=new URLSearchParams(location.search||"");
+  const err=hash.get("error_description")||query.get("error_description");
+  const access=hash.get("access_token"), refresh=hash.get("refresh_token");
+  if(!access && !err) return false;
+  history.replaceState(null,"",location.pathname);
+  if(err){ setTimeout(()=>toast(ct("⚠️ Email link காலாவதி — மறுபடி அனுப்புங்க","⚠️ Email link expired — send it again")),600); return false; }
+  const claims=jwtClaims(access);
+  saveCloudSession({access_token:access, refresh_token:refresh,
+    expires_in:Number(hash.get("expires_in")||3600),
+    user:{id:claims.sub, email:claims.email}}, claims.email);
+  const draft=loadPendingDraft();
+  if(draft && draft.email){
+    pendingProfile={name:draft.name, mobile:draft.mobile, email:draft.email,
+      password:"", password2:"", pin:""};
+    authStep="password";
+  }
+  setTimeout(()=>toast(ct("✅ Email confirm ஆயிடுச்சு — password போடுங்க","✅ Email confirmed — enter your password")),600);
+  return true;
+}
 async function cloudClient(){
   if(!cloud.session) throw new Error("no-session");
   if(cloud.session.expires_at && cloud.session.expires_at < Date.now()+60000 && cloud.session.refresh_token){
@@ -1407,8 +1447,8 @@ function openCloudSheet(mode){
   let pending=null;
   function showForm(){
     sheet.innerHTML=`<h3>☁️ ${ct("Cloud Save Setup","Cloud Save Setup")}</h3>
-      <p class="sub">${ct("ஒரே முறை மட்டும். Email OTP confirm பண்ணினா cloud save தானா ON. ஏற்கனவே vault இருந்தா எல்லாம் தானா திரும்ப வரும்.",
-        "One time only. Confirm the email OTP and cloud save turns on automatically. If a vault already exists, everything comes back automatically.")}</p>
+      <p class="sub">${ct("ஒரே முறை மட்டும். Email link தொட்டா cloud save தானா ON. ஏற்கனவே vault இருந்தா எல்லாம் தானா திரும்ப வரும்.",
+        "One time only. Tap the email link and cloud save turns on automatically. If a vault already exists, everything comes back automatically.")}</p>
       <label>${t("yourName")}</label><input type="text" id="clName" autocomplete="name" value="${esc((pending&&pending.name)||(profile&&profile.name)||"")}">
       <label>${t("mobile")}</label><input type="tel" id="clMobile" inputmode="numeric" autocomplete="tel" maxlength="13" value="${esc((pending&&pending.mobile)||(profile&&profile.mobile)||"")}">
       <label>Email (${ct("cloud save-க்கு","for cloud save")})</label><input type="email" id="clEmail" autocomplete="email" placeholder="you@example.com" value="${esc((pending&&pending.email)||(profile&&profile.email)||"")}">
@@ -1422,9 +1462,11 @@ function openCloudSheet(mode){
         email:$("#clEmail").value.trim().toLowerCase(),
         password:$("#clPass").value, password2:$("#clPass2").value, pin:$("#clPass").value.trim()};
       const bad=validAccountFields(pending); if(bad) return toast(bad);
-      if(!pending.email) return toast(ct("Cloud save-க்கு email வேணும் — OTP அங்க தான் வரும்","Cloud save needs an email — the OTP goes there"));
+      if(!pending.email) return toast(ct("Cloud save-க்கு email வேணும் — Sign in link அங்க தான் வரும்","Cloud save needs an email — the sign-in link goes there"));
       $("#clSend").disabled=true;
       try{
+        savePendingDraft(pending);
+        if(cloud.session && cloud.session.email===pending.email){ await finish(); return; }
         await window.DrovVaultSync.client(cloudCfg(),null).sendOtp(pending.email,"email");
         showOtp();
       }catch(e){ $("#clSend").disabled=false; toast(cloudErrText(e)); }
@@ -1438,7 +1480,7 @@ function openCloudSheet(mode){
     wireCancel();
     $("#clResend").onclick=async()=>{
       try{ await window.DrovVaultSync.client(cloudCfg(),null).sendOtp(pending.email,"email");
-        toast(ct("OTP மறுபடி அனுப்பிட்டோம்","OTP sent again")); }
+        toast(ct("Email link மறுபடி அனுப்பிட்டோம்","Email link sent again")); }
       catch(e){ toast(cloudErrText(e)); }
     };
     $("#clVerify").onclick=async()=>{
@@ -1469,7 +1511,7 @@ function openCloudSheet(mode){
   async function finish(){
     try{
       const result=await completeCloudAccount(pending,{fresh:false,setPin:true});
-      pending=null; closeModal(); accountDoneToast(result); render();
+      clearPendingDraft(); pending=null; closeModal(); accountDoneToast(result); render();
     }catch(e){
       if(String(e && e.message)==="wrong-vault-password"){ showPasswordRetry(); return; }
       toast(cloudErrText(e)); throw e;
@@ -1560,7 +1602,7 @@ function renderAuth(){
     const suNote=()=>{ const has=!!$("#suEmail").value.trim();
       $("#suSend").textContent=has?t("sendOtp")+" →":ct("Vault திறங்க →","Open Vault →");
       $("#suNote").textContent=has
-        ? ct("☁️ Email OTP confirm பண்ணினா cloud save தானா ON • Restore தானா நடக்கும்","☁️ Confirm the email OTP and cloud save turns on • Restore is automatic")
+        ? ct("☁️ Email link தொட்டா cloud save தானா ON • Restore தானா நடக்கும்","☁️ Tap the email link and cloud save turns on • Restore is automatic")
         : ct("📱 Email இல்லாம இந்த phone-ல மட்டும் save ஆகும். Uninstall பண்ணா திரும்ப வராது — அப்புறம் Settings-ல email சேர்த்தா cloud save ON ஆகும்.","📱 Without email, data saves on this phone only and will not return after uninstall. Add email later in Settings to turn cloud save on."); };
     $("#suEmail").addEventListener("input",suNote); suNote();
     $("#suSend").onclick=async()=>{
@@ -1581,6 +1623,8 @@ function renderAuth(){
         unlock(); return;
       }
       try{
+        savePendingDraft(pendingProfile);
+        if(cloud.session && cloud.session.email===pendingProfile.email){ await finishFirstAccount(); return; }
         await window.DrovVaultSync.client(cloudCfg(),null).sendOtp(pendingProfile.email,"email");
         authStep="otp"; renderAuth();
       }catch(e){ $("#suSend").disabled=false; toast(cloudErrText(e)); }
@@ -1594,7 +1638,7 @@ function renderAuth(){
     $("#otpBack").onclick=()=>{ authStep="setup"; renderAuth(); };
     $("#otpResend").onclick=async()=>{
       try{ await window.DrovVaultSync.client(cloudCfg(),null).sendOtp(pendingProfile.email,"email");
-        toast(ct("OTP மறுபடி அனுப்பிட்டோம்","OTP sent again")); }
+        toast(ct("Email link மறுபடி அனுப்பிட்டோம்","Email link sent again")); }
       catch(e){ toast(cloudErrText(e)); }
     };
     $("#otpVerify").onclick=async()=>{
@@ -1611,8 +1655,8 @@ function renderAuth(){
     };
   } else if(authStep==="password"){
     box.innerHTML=`<h3 style="margin:0 0 4px">🔐 Password</h3>
-      <p style="margin:0 0 12px">${ct("இந்த email-ல ஏற்கனவே Vault இருக்கு. அந்த password போடுங்க — எல்லாம் தானா திரும்ப வரும். OTP மறுபடி வேண்டாம்.",
-        "A Vault already exists for this email. Enter its password — everything comes back automatically. No new OTP needed.")}</p>
+      <p style="margin:0 0 12px">${ct("Email confirm ஆயிடுச்சு. உங்க 6 இலக்க PIN Password போடுங்க — cloud save ON ஆகும், ஏற்கனவே Vault இருந்தா எல்லாம் தானா திரும்ப வரும்.",
+        "Email confirmed. Enter your 6-digit PIN Password — cloud save turns on, and if a Vault already exists everything comes back automatically.")}</p>
       <label>${ct("6 இலக்க PIN Password","6-digit PIN Password")}</label><input type="password" id="rsPass" inputmode="numeric" autocomplete="current-password" placeholder="••••••" value="${esc((pendingProfile&&pendingProfile.password)||"")}">
       <button type="button" class="btn primary block" id="rsGo">${ct("Vault திறங்க","Open Vault")}</button>`;
     $("#rsGo").onclick=async()=>{
@@ -1632,6 +1676,7 @@ function renderAuth(){
 }
 async function finishFirstAccount(){
   const result=await completeCloudAccount(pendingProfile,{fresh:true,setPin:true});
+  clearPendingDraft();
   pendingProfile=null; authStep="pin";
   accountDoneToast(result);
   unlock();
@@ -1831,6 +1876,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
   const saved=await idb.get("state");
   if(saved && saved.data){ data=saved.data; notes=saved.notes||[]; removeDemoSeed(); }
   else saveState();
+  handleMagicLinkReturn();
   render(); drawPin(); renderAuth();
 })();
 </script>

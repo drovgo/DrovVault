@@ -123,9 +123,12 @@
       /* OTP login: channel "email" (free) or "phone" (SMS provider needed).
          Supabase Auth REST: POST /auth/v1/otp then /auth/v1/verify. */
       async sendOtp(id, channel) {
+        const redirectTo = cfg.emailRedirectTo ||
+          (typeof location !== "undefined" ? location.origin + location.pathname : "");
         const body = channel === "phone"
           ? { phone: id, create_user: true }
-          : { email: id, create_user: true };
+          : { email: id, create_user: true,
+              options: redirectTo ? { email_redirect_to: redirectTo } : undefined };
         const r = await fetch(cfg.supabaseUrl + "/auth/v1/otp",
           { method: "POST", headers, body: JSON.stringify(body) });
         if (!r.ok) throw new Error("sendOtp -> " + r.status + " " +
