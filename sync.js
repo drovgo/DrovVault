@@ -64,20 +64,35 @@
       out.wrapped_dek_recovery = await aesEncrypt(rkek, dekRaw);
     }
     const dek = await subtle.importKey("raw", dekRaw,
-      { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+      { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
     return { profile: out, dek };
   }
   async function unlockVault(password, profile) {
     const kek = await deriveKEK(password, unb64(profile.kdf_salt));
     const dekRaw = await aesDecrypt(kek, profile.wrapped_dek); // throws if wrong
     return subtle.importKey("raw", dekRaw,
-      { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+      { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
   }
   async function unlockWithRecovery(phrase, profile) {
     const kek = await deriveKEK(phrase, unb64(profile.recovery_salt));
     const dekRaw = await aesDecrypt(kek, profile.wrapped_dek_recovery);
     return subtle.importKey("raw", dekRaw,
-      { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+      { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
+  }
+
+  /* Local PIN wrap: lets the daily 6-digit PIN unlock the DEK on this
+     device only. The wrapped blob never leaves the phone. */
+  async function wrapDek(secret, dek) {
+    const salt = getRandom(16);
+    const kek = await deriveKEK(secret, salt);
+    const raw = await subtle.exportKey("raw", dek);
+    return { salt: b64(salt), wrapped: await aesEncrypt(kek, new Uint8Array(raw)) };
+  }
+  async function unwrapDek(secret, wrappedObj) {
+    const kek = await deriveKEK(secret, unb64(wrappedObj.salt));
+    const raw = await aesDecrypt(kek, wrappedObj.wrapped); // throws if wrong
+    return subtle.importKey("raw", raw,
+      { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
   }
 
   /* --- item / file encryption --- */
@@ -99,8 +114,9 @@
       const r = await fetch(rest + path, { method,
         headers: Object.assign({}, headers, extra || {}),
         body: body ? JSON.stringify(body) : undefined });
-      if (!r.ok) throw new Error(method + " " + path + " -> " + r.status);
       const text = await r.text();
+      if (!r.ok) throw new Error(method + " " + path + " -> " + r.status +
+        (text ? " " + text.slice(0, 160) : ""));
       return text ? JSON.parse(text) : null;
     }
     return {
@@ -110,7 +126,8 @@
         const body = channel === "phone" ? { phone: id } : { email: id };
         const r = await fetch(cfg.supabaseUrl + "/auth/v1/otp",
           { method: "POST", headers, body: JSON.stringify(body) });
-        if (!r.ok) throw new Error("sendOtp -> " + r.status);
+        if (!r.ok) throw new Error("sendOtp -> " + r.status + " " +
+          (await r.text()).slice(0, 160));
       },
       async verifyOtp(id, token, channel) {
         const body = channel === "phone"
@@ -118,17 +135,26 @@
           : { email: id, token, type: "email" };
         const r = await fetch(cfg.supabaseUrl + "/auth/v1/verify",
           { method: "POST", headers, body: JSON.stringify(body) });
-        if (!r.ok) throw new Error("verifyOtp -> " + r.status);
-        return r.json(); // { access_token, user: { id, ... } }
+        if (!r.ok) throw new Error("verifyOtp -> " + r.status + " " +
+          (await r.text()).slice(0, 160));
+        return r.json(); // { access_token, refresh_token, user: { id, ... } }
+      },
+      async refreshSession(refreshToken) {
+        const r = await fetch(cfg.supabaseUrl +
+          "/auth/v1/token?grant_type=refresh_token",
+          { method: "POST", headers,
+            body: JSON.stringify({ refresh_token: refreshToken }) });
+        if (!r.ok) throw new Error("refreshSession -> " + r.status);
+        return r.json();
       },
       getProfile: userId =>
         req("GET", "/vault_profiles?user_id=eq." + userId + "&select=*")
           .then(rows => rows[0] || null),
       saveProfile: (userId, profile, displayName) =>
-        req("POST", "/vault_profiles", Object.assign(
+        req("POST", "/vault_profiles?on_conflict=user_id", Object.assign(
           { user_id: userId, display_name: displayName || null }, profile),
           { Prefer: "resolution=merge-duplicates" }),
-      pushItems: rows => req("POST", "/vault_items", rows,
+      pushItems: rows => req("POST", "/vault_items?on_conflict=user_id,client_id", rows,
         { Prefer: "resolution=merge-duplicates" }),
       pullItems: (userId, sinceIso) => req("GET",
         "/vault_items?user_id=eq." + userId +
@@ -155,7 +181,7 @@
     };
   }
 
-  const api = { createVault, unlockVault, unlockWithRecovery,
+  const api = { createVault, unlockVault, unlockWithRecovery, wrapDek, unwrapDek,
     encryptItem, decryptItem, encryptBytes, decryptBytes, client };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.DrovVaultSync = api;

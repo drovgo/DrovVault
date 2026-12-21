@@ -67,3 +67,8 @@ create trigger vault_profiles_touch before update on public.vault_profiles
 drop trigger if exists vault_items_touch on public.vault_items;
 create trigger vault_items_touch before update on public.vault_items
   for each row execute function public.touch_updated_at();
+
+-- Data API grants (RLS above still restricts every row to its owner).
+-- Without these, logged-in users get 401 "permission denied".
+grant select, insert, update, delete on public.vault_profiles to authenticated;
+grant select, insert, update, delete on public.vault_items to authenticated;
