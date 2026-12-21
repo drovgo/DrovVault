@@ -205,6 +205,16 @@ label{font-weight:800;font-size:14px}
 .photo-pair .photo-thumb{margin-top:0;height:150px}
 .photo-pair .pdf-box{height:150px;display:grid;place-items:center;border:2px solid var(--line);border-radius:16px;background:#fbf9ff;font-weight:900;color:var(--plum);text-decoration:none}
 .side-lbl{font-size:12px;font-weight:800;color:var(--muted);margin-top:10px}
+.chiprow{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:800;font-size:13.5px;color:var(--plum)}
+.fchip.on{background:linear-gradient(135deg,#1c0d26,#4c1d95);color:#fff;border-color:rgba(212,160,23,.8)}
+.typegrid{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.photo-choose{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 8px}
+.photo-choose button{border:2px solid var(--line);background:#fbf9ff;border-radius:16px;padding:14px 8px;font-weight:900;color:var(--plum);font-size:15px}
+.photo-choose button:active{border-color:var(--gold);background:#fff8e6}
+.photo-prev{width:100%;max-height:170px;object-fit:cover;border-radius:15px;border:2px solid var(--line);margin:4px 0 10px;display:none}
+.photo-name{font-size:12.5px;color:var(--muted);font-weight:700;margin:-4px 0 10px}
 input[type=file]{width:100%;border:2px dashed var(--line);border-radius:15px;padding:12px;background:#fbf9ff;margin:6px 0 13px}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -262,6 +272,7 @@ svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </div>
 
 <input type="file" id="photoInput" accept="image/*,application/pdf" hidden>
+<input type="file" id="photoInputCam" accept="image/*" capture="environment" hidden>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -306,7 +317,11 @@ ta:{
   emgT:"🚨 Emergency Card", emgSub:"Unlock இல்லாம, யாரும் பாக்கலாம் — இது மட்டும் தான் தெரியும்",
   blood:"Blood Group", allergies:"Allergy", insurance:"Health Insurance Policy",
   contact1:"Emergency Contact 1", contact2:"Emergency Contact 2", name:"பேர்",
-  addT:"புதுசு சேருங்க", addSub:"Demo மட்டும் — இந்த page-ல மட்டும் இருக்கும், எங்கயும் அனுப்பப்படாது",
+  addT:"புதுசு சேருங்க", editT:"Edit பண்ணுங்க", addSub:"உங்க phone-லயே save ஆகும், எங்கயும் அனுப்பப்படாது. Photo மட்டும் கூட போதும் — type பண்ண வேண்டாம்.",
+  fType:"வகை (default-ல இருந்து தேர்ந்தெடுங்க, இல்ல நீங்களே type பண்ணுங்க)", edit:"✏️ Edit",
+  camera:"📷 Camera", gallery:"🖼 Gallery / PDF", takePhoto:"Photo எடுங்க", choosePhoto:"Gallery-ல இருந்து எடுங்க",
+  filterAll:"எல்லாம்", photoOnly:"Photo மட்டும் போதும்", needHeadOrPhoto:"தலைப்பு இல்ல photo — ஒண்ணாவது கொடுங்க",
+  fPass:"Password (இருந்தா)", fCvv:"CVV (demo)", fHelpline:"Bank Helpline (இருந்தா)",
   fName:"பேர் / தலைப்பு", fDetail:"விவரம் (number / குறிப்பு)", fDate:"தேதி / Expiry (இருந்தா)",
   fModule:"எந்த பிரிவு?", save:"Save பண்ணுங்க", cancel:"வேண்டாம்", saved:"Save ஆயிடுச்சு ✓",
   demoTag:"DEMO", photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty மீதி", days:"நாள்",
@@ -372,7 +387,11 @@ en:{
   emgT:"🚨 Emergency Card", emgSub:"Anyone can see this without unlocking — only this, nothing more",
   blood:"Blood Group", allergies:"Allergies", insurance:"Health Insurance Policy",
   contact1:"Emergency Contact 1", contact2:"Emergency Contact 2", name:"Name",
-  addT:"Add new", addSub:"Demo only — stays on this page, sent nowhere",
+  addT:"Add new", editT:"Edit item", addSub:"Saved on your phone only, sent nowhere. Photo alone is enough — typing is optional.",
+  fType:"Type (pick a default, or type your own)", edit:"✏️ Edit",
+  camera:"📷 Camera", gallery:"🖼 Gallery / PDF", takePhoto:"Take photo", choosePhoto:"Choose from gallery",
+  filterAll:"All", photoOnly:"Photo alone is enough", needHeadOrPhoto:"Give a headline or a photo",
+  fPass:"Password (if any)", fCvv:"CVV (demo)", fHelpline:"Bank Helpline (if any)",
   fName:"Name / Title", fDetail:"Detail (number / note)", fDate:"Date / Expiry (if any)",
   fModule:"Which module?", save:"Save", cancel:"Cancel", saved:"Saved ✓",
   demoTag:"DEMO", photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty left", days:"days",
@@ -433,6 +452,18 @@ const MODS = [
   {id:"logins", cls:"c-pink"},
   {id:"emergency", cls:"c-red", wide:true}
 ];
+const TYPE_PRESETS = {
+  govt:["Aadhaar Card","PAN Card","Ration Card","Driving Licence","Vehicle RC","Passport","Voter ID","Birth Certificate","Other"],
+  cards:["Credit Card","Debit Card","Prepaid Card","ATM Card","Other Card"],
+  bills:["Electricity Bill","Water Bill","Phone Bill","Shop Bill","Warranty Card","Insurance","Other Bill"],
+  logins:["Gmail","Bank App","Shopping","Social Media","Work Login","Other Login"]
+};
+function inferType(mod,it){
+  if(it.type) return it.type;
+  const n=(it.name||"").toLowerCase();
+  const hit=(TYPE_PRESETS[mod]||[]).find(tp=>n.includes(tp.toLowerCase().replace(" card",""))||n.includes(tp.toLowerCase()));
+  return hit || (TYPE_PRESETS[mod]||["Other"]).slice(-1)[0];
+}
 let data = {
   govt:[
     {name:"Aadhaar Card", sub:"XXXX XXXX 1234", meta:["masked"], copy:"XXXX XXXX 1234"},
@@ -497,7 +528,7 @@ function saveState(){ clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>idb.set("state",{data,notes}),150); }
 
 /* ================= state / helpers ================= */
-let view = {name:"home", mod:null, query:""};
+let view = {name:"home", mod:null, query:"", filter:"all", typeFilter:"all"};
 let pin = "", idleTimer = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -565,6 +596,7 @@ function itemHTML(mod, it, i){
       <span class="ic ${cls}">${ICONS[mod]}</span>
       <span style="flex:1"><h4>${esc(it.name)} <span class="tag">${t("demoTag")}</span></h4>
       <div class="sub">${esc(it.sub||"")}</div>
+      <div class="meta"><span class="tag">${esc(inferType(mod,it))}</span>${it.date?`<span class="tag">📅 ${esc(it.date)}</span>`:""}</div>
       ${it.meta&&it.meta.length?`<div class="meta">${it.meta.map(metaTag).join("")}</div>`:""}
       </span></div>${extra}${photoHTML}
     <div class="actions">${actions}
@@ -572,6 +604,7 @@ function itemHTML(mod, it, i){
       <button class="btn" data-photoitem="${mod}:${i}:back">${t("backPhoto")}</button>
       ${photoOf(it,"front")?`<button class="btn danger" data-delphoto="${mod}:${i}:front">${t("front")} ${t("del")}</button>`:""}
       ${photoOf(it,"back")?`<button class="btn danger" data-delphoto="${mod}:${i}:back">${t("backSide")} ${t("del")}</button>`:""}
+      <button class="btn" data-edit="${mod}:${i}">${t("edit")}</button>
       <button class="btn danger" data-del="${mod}:${i}">${t("del")}</button></div></div>`;
 }
 function emergencyHTML(backTo){
@@ -611,13 +644,22 @@ function render(){
   } else if(view.name==="home" || view.name==="vault"){
     const q = view.query.trim().toLowerCase();
     let results = "";
-    if(q){
+    const filterChips = `<div class="chiprow">` +
+      [["all",t("filterAll")],["govt",L[lang].mod.govt[0]],["cards",L[lang].mod.cards[0]],
+       ["bills",L[lang].mod.bills[0]],["logins",L[lang].mod.logins[0]]]
+      .map(([id,label])=>`<button class="fchip ${view.filter===id?"on":""}" data-filter="${id}">${label}</button>`).join("") + `</div>`;
+    if(q || view.filter!=="all"){
       const hits = [];
-      ["govt","cards","bills","logins"].forEach(mod =>
-        data[mod].forEach((it,i)=>{ if((it.name+" "+(it.sub||"")).toLowerCase().includes(q)) hits.push([mod,it,i]); }));
-      results = `<h3 class="sec-title">${t("searchRes")} <span>(${hits.length})</span></h3>` +
+      ["govt","cards","bills","logins"].forEach(mod=>{
+        if(view.filter!=="all" && view.filter!==mod) return;
+        data[mod].forEach((it,i)=>{
+          const hay=(it.name+" "+(it.sub||"")+" "+inferType(mod,it)+" "+(it.detail||"")+" "+(it.date||"")).toLowerCase();
+          if(!q || hay.includes(q)) hits.push([mod,it,i]);
+        });
+      });
+      results = filterChips + `<h3 class="sec-title">${t("searchRes")} <span>(${hits.length})</span></h3>` +
         (hits.length ? hits.map(([m,it,i])=>itemHTML(m,it,i)).join("") : `<div class="empty">${t("noResult")}</div>`);
-    }
+    } else results = filterChips;
     html = `<section class="screen on">
       <div class="hero"><h2>Hi${firstName()?", "+esc(firstName()):""} 👋</h2><p style="font-weight:800;margin-bottom:4px">${lang==="ta"?"உங்க Vault பாதுகாப்பா இருக்கு":"Your Vault is safe"}</p><p>${t("heroP")}</p>
         <div class="chips"><span class="chip">${t("chip1")}</span><span class="chip">${t("chip2")}</span><span class="chip">${t("chip3")}</span></div></div>
@@ -636,7 +678,12 @@ function render(){
       <div class="back-row"><button class="back-btn" data-nav="home">←</button>
         <div><h2>${title}</h2><p>${desc}</p></div></div>
       ${mod==="logins"?`<div class="reminder" style="margin:0 0 14px"><span>🛡</span><span>${t("noOtp")}</span></div>`:""}
-      ${data[mod].length ? data[mod].map((it,i)=>itemHTML(mod,it,i)).join("") : `<div class="empty">${t("empty")}</div>`}
+      ${(()=>{ const types=[...new Set(data[mod].map(it=>inferType(mod,it)))];
+        if(types.length<2) return "";
+        return `<div class="chiprow"><button class="fchip ${view.typeFilter==="all"?"on":""}" data-typefilter="all">${t("filterAll")}</button>`+
+          types.map(tp=>`<button class="fchip ${view.typeFilter===tp?"on":""}" data-typefilter="${esc(tp)}">${esc(tp)}</button>`).join("")+`</div>`; })()}
+      ${(()=>{ const list=data[mod].map((it,i)=>[it,i]).filter(([it])=>view.typeFilter==="all"||inferType(mod,it)===view.typeFilter);
+        return list.length ? list.map(([it,i])=>itemHTML(mod,it,i)).join("") : `<div class="empty">${t("empty")}</div>`; })()}
       <button class="btn primary block" data-add="${mod}">${t("add")}</button>
     </section>`;
   } else if(view.name==="notes"){
@@ -710,19 +757,35 @@ function bindDynamic(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
     const dest=b.dataset.nav;
     if(dest==="lock"){ showLock(); return; }
-    view={name:dest,mod:null,query:""}; render();
+    view={name:dest,mod:null,query:"",filter:"all",typeFilter:"all"}; render();
     $("#screens .screen").scrollTop=0;
   });
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{
     const mod=b.dataset.open;
     if(mod==="emergency"){ view={name:"emergency",fromLock:false}; }
-    else view={name:"module",mod,query:""};
+    else view={name:"module",mod,query:"",filter:"all",typeFilter:"all"};
     render();
   });
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.dataset.copy));
   document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>toast("↗ "+b.dataset.share+" — "+t("demoTag")));
+  document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{ view.filter=b.dataset.filter; render(); });
+  document.querySelectorAll("[data-typefilter]").forEach(b=>b.onclick=()=>{ view.typeFilter=b.dataset.typefilter; render(); });
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
+    const [mod,i]=b.dataset.edit.split(":"); openAdd(mod,+i);
+  });
   document.querySelectorAll("[data-photoitem]").forEach(b=>b.onclick=()=>{
-    photoTarget=b.dataset.photoitem; $("#photoInput").click();
+    photoTarget=b.dataset.photoitem;
+    const side=photoTarget.split(":")[2];
+    $("#sheet").innerHTML=`<h3>${side==="back"?t("backPhoto"):t("frontPhoto")}</h3><p class="sub">${t("addSub")}</p>
+      <div class="photo-choose">
+        <button type="button" id="chooseCam">${t("camera")}<br><small>${t("takePhoto")}</small></button>
+        <button type="button" id="chooseGal">${t("gallery")}<br><small>${t("choosePhoto")}</small></button>
+      </div>
+      <button class="btn block" id="chooseCancel">${t("cancel")}</button>`;
+    $("#modal").classList.add("on");
+    $("#chooseCam").onclick=()=>{ closeModal(); $("#photoInputCam").click(); };
+    $("#chooseGal").onclick=()=>{ closeModal(); $("#photoInput").click(); };
+    $("#chooseCancel").onclick=closeModal;
   });
   document.querySelectorAll("[data-delphoto]").forEach(b=>b.onclick=()=>{
     const [mod,i,side]=b.dataset.delphoto.split(":");
@@ -763,38 +826,131 @@ function bindDynamic(){
   document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openAdd(b.dataset.add));
   document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 }
-function openAdd(mod){
+function openAdd(mod, editIndex){
+  const editing = (editIndex!==undefined && editIndex!==null && data[mod] && data[mod][editIndex]) ? data[mod][editIndex] : null;
+  let curMod = mod;
+  let curType = editing ? inferType(mod,editing) : TYPE_PRESETS[mod][0];
+  const picked = {front:null, back:null};   /* File objects chosen in this sheet */
   const opts = ["govt","cards","bills","logins"].map(m=>
     `<option value="${m}" ${m===mod?"selected":""}>${L[lang].mod[m][0]}</option>`).join("");
-  $("#sheet").innerHTML = `<h3>${t("addT")}</h3><p class="sub">${t("addSub")}</p>
+  const initDetail = editing ? (editing.detail ?? (mod==="logins" ? (editing.user||"") :
+    mod==="govt" ? (editing.copy||"") : mod==="cards" ? String(editing.num||"").replace(/\D/g,"").slice(-4) :
+    String(editing.sub||"").split(" • ")[0])) : "";
+  $("#sheet").innerHTML = `<h3>${editing?t("editT"):t("addT")}</h3><p class="sub">${t("addSub")}</p>
     <label>${t("fModule")}</label><select id="addMod">${opts}</select>
-    <label>${t("fName")}</label><input type="text" id="addName" placeholder="Five Star Clinic / HDFC Card">
-    <label>${t("fDetail")}</label><input type="text" id="addDetail" placeholder="XXXX 1234 / ₹999">
-    <label>${t("fDate")}</label><input type="date" id="addDate">
-    <label>${t("addPhoto")} — ${t("front")}</label><input type="file" id="addPhotoFront" accept="image/*,application/pdf">
-    <label>${t("addPhoto")} — ${t("backSide")}</label><input type="file" id="addPhotoBack" accept="image/*,application/pdf">
+    <label>${t("fType")}</label>
+    <div class="typegrid" id="typeGrid"></div>
+    <input type="text" id="addType" value="${esc(curType)}" placeholder="Axis Bank Credit Card">
+    <label>${t("fName")}</label><input type="text" id="addName" value="${editing?esc(editing.name):""}" placeholder="Axis Bank Credit Card / Five Star Clinic">
+    <label>${t("fDetail")}</label><input type="text" id="addDetail" value="${esc(initDetail)}" placeholder="XXXX 1234 / ₹999">
+    <div id="extraFields"></div>
+    <label>${t("fDate")}</label><input type="date" id="addDate" value="${editing&&editing.date?esc(editing.date):""}">
+    <label>${t("frontPhoto")} — ${t("photoOnly")}</label>
+    <div class="photo-choose">
+      <button type="button" data-pick="front:cam">${t("camera")}</button>
+      <button type="button" data-pick="front:gal">${t("gallery")}</button>
+    </div>
+    <img class="photo-prev" id="prevFront" alt=""><div class="photo-name" id="nameFront"></div>
+    <input type="file" id="pickFrontCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="pickFrontGal" accept="image/*,application/pdf" hidden>
+    <label>${t("backPhoto")} — ${t("photoOnly")}</label>
+    <div class="photo-choose">
+      <button type="button" data-pick="back:cam">${t("camera")}</button>
+      <button type="button" data-pick="back:gal">${t("gallery")}</button>
+    </div>
+    <img class="photo-prev" id="prevBack" alt=""><div class="photo-name" id="nameBack"></div>
+    <input type="file" id="pickBackCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="pickBackGal" accept="image/*,application/pdf" hidden>
     <button class="btn primary block" id="addSave">${t("save")}</button>
     <button class="btn block" style="margin-top:10px" id="addCancel">${t("cancel")}</button>`;
   $("#modal").classList.add("on");
+  const nameEl=$("#addName"), typeEl=$("#addType");
+  function drawTypes(){
+    $("#typeGrid").innerHTML = TYPE_PRESETS[curMod].map(tp=>
+      `<button type="button" class="fchip ${tp===curType?"on":""}" data-type="${esc(tp)}">${esc(tp)}</button>`).join("");
+    document.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{
+      const old=curType; curType=b.dataset.type; typeEl.value=curType;
+      if(!nameEl.value.trim() || nameEl.value.trim()===old) nameEl.value = curType==="Other"||curType.startsWith("Other") ? "" : curType;
+      drawTypes();
+    });
+    const ex=$("#extraFields");
+    if(curMod==="logins") ex.innerHTML=`<label>${t("fPass")}</label><input type="text" id="addPass" value="${editing&&mod==="logins"?esc(editing.pass||""):""}" placeholder="••••••••">`;
+    else if(curMod==="cards") ex.innerHTML=`<label>${t("fCvv")}</label><input type="text" id="addCvv" maxlength="4" value="${editing&&mod==="cards"?esc(editing.cvv||""):""}" placeholder="•••">
+      <label>${t("fHelpline")}</label><input type="tel" id="addHelpline" value="${editing&&mod==="cards"?esc(editing.helpline||""):""}" placeholder="1800 000 0000">`;
+    else ex.innerHTML="";
+  }
+  drawTypes();
+  if(!editing && !nameEl.value) nameEl.value = curType;
+  typeEl.addEventListener("input",()=>{ curType=typeEl.value.trim(); drawTypesKeepFocus(); });
+  function drawTypesKeepFocus(){
+    document.querySelectorAll("[data-type]").forEach(b=>b.classList.toggle("on",b.dataset.type===curType));
+  }
+  $("#addMod").onchange=e=>{
+    curMod=e.target.value;
+    if(!TYPE_PRESETS[curMod].includes(curType)){ curType=TYPE_PRESETS[curMod][0]; typeEl.value=curType;
+      if(!editing) nameEl.value=curType; }
+    drawTypes();
+  };
+  document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
+    const [side,kind]=b.dataset.pick.split(":");
+    $("#pick"+(side==="front"?"Front":"Back")+(kind==="cam"?"Cam":"Gal")).click();
+  });
+  [["front","pickFrontCam"],["front","pickFrontGal"],["back","pickBackCam"],["back","pickBackGal"]]
+  .forEach(([side,id])=>{
+    document.getElementById(id).addEventListener("change",e=>{
+      const f=e.target.files[0]; if(!f) return;
+      picked[side]=f;
+      const cap = side==="front"?"Front":"Back";
+      $("#name"+cap).textContent = "✓ "+f.name;
+      const img=$("#prev"+cap);
+      if(f.type.startsWith("image/")){ img.src=URL.createObjectURL(f); img.style.display="block"; }
+      else img.style.display="none";
+    });
+  });
+  /* show existing photos when editing */
+  if(editing){ ["front","back"].forEach(side=>{
+    const ph=photoOf(editing,side), cap=side==="front"?"Front":"Back";
+    if(ph && ph.startsWith("data:image")){ const img=$("#prev"+cap); img.src=ph; img.style.display="block";
+      $("#name"+cap).textContent="✓ "+(side==="front"?t("front"):t("backSide")); }
+  });}
   $("#addCancel").onclick=closeModal;
   $("#addSave").onclick=async ()=>{
-    const m=$("#addMod").value, name=$("#addName").value.trim();
-    if(!name) return;
-    const pfF=$("#addPhotoFront").files[0], pfB=$("#addPhotoBack").files[0];
-    const photoFront = pfF ? await fileToData(pfF) : null;
-    const photoBack = pfB ? await fileToData(pfB) : null;
+    const m=curMod;
+    const type=(typeEl.value.trim()||TYPE_PRESETS[m][0]);
+    let name=nameEl.value.trim();
+    const hasNewPhoto = picked.front||picked.back;
+    const hasOldPhoto = editing && (photoOf(editing,"front")||photoOf(editing,"back"));
+    if(!name && !hasNewPhoto && !hasOldPhoto) return toast(t("needHeadOrPhoto"));
+    if(!name) name = type;                 /* photo-only: headline = type */
     const detail=$("#addDetail").value.trim(), date=$("#addDate").value;
-    const sub=[detail,date].filter(Boolean).join(" • ")||t("demoTag");
+    const photoFront = picked.front ? await fileToData(picked.front) : null;
+    const photoBack  = picked.back  ? await fileToData(picked.back)  : null;
+    const sub=[detail,date].filter(Boolean).join(" • ")||type;
+    const base = editing ? {...editing} : {meta:[]};
     let item;
-    if(m==="cards") item={name,sub:(profile&&profile.name)||"Demo User",num:"•••• •••• •••• "+(detail.slice(-4)||"0000"),
-      exp:date?date.slice(5,7)+"/"+date.slice(2,4):"12/28",cvv:"000",meta:[],helpline:"1800 000 0000"};
-    else if(m==="logins") item={name,sub:detail||name,user:detail||name,pass:"demo-password"};
-    else item={name,sub,meta:[],copy:detail||name};
+    if(m==="cards"){
+      const last4=(detail.replace(/\D/g,"").slice(-4))||String(base.num||"").replace(/\D/g,"").slice(-4)||"0000";
+      item={...base,name,type,detail,date,sub:(profile&&profile.name)||base.sub||"Demo User",
+        num:"•••• •••• •••• "+last4,
+        exp:date?date.slice(5,7)+"/"+date.slice(2,4):(base.exp||"12/28"),
+        cvv:($("#addCvv")&&$("#addCvv").value.trim())||base.cvv||"000",
+        helpline:($("#addHelpline")&&$("#addHelpline").value.trim())||base.helpline||"1800 000 0000",
+        meta:base.meta||[]};
+    } else if(m==="logins"){
+      item={...base,name,type,detail,date,sub:detail||name,user:detail||name,
+        pass:($("#addPass")&&$("#addPass").value)||base.pass||"",meta:base.meta||[]};
+    } else {
+      item={...base,name,type,detail,date,sub,meta:base.meta||[],copy:detail||name};
+    }
     if(photoFront) item.photoFront=photoFront;
     if(photoBack) item.photoBack=photoBack;
-    data[m].unshift(item);
-    saveState(); closeModal(); toast((photoFront||photoBack)?t("photoSaved"):t("saved"));
-    view={name:"module",mod:m,query:""}; render();
+    if(editing){
+      if(m===mod) data[mod][editIndex]=item;
+      else { data[mod].splice(editIndex,1); data[m].unshift(item); }
+    } else data[m].unshift(item);
+    saveState(); closeModal();
+    toast((photoFront||photoBack)?t("photoSaved"):t("saved"));
+    view={name:"module",mod:m,query:"",filter:"all",typeFilter:"all"}; render();
   };
 }
 function closeModal(){ $("#modal").classList.remove("on"); }
@@ -933,7 +1089,7 @@ function fileToData(file){
   });
 }
 document.addEventListener("change", async e=>{
-  if(e.target.id!=="photoInput") return;
+  if(e.target.id!=="photoInput" && e.target.id!=="photoInputCam") return;
   const file=e.target.files[0]; e.target.value="";
   if(!file || !photoTarget) return;
   const photo=await fileToData(file);
@@ -949,7 +1105,7 @@ function unlock(){
   pin=""; drawPin();
   $("#lockScreen").classList.remove("on");
   const app=$("#app"); app.style.display="flex";
-  view={name:"home",mod:null,query:""}; render();
+  view={name:"home",mod:null,query:"",filter:"all",typeFilter:"all"}; render();
 }
 function showLock(){
   const app=$("#app"); app.style.display="none";
