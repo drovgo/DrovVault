@@ -7,8 +7,8 @@
 <meta name="description" content="DrovVault v1 prototype — private offline-first personal & family life-vault. Demo only, no real data.">
 <meta name="theme-color" content="#2e123b">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg?v=dark1" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg?v=dark1">
+<link rel="icon" href="icon.svg?v=small1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg?v=small1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -199,6 +199,12 @@ label{font-weight:800;font-size:14px}
 .otp-demo{background:#fff8e6;border:2px dashed var(--gold);border-radius:15px;padding:12px;text-align:center;font-weight:900;letter-spacing:3px;font-size:22px;margin:8px 0 14px;color:var(--plum)}
 .photo-thumb{width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-top:12px;border:2px solid var(--line);display:block}
 .photo-full{width:100%;border-radius:18px;display:block}
+.photo-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.photo-pair figure{margin:0}
+.photo-pair figcaption{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin-top:5px}
+.photo-pair .photo-thumb{margin-top:0;height:150px}
+.photo-pair .pdf-box{height:150px;display:grid;place-items:center;border:2px solid var(--line);border-radius:16px;background:#fbf9ff;font-weight:900;color:var(--plum);text-decoration:none}
+.side-lbl{font-size:12px;font-weight:800;color:var(--muted);margin-top:10px}
 input[type=file]{width:100%;border:2px dashed var(--line);border-radius:15px;padding:12px;background:#fbf9ff;margin:6px 0 13px}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -212,7 +218,7 @@ svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
     <div class="lang-toggle" style="align-self:flex-end">
       <button data-lang="ta" class="langBtn">தமிழ்</button><button data-lang="en" class="langBtn">EN</button>
     </div>
-    <div class="logo"><img src="icon.svg?v=dark1" alt="DrovVault logo"></div>
+    <div class="logo"><img src="icon.svg?v=small1" alt="DrovVault logo"></div>
     <h2>Drov<span>Vault</span></h2>
     <p id="lockTag">உங்க முக்கியமான எல்லாம், ஒரே பாதுகாப்பான இடத்துல. PIN போட்டு திறங்க.</p>
     <div class="auth-box" id="authBox"></div>
@@ -241,7 +247,7 @@ svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
   <!-- ===== APP ===== -->
   <div id="app" style="display:none;flex:1;flex-direction:column;min-height:0">
     <header class="topbar">
-      <div class="logo"><img src="icon.svg?v=dark1" alt="DrovVault logo"></div>
+      <div class="logo"><img src="icon.svg?v=small1" alt="DrovVault logo"></div>
       <div class="brand"><h1>Drov<span>Vault</span></h1><p id="brandSub"></p></div>
       <div class="top-actions">
         <div class="lang-toggle">
@@ -318,22 +324,9 @@ ta:{
   faceFail:"இந்த phone/browser-ல Face ID setup ஆகல — PIN use பண்ணுங்க",
   faceNotSet:"Face ID இன்னும் set ஆகல — Settings-ல on பண்ணலாம், இல்ல PIN போடுங்க",
   photoSaved:"Photo save ஆயிடுச்சு ✓ இந்த phone-லயே இருக்கும்", photoView:"Photo பாருங்க",
+  front:"முன்பக்கம் (Front)", backSide:"பின்பக்கம் (Back)", frontPhoto:"📷 Front Photo", backPhoto:"📷 Back Photo",
   photoRemove:"Photo நீக்குங்க", addPhoto:"Photo / PDF சேருங்க (optional)",
   profile:"Profile", changeName:"பேர் மாத்துங்க",
-  setupT:"First setup", setupP:"Enter your name + mobile number. You will get an OTP, then set your PIN / password.",
-  yourName:"Your name", mobile:"Mobile Number", sendOtp:"Send OTP", otpT:"Enter OTP",
-  otpP:"Demo version: no SMS yet, so the OTP is shown here. In the real app it comes by SMS. OTP is never stored.",
-  verifyOtp:"Confirm OTP", wrongOtp:"Wrong OTP, please check", resend:"Resend OTP",
-  setPinT:"Set PIN / Password", setPinP:"6-digit PIN — this is your Vault password. Do not forget it.",
-  newPin:"New 6-digit PIN", confirmPin:"Enter PIN again", pinMismatch:"PINs do not match",
-  finishSetup:"Open Vault", wrongPin:"Wrong PIN, try again",
-  badMobile:"Enter a correct 10-digit mobile number", needName:"Enter your name",
-  faceSetup:"Turn on Face ID / Fingerprint", faceOn:"Face ID / Fingerprint is on ✓",
-  faceFail:"Face ID could not be set up on this phone/browser — use PIN",
-  faceNotSet:"Face ID not set yet — turn it on in Settings, or enter PIN",
-  photoSaved:"Photo saved ✓ stays on this phone", photoView:"View photo",
-  photoRemove:"Remove photo", addPhoto:"Add Photo / PDF (optional)",
-  profile:"Profile", changeName:"Change name",
   mod:{
     govt:["Govt Proofs","Aadhaar, PAN, Ration Card, Licence, RC, Passport"],
     cards:["Cards","Credit / Debit card — CVV மறைச்சு, பாதுகாப்பா"],
@@ -385,6 +378,21 @@ en:{
   demoTag:"DEMO", photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty left", days:"days",
   renewed:"Renewal due", birthday:"🎂 Birthday reminder",
   searchRes:"Search results",
+  setupT:"First setup", setupP:"Enter your name + mobile number. You will get an OTP, then set your PIN / password.",
+  yourName:"Your name", mobile:"Mobile Number", sendOtp:"Send OTP", otpT:"Enter OTP",
+  otpP:"Demo version: no SMS yet, so the OTP is shown here. In the real app it comes by SMS. OTP is never stored.",
+  verifyOtp:"Confirm OTP", wrongOtp:"Wrong OTP, please check", resend:"Resend OTP",
+  setPinT:"Set PIN / Password", setPinP:"6-digit PIN — this is your Vault password. Do not forget it.",
+  newPin:"New 6-digit PIN", confirmPin:"Enter PIN again", pinMismatch:"PINs do not match",
+  finishSetup:"Open Vault", wrongPin:"Wrong PIN, try again",
+  badMobile:"Enter a correct 10-digit mobile number", needName:"Enter your name",
+  faceSetup:"Turn on Face ID / Fingerprint", faceOn:"Face ID / Fingerprint is on ✓",
+  faceFail:"Face ID could not be set up on this phone/browser — use PIN",
+  faceNotSet:"Face ID not set yet — turn it on in Settings, or enter PIN",
+  photoSaved:"Photo saved ✓ stays on this phone", photoView:"View photo",
+  front:"Front", backSide:"Back", frontPhoto:"📷 Front Photo", backPhoto:"📷 Back Photo",
+  photoRemove:"Remove photo", addPhoto:"Add Photo / PDF (optional)",
+  profile:"Profile", changeName:"Change name",
   mod:{
     govt:["Govt Proofs","Aadhaar, PAN, Ration Card, Licence, RC, Passport"],
     cards:["Cards","Credit / Debit cards — CVV masked, always safe"],
@@ -496,6 +504,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("on");
   clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200); }
 function copyText(txt){ if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{}); toast(t("copied")); }
+/* Two photos per item: front + back. Old single `photo` becomes front. */
+function photoOf(it,side){ if(!it) return null;
+  return side==="front" ? (it.photoFront||it.photo||null) : (it.photoBack||null); }
+function setPhoto(it,side,val){
+  if(side==="front"){ it.photoFront=val; delete it.photo; } else it.photoBack=val;
+  if(!val){ if(side==="front") delete it.photoFront; else delete it.photoBack; }
+}
 function metaTag(m){
   if(m==="masked") return `<span class="tag ok">🙈 Masked</span>`;
   if(m==="renew") return `<span class="tag warn">⏰ ${t("renewed")}</span>`;
@@ -538,9 +553,14 @@ function itemHTML(mod, it, i){
   } else if(mod==="bills"){
     actions = `<button class="btn" data-share="${esc(it.name)}">${t("share")}</button>`;
   }
-  const photoHTML = it.photo ? (it.photo.startsWith("data:application/pdf")
-    ? `<div class="actions"><a class="btn" style="text-decoration:none" href="${it.photo}" target="_blank" rel="noopener">📄 PDF ${t("photoView")}</a></div>`
-    : `<img class="photo-thumb" src="${it.photo}" alt="${esc(it.name)}" data-viewphoto="${mod}:${i}">`) : "";
+  const sideHTML = side => { const ph=photoOf(it,side); if(!ph) return "";
+    const lbl = side==="front"?t("front"):t("backSide");
+    const inner = ph.startsWith("data:application/pdf")
+      ? `<a class="pdf-box" href="${ph}" target="_blank" rel="noopener">📄 PDF</a>`
+      : `<img class="photo-thumb" src="${ph}" alt="${esc(it.name)} ${lbl}" data-viewphoto="${mod}:${i}:${side}">`;
+    return `<figure>${inner}<figcaption>${lbl}</figcaption></figure>`; };
+  const hasPhoto = photoOf(it,"front")||photoOf(it,"back");
+  const photoHTML = hasPhoto ? `<div class="photo-pair">${sideHTML("front")}${sideHTML("back")}</div>` : "";
   return `<div class="item"><div class="row">
       <span class="ic ${cls}">${ICONS[mod]}</span>
       <span style="flex:1"><h4>${esc(it.name)} <span class="tag">${t("demoTag")}</span></h4>
@@ -548,9 +568,10 @@ function itemHTML(mod, it, i){
       ${it.meta&&it.meta.length?`<div class="meta">${it.meta.map(metaTag).join("")}</div>`:""}
       </span></div>${extra}${photoHTML}
     <div class="actions">${actions}
-      <button class="btn" data-photoitem="${mod}:${i}">${t("photoPdf")}</button>
-      ${it.photo?`<button class="btn" data-viewphoto="${mod}:${i}">${t("photoView")}</button>
-      <button class="btn danger" data-delphoto="${mod}:${i}">${t("photoRemove")}</button>`:""}
+      <button class="btn" data-photoitem="${mod}:${i}:front">${t("frontPhoto")}</button>
+      <button class="btn" data-photoitem="${mod}:${i}:back">${t("backPhoto")}</button>
+      ${photoOf(it,"front")?`<button class="btn danger" data-delphoto="${mod}:${i}:front">${t("front")} ${t("del")}</button>`:""}
+      ${photoOf(it,"back")?`<button class="btn danger" data-delphoto="${mod}:${i}:back">${t("backSide")} ${t("del")}</button>`:""}
       <button class="btn danger" data-del="${mod}:${i}">${t("del")}</button></div></div>`;
 }
 function emergencyHTML(backTo){
@@ -704,15 +725,19 @@ function bindDynamic(){
     photoTarget=b.dataset.photoitem; $("#photoInput").click();
   });
   document.querySelectorAll("[data-delphoto]").forEach(b=>b.onclick=()=>{
-    const [mod,i]=b.dataset.delphoto.split(":"); delete data[mod][+i].photo;
+    const [mod,i,side]=b.dataset.delphoto.split(":");
+    setPhoto(data[mod][+i], side||"front", null);
     saveState(); toast(t("deleted")); render();
   });
   document.querySelectorAll("[data-viewphoto]").forEach(b=>b.onclick=()=>{
-    const [mod,i]=b.dataset.viewphoto.split(":"); const it=data[mod][+i];
-    if(!it||!it.photo) return;
-    if(it.photo.startsWith("data:application/pdf")){ window.open(it.photo,"_blank"); return; }
-    $("#sheet").innerHTML=`<h3>${esc(it.name)}</h3><p class="sub">${esc(it.sub||"")}</p>
-      <img class="photo-full" src="${it.photo}" alt="${esc(it.name)}">
+    const [mod,i,side]=b.dataset.viewphoto.split(":"); const it=data[mod][+i];
+    const ph=photoOf(it,side||"front");
+    if(!it||!ph) return;
+    if(ph.startsWith("data:application/pdf")){ window.open(ph,"_blank"); return; }
+    const other=photoOf(it, side==="back"?"front":"back");
+    $("#sheet").innerHTML=`<h3>${esc(it.name)} — ${side==="back"?t("backSide"):t("front")}</h3><p class="sub">${esc(it.sub||"")}</p>
+      <img class="photo-full" src="${ph}" alt="${esc(it.name)}">
+      ${other&&!other.startsWith("data:application/pdf")?`<p class="side-lbl">${side==="back"?t("front"):t("backSide")}</p><img class="photo-full" src="${other}" alt="${esc(it.name)}">`:""}
       <button class="btn primary block" style="margin-top:14px" id="photoClose">${t("cancel")}</button>`;
     $("#modal").classList.add("on"); $("#photoClose").onclick=closeModal;
   });
@@ -746,7 +771,8 @@ function openAdd(mod){
     <label>${t("fName")}</label><input type="text" id="addName" placeholder="Five Star Clinic / HDFC Card">
     <label>${t("fDetail")}</label><input type="text" id="addDetail" placeholder="XXXX 1234 / ₹999">
     <label>${t("fDate")}</label><input type="date" id="addDate">
-    <label>${t("addPhoto")}</label><input type="file" id="addPhoto" accept="image/*,application/pdf">
+    <label>${t("addPhoto")} — ${t("front")}</label><input type="file" id="addPhotoFront" accept="image/*,application/pdf">
+    <label>${t("addPhoto")} — ${t("backSide")}</label><input type="file" id="addPhotoBack" accept="image/*,application/pdf">
     <button class="btn primary block" id="addSave">${t("save")}</button>
     <button class="btn block" style="margin-top:10px" id="addCancel">${t("cancel")}</button>`;
   $("#modal").classList.add("on");
@@ -754,8 +780,9 @@ function openAdd(mod){
   $("#addSave").onclick=async ()=>{
     const m=$("#addMod").value, name=$("#addName").value.trim();
     if(!name) return;
-    const pf=$("#addPhoto").files[0];
-    const photo = pf ? await fileToData(pf) : null;
+    const pfF=$("#addPhotoFront").files[0], pfB=$("#addPhotoBack").files[0];
+    const photoFront = pfF ? await fileToData(pfF) : null;
+    const photoBack = pfB ? await fileToData(pfB) : null;
     const detail=$("#addDetail").value.trim(), date=$("#addDate").value;
     const sub=[detail,date].filter(Boolean).join(" • ")||t("demoTag");
     let item;
@@ -763,9 +790,10 @@ function openAdd(mod){
       exp:date?date.slice(5,7)+"/"+date.slice(2,4):"12/28",cvv:"000",meta:[],helpline:"1800 000 0000"};
     else if(m==="logins") item={name,sub:detail||name,user:detail||name,pass:"demo-password"};
     else item={name,sub,meta:[],copy:detail||name};
-    if(photo) item.photo=photo;
+    if(photoFront) item.photoFront=photoFront;
+    if(photoBack) item.photoBack=photoBack;
     data[m].unshift(item);
-    saveState(); closeModal(); toast(photo?t("photoSaved"):t("saved"));
+    saveState(); closeModal(); toast((photoFront||photoBack)?t("photoSaved"):t("saved"));
     view={name:"module",mod:m,query:""}; render();
   };
 }
@@ -910,8 +938,8 @@ document.addEventListener("change", async e=>{
   if(!file || !photoTarget) return;
   const photo=await fileToData(file);
   if(!photo) return;
-  const [mod,i]=photoTarget.split(":");
-  if(data[mod] && data[mod][+i]){ data[mod][+i].photo=photo; saveState(); toast(t("photoSaved")); render(); }
+  const [mod,i,side]=photoTarget.split(":");
+  if(data[mod] && data[mod][+i]){ setPhoto(data[mod][+i], side||"front", photo); saveState(); toast(t("photoSaved")); render(); }
   photoTarget=null;
 });
 
