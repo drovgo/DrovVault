@@ -419,7 +419,7 @@ ta:{
   yourName:"உங்க பேர்", mobile:"Mobile Number", sendOtp:"OTP அனுப்புங்க", otpT:"OTP போடுங்க",
   otpP:"உங்க email-க்கு OTP அனுப்பிட்டோம். அந்த 6 இலக்க number-ஐ இங்க போடுங்க. OTP save ஆகாது.",
   verifyOtp:"OTP Confirm பண்ணுங்க", wrongOtp:"OTP தப்பு, மறுபடி பாருங்க", resend:"OTP மறுபடி அனுப்புங்க",
-  setPinT:"Password", setPinP:"Password குறைஞ்சது 8 எழுத்து — மறக்காதீங்க. 6 இலக்க PIN தினமும் சீக்கிரம் திறக்க மட்டும்.",
+  setPinT:"Password", setPinP:"Password குறைஞ்சது 6 எழுத்து — மறக்காதீங்க. 6 இலக்க PIN தினமும் சீக்கிரம் திறக்க மட்டும்.",
   newPin:"புது 6 இலக்க PIN", confirmPin:"PIN மறுபடி போடுங்க", pinMismatch:"PIN ரெண்டும் ஒண்ணா இல்ல",
   finishSetup:"Vault திறங்க", wrongPin:"PIN தப்பு, மறுபடி try பண்ணுங்க",
   badMobile:"சரியான 10 இலக்க mobile number போடுங்க", needName:"பேர் போடுங்க",
@@ -494,7 +494,7 @@ en:{
   yourName:"Your name", mobile:"Mobile Number", sendOtp:"Send OTP", otpT:"Enter OTP",
   otpP:"We sent an OTP to your email. Enter that 6-digit number here. OTP is never stored.",
   verifyOtp:"Confirm OTP", wrongOtp:"Wrong OTP, please check", resend:"Resend OTP",
-  setPinT:"Password", setPinP:"Password at least 8 characters — do not forget it. The 6-digit PIN is only for quick daily opening.",
+  setPinT:"Password", setPinP:"Password at least 6 characters — do not forget it. The 6-digit PIN is only for quick daily opening.",
   newPin:"New 6-digit PIN", confirmPin:"Enter PIN again", pinMismatch:"PINs do not match",
   finishSetup:"Open Vault", wrongPin:"Wrong PIN, try again",
   badMobile:"Enter a correct 10-digit mobile number", needName:"Enter your name",
@@ -1123,7 +1123,7 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal()
 
 
 /* ================= cloud: encrypted backup / restore / sync =================
-   Email OTP (free) = account login. Password (8+) = restore key.
+   Email OTP (free) = account login. Password (6+) = restore key.
    6-digit PIN = daily unlock only; it also unwraps the DEK on this device.
    Server stores AES-256-GCM ciphertext only (see sync.js). */
 const ct = (ta,en) => lang==="ta" ? ta : en;
@@ -1301,8 +1301,8 @@ function validAccountFields(p){
   if(!/^[6-9]\d{9}$/.test(p.mobile)) return t("badMobile");
   if(p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email))
     return ct("Email தப்பா இருக்கு — சரி பண்ணுங்க, இல்ல காலியா விடுங்க (optional)","Email looks wrong — fix it, or leave it empty (optional)");
-  if(!p.password || p.password.length<8 || p.password!==p.password2)
-    return ct("Password 8+ எழுத்து, ரெண்டும் ஒண்ணா இருக்கணும்","Password 8+ characters, both must match");
+  if(!p.password || p.password.length<6 || p.password!==p.password2)
+    return ct("Password 6+ எழுத்து, ரெண்டும் ஒண்ணா இருக்கணும்","Password 6+ characters, both must match");
   if(!/^\d{6}$/.test(p.pin||""))
     return ct("6 இலக்க PIN போடுங்க","Enter a 6-digit PIN");
   return "";
@@ -1379,7 +1379,7 @@ function openCloudSheet(mode){
       <label>${t("yourName")}</label><input type="text" id="clName" autocomplete="name" value="${esc((pending&&pending.name)||(profile&&profile.name)||"")}">
       <label>${t("mobile")}</label><input type="tel" id="clMobile" inputmode="numeric" autocomplete="tel" maxlength="13" value="${esc((pending&&pending.mobile)||(profile&&profile.mobile)||"")}">
       <label>Email (${ct("cloud save-க்கு","for cloud save")})</label><input type="email" id="clEmail" autocomplete="email" placeholder="you@example.com" value="${esc((pending&&pending.email)||(profile&&profile.email)||"")}">
-      <label>Password (8+)</label><input type="password" id="clPass" autocomplete="new-password">
+      <label>Password (6+)</label><input type="password" id="clPass" autocomplete="new-password">
       <label>${ct("Password மறுபடி","Password again")}</label><input type="password" id="clPass2" autocomplete="new-password">
       <label>${ct("உங்க 6 இலக்க PIN","Your 6-digit PIN")}</label><input type="password" id="clPin" inputmode="numeric" maxlength="6">
       <button class="btn primary block" id="clSend">${t("sendOtp")} →</button>${laterBtn}`;
@@ -1523,7 +1523,7 @@ function renderAuth(){
       <label>${t("yourName")}</label><input type="text" id="suName" autocomplete="name" placeholder="Mohamed" value="${esc(p.name||"")}">
       <label>${t("mobile")}</label><input type="tel" id="suMobile" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="98765 43210" value="${esc(p.mobile||"")}">
       <label>Email (${ct("optional","optional")})</label><input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com" value="${esc(p.email||"")}">
-      <label>Password (8+)</label><input type="password" id="suPass" autocomplete="new-password" value="${esc(p.password||"")}">
+      <label>Password (6+)</label><input type="password" id="suPass" autocomplete="new-password" value="${esc(p.password||"")}">
       <label>${ct("Password மறுபடி","Password again")}</label><input type="password" id="suPass2" autocomplete="new-password" value="${esc(p.password2||"")}">
       <label>${ct("6 இலக்க PIN (தினமும் திறக்க)","6-digit PIN (daily opening)")}</label>
       <input type="password" id="suPin" inputmode="numeric" maxlength="6" placeholder="••••••" value="${esc(p.pin||"")}">
