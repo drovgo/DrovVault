@@ -136,6 +136,11 @@ textarea,input[type=text],input[type=tel],input[type=email],input[type=password]
   width:100%;border:2px solid var(--line);border-radius:15px;padding:13px 14px;background:#fff;outline:none;margin:6px 0 13px;
 }
 textarea:focus,input:focus,select:focus{border-color:var(--gold)}
+.pw-wrap{position:relative;margin:6px 0 13px}
+.pw-wrap>input{margin:0!important;padding-right:56px!important}
+.pw-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:46px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--plum2);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pw-eye:active{background:#fff8e6;color:var(--plum)}
+.pw-eye svg{width:24px;height:24px;pointer-events:none}
 label{display:block;font-weight:800;font-size:14px;text-align:left;margin-top:2px}
 .card-look{
   border-radius:22px;padding:18px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden;
@@ -963,6 +968,35 @@ function bindDynamic(){
   });
   document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openAdd(b.dataset.add));
   document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+/* Password / PIN eye: tap to show, tap again to hide. Applies to every
+   password field, including ones rendered later (setup, cloud, restore,
+   login items). Value itself is never stored by this code. */
+const EYE_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+function addPasswordEyes(root){
+  (root||document).querySelectorAll('input[type="password"]:not([data-eye])').forEach(inp=>{
+    inp.dataset.eye="1";
+    const wrap=document.createElement("div"); wrap.className="pw-wrap";
+    inp.parentNode.insertBefore(wrap,inp); wrap.appendChild(inp);
+    const btn=document.createElement("button");
+    btn.type="button"; btn.className="pw-eye"; btn.innerHTML=EYE_OPEN;
+    btn.setAttribute("aria-label","Password காட்டுங்க / Show password");
+    btn.title="Password காட்டுங்க / Show password";
+    btn.addEventListener("click",()=>{
+      const show=inp.type==="password";
+      inp.type=show?"text":"password";
+      btn.innerHTML=show?EYE_OFF:EYE_OPEN;
+      btn.setAttribute("aria-label",show?"Password மறைங்க / Hide password":"Password காட்டுங்க / Show password");
+      btn.title=btn.getAttribute("aria-label");
+      inp.focus({preventScroll:true});
+      try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(e){}
+    });
+    wrap.appendChild(btn);
+  });
+}
+addPasswordEyes(document);
+new MutationObserver(()=>addPasswordEyes(document)).observe(document.body,{childList:true,subtree:true});
+
 }
 function openAdd(mod, editIndex){
   const editing = (editIndex!==undefined && editIndex!==null && data[mod] && data[mod][editIndex]) ? data[mod][editIndex] : null;
@@ -1021,7 +1055,7 @@ function openAdd(mod, editIndex){
       drawTypes();
     });
     const ex=$("#extraFields");
-    if(curMod==="logins") ex.innerHTML=`<label>${t("fPass")}</label><input type="text" id="addPass" value="${editing&&mod==="logins"?esc(editing.pass||""):""}" placeholder="••••••••">`;
+    if(curMod==="logins") ex.innerHTML=`<label>${t("fPass")}</label><input type="password" id="addPass" autocomplete="off" value="${editing&&mod==="logins"?esc(editing.pass||""):""}" placeholder="••••••••">`;
     else if(curMod==="cards") ex.innerHTML=`<label>${t("fCvv")}</label><input type="text" id="addCvv" maxlength="4" value="${editing&&mod==="cards"?esc(editing.cvv||""):""}" placeholder="•••">
       <label>${t("fHelpline")}</label><input type="tel" id="addHelpline" value="${editing&&mod==="cards"?esc(editing.helpline||""):""}" placeholder="1800 000 0000">`;
     else ex.innerHTML="";
