@@ -424,7 +424,7 @@ ta:{
   yourName:"உங்க பேர்", mobile:"Mobile Number", sendOtp:"OTP அனுப்புங்க", otpT:"OTP போடுங்க",
   otpP:"உங்க email-க்கு OTP அனுப்பிட்டோம். அந்த 6 இலக்க number-ஐ இங்க போடுங்க. OTP save ஆகாது.",
   verifyOtp:"OTP Confirm பண்ணுங்க", wrongOtp:"OTP தப்பு, மறுபடி பாருங்க", resend:"OTP மறுபடி அனுப்புங்க",
-  setPinT:"Password", setPinP:"Password குறைஞ்சது 6 எழுத்து — மறக்காதீங்க. 6 இலக்க PIN தினமும் சீக்கிரம் திறக்க மட்டும்.",
+  setPinT:"Password", setPinP:"6 இலக்க PIN Password ஒண்ணே தான் — தினமும் திறக்கவும், restore-க்கும் அதே. மறக்காதீங்க.",
   newPin:"புது 6 இலக்க PIN", confirmPin:"PIN மறுபடி போடுங்க", pinMismatch:"PIN ரெண்டும் ஒண்ணா இல்ல",
   finishSetup:"Vault திறங்க", wrongPin:"PIN தப்பு, மறுபடி try பண்ணுங்க",
   badMobile:"சரியான 10 இலக்க mobile number போடுங்க", needName:"பேர் போடுங்க",
@@ -499,7 +499,7 @@ en:{
   yourName:"Your name", mobile:"Mobile Number", sendOtp:"Send OTP", otpT:"Enter OTP",
   otpP:"We sent an OTP to your email. Enter that 6-digit number here. OTP is never stored.",
   verifyOtp:"Confirm OTP", wrongOtp:"Wrong OTP, please check", resend:"Resend OTP",
-  setPinT:"Password", setPinP:"Password at least 6 characters — do not forget it. The 6-digit PIN is only for quick daily opening.",
+  setPinT:"Password", setPinP:"One 6-digit PIN Password only — same code for daily opening and restore. Do not forget it.",
   newPin:"New 6-digit PIN", confirmPin:"Enter PIN again", pinMismatch:"PINs do not match",
   finishSetup:"Open Vault", wrongPin:"Wrong PIN, try again",
   badMobile:"Enter a correct 10-digit mobile number", needName:"Enter your name",
@@ -1157,8 +1157,9 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal()
 
 
 /* ================= cloud: encrypted backup / restore / sync =================
-   Email OTP (free) = account login. Password (6+) = restore key.
-   6-digit PIN = daily unlock only; it also unwraps the DEK on this device.
+   Email OTP (free) = account login. One 6-digit PIN Password, entered
+   twice at setup = daily keypad unlock + restore key + DEK unwrap.
+   No separate PIN field anywhere.
    Server stores AES-256-GCM ciphertext only (see sync.js). */
 const ct = (ta,en) => lang==="ta" ? ta : en;
 let cloud = { session:null, dek:null, lastSync:0 };
@@ -1335,10 +1336,9 @@ function validAccountFields(p){
   if(!/^[6-9]\d{9}$/.test(p.mobile)) return t("badMobile");
   if(p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email))
     return ct("Email தப்பா இருக்கு — சரி பண்ணுங்க, இல்ல காலியா விடுங்க (optional)","Email looks wrong — fix it, or leave it empty (optional)");
-  if(!p.password || p.password.length<6 || p.password!==p.password2)
-    return ct("Password 6+ எழுத்து, ரெண்டும் ஒண்ணா இருக்கணும்","Password 6+ characters, both must match");
-  if(!/^\d{6}$/.test(p.pin||""))
-    return ct("6 இலக்க PIN போடுங்க","Enter a 6-digit PIN");
+  if(!/^\d{6}$/.test(p.password||"") || p.password!==p.password2)
+    return ct("6 இலக்க PIN Password போடுங்க, ரெண்டும் ஒண்ணா இருக்கணும்","Enter a 6-digit PIN Password, both must match");
+  p.pin = p.password; /* one code only — no separate PIN */
   return "";
 }
 /* The whole account in one step. OTP is already verified and the session
@@ -1363,8 +1363,9 @@ async function completeCloudAccount(p, opts){
   if(opts.fresh) removeDemoSeed();
   profile={name:p.name, mobile:p.mobile, email:p.email};
   store.set("dv_profile",JSON.stringify(profile));
-  if(opts.setPin) await setPinHash(p.pin);
-  await wrapDekForPin(p.pin);
+  p.pin = p.password;
+  if(opts.setPin && /^\d{6}$/.test(p.password)) await setPinHash(p.password);
+  await wrapDekForPin(p.password);
   let changed=0, syncError=null;
   try{ changed=await cloudPullMerge(); await cloudPush(); }
   catch(e){ syncError=e; }
@@ -1385,9 +1386,7 @@ function openCloudSheet(mode){
   if(mode==="unlock"){
     sheet.innerHTML=`<h3>☁️ ${ct("Cloud Sync","Cloud Sync")}</h3>
       <p class="sub">${ct("Password போடுங்க, sync தானா நடக்கும்.","Enter your password and sync runs automatically.")}</p>
-      <label>Password</label><input type="password" id="clPass" autocomplete="current-password">
-      <label>${ct("உங்க 6 இலக்க PIN","Your 6-digit PIN")}</label>
-      <input type="password" id="clPin" inputmode="numeric" maxlength="6">
+      <label>${ct("6 இலக்க PIN Password","6-digit PIN Password")}</label><input type="password" id="clPass" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
       <button class="btn primary block" id="clGo">${ct("Sync பண்ணுங்க","Sync")}</button>${laterBtn}`;
     $("#modal").classList.add("on"); wireCancel();
     $("#clGo").onclick=async()=>{
@@ -1396,7 +1395,7 @@ function openCloudSheet(mode){
         const prof=await c.getProfile(cloud.session.user_id);
         if(!prof) return toast(ct("Cloud vault இன்னும் இல்ல","No cloud vault yet"));
         cloud.dek=await window.DrovVaultSync.unlockVault($("#clPass").value, prof);
-        if(await checkPin($("#clPin").value.trim())) await wrapDekForPin($("#clPin").value.trim());
+        if(/^\d{6}$/.test($("#clPass").value.trim())){ await setPinHash($("#clPass").value.trim()); await wrapDekForPin($("#clPass").value.trim()); }
         await cloudSyncNow(); closeModal();
         toast(ct("✅ Cloud sync முடிஞ்சது","✅ Cloud sync done")); render();
       }catch(e){ toast(/401|403|permission/.test(String(e.message))?cloudErrText(e)
@@ -1413,19 +1412,17 @@ function openCloudSheet(mode){
       <label>${t("yourName")}</label><input type="text" id="clName" autocomplete="name" value="${esc((pending&&pending.name)||(profile&&profile.name)||"")}">
       <label>${t("mobile")}</label><input type="tel" id="clMobile" inputmode="numeric" autocomplete="tel" maxlength="13" value="${esc((pending&&pending.mobile)||(profile&&profile.mobile)||"")}">
       <label>Email (${ct("cloud save-க்கு","for cloud save")})</label><input type="email" id="clEmail" autocomplete="email" placeholder="you@example.com" value="${esc((pending&&pending.email)||(profile&&profile.email)||"")}">
-      <label>Password (6+)</label><input type="password" id="clPass" autocomplete="new-password">
-      <label>${ct("Password மறுபடி","Password again")}</label><input type="password" id="clPass2" autocomplete="new-password">
-      <label>${ct("உங்க 6 இலக்க PIN","Your 6-digit PIN")}</label><input type="password" id="clPin" inputmode="numeric" maxlength="6">
+      <label>${ct("6 இலக்க PIN Password","6-digit PIN Password")}</label><input type="password" id="clPass" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••••">
+      <label>${ct("6 இலக்க PIN Password மறுபடி","6-digit PIN Password again")}</label><input type="password" id="clPass2" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••••">
       <button class="btn primary block" id="clSend">${t("sendOtp")} →</button>${laterBtn}`;
     $("#modal").classList.add("on"); wireCancel();
     $("#clSend").onclick=async()=>{
       pending={name:$("#clName").value.trim(),
         mobile:$("#clMobile").value.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,""),
         email:$("#clEmail").value.trim().toLowerCase(),
-        password:$("#clPass").value, password2:$("#clPass2").value, pin:$("#clPin").value.trim()};
+        password:$("#clPass").value, password2:$("#clPass2").value, pin:$("#clPass").value.trim()};
       const bad=validAccountFields(pending); if(bad) return toast(bad);
       if(!pending.email) return toast(ct("Cloud save-க்கு email வேணும் — OTP அங்க தான் வரும்","Cloud save needs an email — the OTP goes there"));
-      if(!(await checkPin(pending.pin))) return toast(t("wrongPin"));
       $("#clSend").disabled=true;
       try{
         await window.DrovVaultSync.client(cloudCfg(),null).sendOtp(pending.email,"email");
@@ -1458,14 +1455,12 @@ function openCloudSheet(mode){
     sheet.innerHTML=`<h3>🔐 Password</h3>
       <p class="sub">${ct("இந்த email-ல ஏற்கனவே Vault இருக்கு. அந்த password போடுங்க — எல்லாம் தானா திரும்ப வரும். OTP மறுபடி வேண்டாம்.",
         "A Vault already exists for this email. Enter its password — everything comes back automatically. No new OTP needed.")}</p>
-      <label>Password</label><input type="password" id="clPass" autocomplete="current-password">
-      <label>${ct("உங்க 6 இலக்க PIN","Your 6-digit PIN")}</label><input type="password" id="clPin" inputmode="numeric" maxlength="6">
+      <label>${ct("6 இலக்க PIN Password","6-digit PIN Password")}</label><input type="password" id="clPass" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
       <button class="btn primary block" id="clRetry">${ct("Vault திறங்க","Open Vault")}</button>${laterBtn}`;
     wireCancel();
     $("#clRetry").onclick=async()=>{
       pending.password=$("#clPass").value; pending.password2=pending.password;
-      pending.pin=$("#clPin").value.trim();
-      if(!(await checkPin(pending.pin))) return toast(t("wrongPin"));
+      pending.pin=pending.password;
       $("#clRetry").disabled=true;
       try{ await finish(); }
       catch(e){ $("#clRetry").disabled=false; }
@@ -1473,7 +1468,7 @@ function openCloudSheet(mode){
   }
   async function finish(){
     try{
-      const result=await completeCloudAccount(pending,{fresh:false,setPin:false});
+      const result=await completeCloudAccount(pending,{fresh:false,setPin:true});
       pending=null; closeModal(); accountDoneToast(result); render();
     }catch(e){
       if(String(e && e.message)==="wrong-vault-password"){ showPasswordRetry(); return; }
@@ -1484,9 +1479,10 @@ function openCloudSheet(mode){
 }
 
 /* ================= auth: one simple account =================
-   Name + mobile (main) + email (optional) + password + PIN first. With email: OTP; without: phone only, add email later.
-   OTP. Cloud save is default; an existing vault restores automatically.
-   Password/PIN stay in memory only during setup; PIN is stored as a
+   Name + mobile (main) + email (optional) + 6-digit PIN Password twice.
+   With email: OTP; without: phone only, add email later. Cloud save is
+   default; an existing vault restores automatically. The same code is
+   the daily keypad PIN. It stays in memory only during setup; stored as a
    salted SHA-256 hash. Face ID uses WebAuthn when the phone allows. */
 let authStep = "pin";           // setup | otp | password | pin
 let pendingProfile = null; /* memory only; password/PIN never stored */
@@ -1557,10 +1553,8 @@ function renderAuth(){
       <label>${t("yourName")}</label><input type="text" id="suName" autocomplete="name" placeholder="Mohamed" value="${esc(p.name||"")}">
       <label>${t("mobile")}</label><input type="tel" id="suMobile" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="98765 43210" value="${esc(p.mobile||"")}">
       <label>Email (${ct("optional","optional")})</label><input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com" value="${esc(p.email||"")}">
-      <label>Password (6+)</label><input type="password" id="suPass" autocomplete="new-password" value="${esc(p.password||"")}">
-      <label>${ct("Password மறுபடி","Password again")}</label><input type="password" id="suPass2" autocomplete="new-password" value="${esc(p.password2||"")}">
-      <label>${ct("6 இலக்க PIN (தினமும் திறக்க)","6-digit PIN (daily opening)")}</label>
-      <input type="password" id="suPin" inputmode="numeric" maxlength="6" placeholder="••••••" value="${esc(p.pin||"")}">
+      <label>${ct("6 இலக்க PIN Password","6-digit PIN Password")}</label><input type="password" id="suPass" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••••" value="${esc(p.password||"")}">
+      <label>${ct("6 இலக்க PIN Password மறுபடி","6-digit PIN Password again")}</label><input type="password" id="suPass2" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••••" value="${esc(p.password2||"")}">
       <button type="button" class="btn primary block" id="suSend">${t("sendOtp")} →</button>
       <p id="suNote" style="text-align:center;font-weight:800;font-size:13px;color:var(--muted);margin:12px 0 0"></p>`;
     const suNote=()=>{ const has=!!$("#suEmail").value.trim();
@@ -1573,7 +1567,7 @@ function renderAuth(){
       pendingProfile={name:$("#suName").value.trim(),
         mobile:$("#suMobile").value.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,""),
         email:$("#suEmail").value.trim().toLowerCase(),
-        password:$("#suPass").value, password2:$("#suPass2").value, pin:$("#suPin").value.trim()};
+        password:$("#suPass").value, password2:$("#suPass2").value, pin:$("#suPass").value.trim()};
       const bad=validAccountFields(pendingProfile); if(bad) return toast(bad);
       $("#suSend").disabled=true;
       if(!pendingProfile.email){
@@ -1581,7 +1575,7 @@ function renderAuth(){
            only for now, cloud save can be added later in Settings. */
         profile={name:pendingProfile.name,mobile:pendingProfile.mobile,email:""};
         store.set("dv_profile",JSON.stringify(profile));
-        await setPinHash(pendingProfile.pin);
+        await setPinHash(pendingProfile.password);
         removeDemoSeed(); pendingProfile=null; authStep="pin";
         toast(ct("✅ Vault ready — இந்த phone-ல save ஆகும்","✅ Vault ready — saved on this phone"));
         unlock(); return;
@@ -1619,16 +1613,12 @@ function renderAuth(){
     box.innerHTML=`<h3 style="margin:0 0 4px">🔐 Password</h3>
       <p style="margin:0 0 12px">${ct("இந்த email-ல ஏற்கனவே Vault இருக்கு. அந்த password போடுங்க — எல்லாம் தானா திரும்ப வரும். OTP மறுபடி வேண்டாம்.",
         "A Vault already exists for this email. Enter its password — everything comes back automatically. No new OTP needed.")}</p>
-      <label>Password</label><input type="password" id="rsPass" autocomplete="current-password" value="${esc((pendingProfile&&pendingProfile.password)||"")}">
-      <label>${ct("6 இலக்க PIN (இந்த phone-ல தினமும் திறக்க)","6-digit PIN (daily opening on this phone)")}</label>
-      <input type="password" id="rsPin" inputmode="numeric" maxlength="6" placeholder="••••••" value="${esc((pendingProfile&&pendingProfile.pin)||"")}">
+      <label>${ct("6 இலக்க PIN Password","6-digit PIN Password")}</label><input type="password" id="rsPass" inputmode="numeric" autocomplete="current-password" placeholder="••••••" value="${esc((pendingProfile&&pendingProfile.password)||"")}">
       <button type="button" class="btn primary block" id="rsGo">${ct("Vault திறங்க","Open Vault")}</button>`;
     $("#rsGo").onclick=async()=>{
       pendingProfile.password=$("#rsPass").value;
       pendingProfile.password2=pendingProfile.password;
-      pendingProfile.pin=$("#rsPin").value.trim();
-      if(!/^\d{6}$/.test(pendingProfile.pin))
-        return toast(ct("6 இலக்க PIN போடுங்க","Enter a 6-digit PIN"));
+      pendingProfile.pin=pendingProfile.password;
       $("#rsGo").disabled=true;
       try{ await finishFirstAccount(); }
       catch(e){
@@ -1830,9 +1820,9 @@ $("#emgOpenBtn").onclick=()=>{
 };
 function captureAuthDraft(){
   if($("#suName")) pendingProfile={name:$("#suName").value,mobile:$("#suMobile").value,
-    email:$("#suEmail").value,password:$("#suPass").value,password2:$("#suPass2").value,pin:$("#suPin").value};
+    email:$("#suEmail").value,password:$("#suPass").value,password2:$("#suPass2").value,pin:$("#suPass").value};
   if($("#otpInput")) authDraftOtp=$("#otpInput").value;
-  if($("#rsPass") && pendingProfile){ pendingProfile.password=$("#rsPass").value; pendingProfile.pin=$("#rsPin").value; }
+  if($("#rsPass") && pendingProfile){ pendingProfile.password=$("#rsPass").value; pendingProfile.pin=$("#rsPass").value; }
 }
 function setLang(l){ captureAuthDraft(); lang=l; store.set("dv_lang",l); render(); }
 document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
