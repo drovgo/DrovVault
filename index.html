@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>DrovVault — உங்க வாழ்க்கை, உங்க பாதுகாப்பு</title>
-<meta name="description" content="DrovVault v1 prototype — private offline-first personal & family life-vault. Demo only, no real data.">
+<meta name="description" content="DrovVault — private personal & family life-vault. Encrypted cloud save, restore on any phone.">
 <meta name="theme-color" content="#2e123b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=small1" type="image/svg+xml">
@@ -196,7 +196,6 @@ label{font-weight:800;font-size:14px}
 .set-row h4{margin:0 0 3px;font-size:15.5px}.set-row p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .auth-box{width:100%;max-width:340px;margin-top:20px;text-align:left}
 .auth-box input{margin:6px 0 12px}
-.otp-demo{background:#fff8e6;border:2px dashed var(--gold);border-radius:15px;padding:12px;text-align:center;font-weight:900;letter-spacing:3px;font-size:22px;margin:8px 0 14px;color:var(--plum)}
 .photo-thumb{width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-top:12px;border:2px solid var(--line);display:block}
 .photo-full{width:100%;border-radius:18px;display:block}
 .photo-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -277,6 +276,22 @@ body{min-height:100dvh;overflow-x:hidden}
 .switch.on{background:linear-gradient(135deg,#1c0d26,#4c1d95);border-color:rgba(212,160,23,.8)}
 .switch.on:after{left:27px;background:var(--gold)}
 .crop-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:12px}
+
+/* ===== center align + brand name (22 Dec 2026, Mohamed) ===== */
+.lock{align-items:center;text-align:center}
+.lock .lang-toggle{align-self:flex-end}
+#pinWrap{width:min(340px,100%);display:flex;flex-direction:column;align-items:center;margin:0 auto}
+.pin-dots{justify-content:center;width:100%;margin-left:auto;margin-right:auto}
+.pin-hint{text-align:center;width:100%}
+.keypad{width:100%;margin-left:auto;margin-right:auto}
+.bio{text-align:center;width:100%}
+.auth-box{margin-left:auto;margin-right:auto}
+.auth-box h3{text-align:center}
+.lock h2,.brand h1{font-weight:900;color:#170f24;letter-spacing:-.02em}
+.lock h2{font-size:clamp(34px,9.5vw,40px);line-height:1.1}
+.brand h1{font-size:clamp(25px,6.8vw,29px);line-height:1.1}
+.lock h2 span,.brand h1 span{color:#a87b00}
+.legal b{color:#170f24}
 </style>
 </head>
 <body>
@@ -293,7 +308,7 @@ body{min-height:100dvh;overflow-x:hidden}
     <div class="auth-box" id="authBox"></div>
     <div id="pinWrap">
     <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="pin-hint" id="pinHint">Demo: எந்த 6 இலக்க PIN-ம் திறக்கும் — கீழ number தொடுங்க</div>
+    <div class="pin-hint" id="pinHint">உங்க 6 இலக்க PIN போடுங்க</div>
     <div class="keypad" id="keypad">
       <button type="button" data-key="1" aria-label="1">1</button>
       <button type="button" data-key="2" aria-label="2">2</button>
@@ -351,8 +366,8 @@ ta:{
   heroT:"Hi 👋 உங்க Vault பாதுகாப்பா இருக்கு",
   heroP:"Aadhaar, card, bill, password — எல்லாம் இங்க தான். மறந்தாலும், அவசரத்துலயும் உடனே கிடைக்கும்.",
   chip1:"🔐 Encrypted", chip2:"☁️ Cloud save ON", chip3:"🚫 விளம்பரம் இல்ல",
-  searchPh:"தேடுங்க… Aadhaar, HDFC, bill",
-  reminderT:"நினைவூட்டல்:", reminderB:"HDFC Credit card expiry அடுத்த மாசம். Fridge warranty இன்னும் 42 நாள் இருக்கு.",
+  searchPh:"தேடுங்க… Aadhaar, card, bill",
+  reminderT:"நினைவூட்டல்:", reminderB:"Expiry date போட்டா, நேரத்துக்கு நினைவூட்டும்.",
   modules:"உங்க Vault", modulesSub:"5 முக்கிய பிரிவு",
   items:"பொருட்கள்", add:"＋ புதுசு சேருங்க", back:"பின்னாடி",
   copy:"📋 Copy", copied:"Copy ஆயிடுச்சு ✓", share:"↗ Share", maskedShare:"🙈 Masked Share",
@@ -368,12 +383,12 @@ ta:{
   notePh:"இன்னைக்கு குறிப்பு எழுதுங்க…", noteTitlePh:"தலைப்பு (உதா: வீட்டு விஷயம்)",
   saveNote:"Note Save பண்ணுங்க", noteSaved:"Note save ஆயிடுச்சு ✓",
   settingsT:"Settings", settingsSub:"பாதுகாப்பு & backup",
-  autoLock:"Auto-Lock", autoLockP:"30 வினாடி use பண்ணாட்டி தானா lock ஆகும் (demo-ல 2 நிமிஷம்)",
-  backup:"Encrypted Backup", backupP:".dvault file export — உங்க PIN இல்லாம யாரும் திறக்க முடியாது",
-  backupBtn:"⬇ Backup Export", backupDone:"Backup file download ஆயிடுச்சு ✓ (demo)",
+  autoLock:"Auto-Lock", autoLockP:"30 வினாடி use பண்ணாட்டி தானா lock ஆகும்",
+  backup:"Encrypted Backup", backupP:".dvault backup file — பாதுகாப்பா வைங்க, யாருக்கும் அனுப்பாதீங்க",
+  backupBtn:"⬇ Backup Export", backupDone:"Backup file download ஆயிடுச்சு ✓",
   recovery:"Recovery Phrase", recoveryP:"12 வார்த்தை recovery — PIN மறந்தா இது தான் வழி. Paper-ல எழுதி வைங்க",
   deleteAll:"எல்லா Data-வும் நீக்குங்க", deleteAllP:"1-tap delete — DPDP உரிமை. திரும்ப வராது",
-  deleteBtn:"🗑 Delete All My Data", deletedAll:"எல்லா demo data-வும் நீக்கிட்டோம்",
+  deleteBtn:"🗑 Delete All My Data", deletedAll:"எல்லா data-வும் நீக்கிட்டோம்",
   confirmDelete:"உறுதியா? எல்லாம் நீங்கிடும்.",
   legal:"<b>முக்கியம்:</b> DrovVault அரசு / UIDAI app இல்ல. Cloud sync AES-256 encryption-ல தான் போகும் — எங்களால கூட பாக்க முடியாது. முதல் restore test pass ஆகுற வரை உண்மையான Aadhaar / card photo போடாதீங்க.",
   emgT:"🚨 Emergency Card", emgSub:"Unlock இல்லாம, யாரும் பாக்கலாம் — இது மட்டும் தான் தெரியும்",
@@ -383,13 +398,13 @@ ta:{
   fType:"வகை (default-ல இருந்து தேர்ந்தெடுங்க, இல்ல நீங்களே type பண்ணுங்க)", edit:"✏️ Edit",
   camera:"📷 Camera", gallery:"🖼 Gallery / PDF", takePhoto:"Photo எடுங்க", choosePhoto:"Gallery-ல இருந்து எடுங்க",
   filterAll:"எல்லாம்", photoOnly:"Photo மட்டும் போதும்", needHeadOrPhoto:"தலைப்பு இல்ல photo — ஒண்ணாவது கொடுங்க",
-  fPass:"Password (இருந்தா)", fCvv:"CVV (demo)", fHelpline:"Bank Helpline (இருந்தா)",
+  fPass:"Password (இருந்தா)", fCvv:"CVV", fHelpline:"Bank Helpline (இருந்தா)",
   fName:"பேர் / தலைப்பு", fDetail:"விவரம் (number / குறிப்பு)", fDate:"தேதி / Expiry (இருந்தா)",
   fModule:"எந்த பிரிவு?", save:"Save பண்ணுங்க", cancel:"வேண்டாம்", saved:"Save ஆயிடுச்சு ✓",
-  demoTag:"DEMO", photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty மீதி", days:"நாள்",
+  photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty மீதி", days:"நாள்",
   renewed:"Renew பண்ண வேண்டியது", birthday:"🎂 பிறந்தநாள் நினைவூட்டல்",
   searchRes:"தேடல் முடிவு",
-  setupT:"Hi 👋 Start பண்ணுங்க", setupP:"பேர், mobile, email, password போடுங்க. Email OTP confirm பண்ணினா முடிஞ்சது — cloud save தானா ON. வேற phone / laptop-லயும் இதே email + password போட்டா உங்க எல்லாம் தானா வரும்.",
+  setupT:"Hi 👋 Start பண்ணுங்க", setupP:"பேர் + mobile தான் முக்கியம். Email optional — email கொடுத்தா OTP வரும், cloud save தானா ON ஆகும், uninstall / வேற phone-லயும் எல்லாம் தானா திரும்ப வரும். Email இல்லாட்டி இந்த phone-ல மட்டும் save ஆகும்; அப்புறம் Settings-ல email சேர்க்கலாம்.",
   yourName:"உங்க பேர்", mobile:"Mobile Number", sendOtp:"OTP அனுப்புங்க", otpT:"OTP போடுங்க",
   otpP:"உங்க email-க்கு OTP அனுப்பிட்டோம். அந்த 6 இலக்க number-ஐ இங்க போடுங்க. OTP save ஆகாது.",
   verifyOtp:"OTP Confirm பண்ணுங்க", wrongOtp:"OTP தப்பு, மறுபடி பாருங்க", resend:"OTP மறுபடி அனுப்புங்க",
@@ -426,8 +441,8 @@ en:{
   heroT:"Hi 👋 Your Vault is safe",
   heroP:"Aadhaar, cards, bills, passwords — all here. Available instantly, even if you forget, even in an emergency.",
   chip1:"🔐 Encrypted", chip2:"☁️ Cloud save ON", chip3:"🚫 No ads",
-  searchPh:"Search… Aadhaar, HDFC, bill",
-  reminderT:"Reminder:", reminderB:"HDFC Credit card expires next month. Fridge warranty has 42 days left.",
+  searchPh:"Search… Aadhaar, card, bill",
+  reminderT:"Reminder:", reminderB:"Add expiry dates and DrovVault will remind you in time.",
   modules:"Your Vault", modulesSub:"5 core modules",
   items:"items", add:"＋ Add new", back:"Back",
   copy:"📋 Copy", copied:"Copied ✓", share:"↗ Share", maskedShare:"🙈 Masked Share",
@@ -443,12 +458,12 @@ en:{
   notePh:"Write today's note…", noteTitlePh:"Title (e.g. Home matters)",
   saveNote:"Save Note", noteSaved:"Note saved ✓",
   settingsT:"Settings", settingsSub:"Security & backup",
-  autoLock:"Auto-Lock", autoLockP:"Locks itself after 30 seconds idle (2 minutes in this demo)",
-  backup:"Encrypted Backup", backupP:".dvault file export — nobody can open it without your PIN",
-  backupBtn:"⬇ Export Backup", backupDone:"Backup file downloaded ✓ (demo)",
+  autoLock:"Auto-Lock", autoLockP:"Locks itself after 30 seconds idle",
+  backup:"Encrypted Backup", backupP:".dvault backup file — keep it safe, never share it",
+  backupBtn:"⬇ Export Backup", backupDone:"Backup file downloaded ✓",
   recovery:"Recovery Phrase", recoveryP:"12-word recovery — your way back if you forget the PIN. Write it on paper",
   deleteAll:"Delete All My Data", deleteAllP:"1-tap delete — your DPDP right. Cannot be undone",
-  deleteBtn:"🗑 Delete All My Data", deletedAll:"All demo data deleted",
+  deleteBtn:"🗑 Delete All My Data", deletedAll:"All data deleted",
   confirmDelete:"Are you sure? Everything will be deleted.",
   legal:"<b>Important:</b> DrovVault is not a government / UIDAI app. Cloud sync is AES-256 encrypted — even we cannot see it. Do not add real Aadhaar / card photos until the first restore test passes.",
   emgT:"🚨 Emergency Card", emgSub:"Anyone can see this without unlocking — only this, nothing more",
@@ -458,13 +473,13 @@ en:{
   fType:"Type (pick a default, or type your own)", edit:"✏️ Edit",
   camera:"📷 Camera", gallery:"🖼 Gallery / PDF", takePhoto:"Take photo", choosePhoto:"Choose from gallery",
   filterAll:"All", photoOnly:"Photo alone is enough", needHeadOrPhoto:"Give a headline or a photo",
-  fPass:"Password (if any)", fCvv:"CVV (demo)", fHelpline:"Bank Helpline (if any)",
+  fPass:"Password (if any)", fCvv:"CVV", fHelpline:"Bank Helpline (if any)",
   fName:"Name / Title", fDetail:"Detail (number / note)", fDate:"Date / Expiry (if any)",
   fModule:"Which module?", save:"Save", cancel:"Cancel", saved:"Saved ✓",
-  demoTag:"DEMO", photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty left", days:"days",
+  photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty left", days:"days",
   renewed:"Renewal due", birthday:"🎂 Birthday reminder",
   searchRes:"Search results",
-  setupT:"Hi 👋 Get started", setupP:"Enter name, mobile, email and password. Confirm the email OTP and you are done — cloud save turns on automatically. On another phone or laptop, the same email + password brings everything back automatically.",
+  setupT:"Hi 👋 Get started", setupP:"Name + mobile are the main details. Email is optional — with email you get an OTP, cloud save turns on automatically, and everything returns after uninstall or on another phone. Without email, data saves on this phone only; you can add email later in Settings.",
   yourName:"Your name", mobile:"Mobile Number", sendOtp:"Send OTP", otpT:"Enter OTP",
   otpP:"We sent an OTP to your email. Enter that 6-digit number here. OTP is never stored.",
   verifyOtp:"Confirm OTP", wrongOtp:"Wrong OTP, please check", resend:"Resend OTP",
@@ -505,7 +520,7 @@ const firstName = () => profile && profile.name ? profile.name.trim().split(/\s+
 let lang = store.get("dv_lang") || "ta";
 const t = k => (L[lang][k] ?? k);
 
-/* ================= demo data (all dummy) ================= */
+/* ================= modules ================= */
 const ICONS = {
   govt:'<svg class="icn" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 17c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14.5 9.5h4M14.5 13h4"/></svg>',
   cards:'<svg class="icn" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6 15h4"/></svg>',
@@ -536,37 +551,10 @@ function inferType(mod,it){
   const hit=(TYPE_PRESETS[mod]||[]).find(tp=>n.includes(tp.toLowerCase().replace(" card",""))||n.includes(tp.toLowerCase()));
   return hit || (TYPE_PRESETS[mod]||["Other"]).slice(-1)[0];
 }
-let data = {
-  govt:[
-    {name:"Aadhaar Card", sub:"XXXX XXXX 1234", meta:["masked"], copy:"XXXX XXXX 1234"},
-    {name:"PAN Card", sub:"ABCDE1234F (demo)", meta:[], copy:"ABCDE1234F"},
-    {name:"Ration Card", sub:"TN-00-0000000 (demo)", meta:[], copy:"TN-00-0000000"},
-    {name:"Driving Licence", sub:"TN00 00000000000 (demo)", meta:["renew"], copy:"TN00 00000000000"},
-    {name:"Vehicle RC", sub:"TN-00-AB-1234 (demo)", meta:[], copy:"TN-00-AB-1234"},
-    {name:"Passport", sub:"X0000000 (demo)", meta:[], copy:"X0000000"}
-  ],
-  cards:[
-    {name:"HDFC Credit ••••1234", sub:"Demo User", num:"•••• •••• •••• 1234", exp:"08/27", cvv:"123", meta:["renew"], helpline:"1800 000 0000"},
-    {name:"SBI Debit ••••5678", sub:"Demo User", num:"•••• •••• •••• 5678", exp:"11/28", cvv:"456", meta:["ok"], helpline:"1800 000 0001"}
-  ],
-  bills:[
-    {name:"Fridge — Sri Sai Electronics (demo)", sub:"₹32,999 • 12 Jan 2026", meta:["warranty42"]},
-    {name:"Washing Machine — Demo Store", sub:"₹21,499 • 03 Jun 2025", meta:["ok"]},
-    {name:"Phone Bill — Demo", sub:"₹499 • Dec 2026", meta:[]}
-  ],
-  logins:[
-    {name:"Gmail (demo)", sub:"demo.user@example.com", user:"demo.user@example.com", pass:"demo-password-1"},
-    {name:"Amazon Seller (demo)", sub:"demo.seller@example.com", user:"demo.seller@example.com", pass:"demo-password-2"},
-    {name:"Bank App (demo)", sub:"demo.user", user:"demo.user", pass:"demo-password-3"}
-  ],
-  emergency:[]
-};
-let notes = [
-  {title:"வீட்டு விஷயம் / Home", body:"Insurance renew — அடுத்த மாசம் 5-ஆம் தேதி. (demo note)"},
-  {title:"🎂 Birthday", body:"Amma birthday — 14 Feb. Gift ready பண்ணனும். (demo note)"}
-];
-const EMG = {name:"Demo User", blood:"B+", allergies:"Penicillin (demo)", insurance:"POL-000000 (demo)",
-  c1:["Family (demo)","90000 00001"], c2:["Friend (demo)","90000 00002"]};
+let data = { govt:[], cards:[], bills:[], logins:[], emergency:[] };
+let notes = [];
+let EMG = {name:"", blood:"", allergies:"", insurance:"", c1:["",""], c2:["",""]};
+try{ const savedEmg=JSON.parse(store.get("dv_emg")||"null"); if(savedEmg) EMG={...EMG,...savedEmg}; }catch(e){}
 
 /* ================= local persistence (IndexedDB, on-device only) ================= */
 const idb = {
@@ -645,14 +633,14 @@ function itemHTML(mod, it, i){
   let extra = "", actions = "";
   if(mod==="cards"){
     extra = `<div class="card-look" style="margin-top:12px">
-      <div class="lbl">${t("cardNo")}</div><div class="num">${esc(it.num)}</div>
+      <div class="lbl">${t("cardNo")}</div><div class="num">${esc(it.num||"•••• •••• •••• ••••")}</div>
       <div style="display:flex;gap:26px;flex-wrap:wrap">
-        <span><span class="lbl">${t("expiry")}</span><br><span class="val">${esc(it.exp)}</span></span>
+        <span><span class="lbl">${t("expiry")}</span><br><span class="val">${esc(it.exp||"—")}</span></span>
         <span><span class="lbl">${t("cvv")}</span><br><span class="val" id="cvv-${i}">•••</span></span>
         <span><span class="lbl">${t("name")}</span><br><span class="val">${esc(it.sub)}</span></span>
       </div></div>`;
-    actions = `<button class="btn" data-cvv="${i}">${t("view")} CVV</button>
-      <a class="btn" style="text-decoration:none" href="tel:${esc(it.helpline.replace(/\s/g,""))}">${t("helpline")}</a>`;
+    actions = `<button class="btn" data-cvv="${i}">${t("view")} CVV</button>` +
+      (it.helpline ? `<a class="btn" style="text-decoration:none" href="tel:${esc(String(it.helpline).replace(/\s/g,""))}">${t("helpline")}</a>` : "");
   } else if(mod==="logins"){
     extra = `<div class="sub" style="margin-top:8px">${t("username")}: <b>${esc(it.user)}</b><br>
       ${t("password")}: <b id="pw-${i}">••••••••</b></div>`;
@@ -675,7 +663,7 @@ function itemHTML(mod, it, i){
   }).join("")}</div>` : "";
   return `<div class="item"><div class="row">
       <span class="ic ${cls}">${ICONS[mod]}</span>
-      <span style="flex:1"><h4>${esc(it.name)} <span class="tag">${t("demoTag")}</span></h4>
+      <span style="flex:1"><h4>${esc(it.name)}</h4>
       <div class="sub">${esc(it.sub||"")}</div>
       <div class="meta"><span class="tag">${esc(inferType(mod,it))}</span>${it.date?`<span class="tag">📅 ${esc(it.date)}</span>`:""}</div>
       ${it.meta&&it.meta.length?`<div class="meta">${it.meta.map(metaTag).join("")}</div>`:""}
@@ -690,22 +678,51 @@ function itemHTML(mod, it, i){
       <button class="btn danger" data-del="${mod}:${i}">${t("del")}</button></div></div>`;
 }
 function emergencyHTML(backTo){
+  const nm=(profile&&profile.name)||EMG.name||"—";
+  const row=(label,val)=>val?`<dt>${label}</dt><dd>${esc(val)}</dd>`:"";
+  const contact=c=>(c&&c[1])?esc((c[0]?c[0]+" • ":"")+c[1]):"";
+  const callBtn=c=>(c&&c[1])?`<a class="call-btn" href="tel:${String(c[1]).replace(/\s/g,"")}">${t("call")}${c[0]?" — "+esc(c[0]):""}</a>`:"";
+  const empty=!EMG.blood&&!EMG.allergies&&!EMG.insurance&&!contact(EMG.c1)&&!contact(EMG.c2);
   return `<div class="back-row"><button class="back-btn" data-nav="${backTo}">←</button>
     <div><h2>${t("emgT")}</h2><p>${t("emgSub")}</p></div></div>
   <div class="emg">
-    <h2>${esc((profile&&profile.name)||EMG.name)} <span class="tag">${t("demoTag")}</span></h2>
-    <div class="blood">${esc(EMG.blood)}</div>
+    <h2>${esc(nm)}</h2>
+    <div class="blood">${esc(EMG.blood||"—")}</div>
     <div style="color:var(--muted);font-weight:700">${t("blood")}</div>
+    ${empty?`<p style="color:var(--muted);line-height:1.6;margin:14px 0 0">${ct("இன்னும் விவரம் சேர்க்கல. கீழ button-ல blood group, allergy, emergency contact சேருங்க.","No details yet. Add blood group, allergies and emergency contacts with the button below.")}</p>`:""}
     <dl>
-      <dt>${t("allergies")}</dt><dd>${esc(EMG.allergies)}</dd>
-      <dt>${t("insurance")}</dt><dd>${esc(EMG.insurance)}</dd>
-      <dt>${t("contact1")}</dt><dd>${esc(EMG.c1[0])} • ${esc(EMG.c1[1])}</dd>
-      <dt>${t("contact2")}</dt><dd>${esc(EMG.c2[0])} • ${esc(EMG.c2[1])}</dd>
+      ${row(t("allergies"),EMG.allergies)}
+      ${row(t("insurance"),EMG.insurance)}
+      ${row(t("contact1"),contact(EMG.c1))}
+      ${row(t("contact2"),contact(EMG.c2))}
     </dl>
-    <a class="call-btn" href="tel:${EMG.c1[1].replace(/\s/g,"")}">${t("call")} — ${esc(EMG.c1[0])}</a>
-    <a class="call-btn" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)" href="tel:${EMG.c2[1].replace(/\s/g,"")}">${t("call")} — ${esc(EMG.c2[0])}</a>
+    ${callBtn(EMG.c1)}${callBtn(EMG.c2)}
+    <button class="btn primary block" style="margin-top:14px" id="emgEditBtn">${ct("✏️ Emergency விவரம் சேருங்க / மாத்துங்க","✏️ Add / edit emergency details")}</button>
   </div>
   <div class="legal">${t("legal")}</div>`;
+}
+function openEmergencyEdit(){
+  const f=(id,label,val,ph)=>`<label>${label}</label><input type="text" id="${id}" value="${esc(val||"")}" placeholder="${ph||""}">`;
+  $("#sheet").innerHTML=`<h3>${t("emgT")}</h3><p class="sub">${t("emgSub")}</p>
+    ${f("emgBlood",t("blood"),EMG.blood,"B+")}
+    ${f("emgAllergy",t("allergies"),EMG.allergies,"")}
+    ${f("emgInsurance",t("insurance"),EMG.insurance,"")}
+    ${f("emgC1Name",t("contact1")+" — "+t("name"),EMG.c1&&EMG.c1[0],"")}
+    ${f("emgC1Phone",t("contact1")+" — Mobile",EMG.c1&&EMG.c1[1],"98765 43210")}
+    ${f("emgC2Name",t("contact2")+" — "+t("name"),EMG.c2&&EMG.c2[0],"")}
+    ${f("emgC2Phone",t("contact2")+" — Mobile",EMG.c2&&EMG.c2[1],"98765 43210")}
+    <button class="btn primary block" id="emgSave">${t("save")}</button>
+    <button class="btn block" style="margin-top:10px" id="emgCancel">${t("cancel")}</button>`;
+  $("#modal").classList.add("on");
+  $("#emgCancel").onclick=closeModal;
+  $("#emgSave").onclick=()=>{
+    EMG={name:(profile&&profile.name)||EMG.name||"",blood:$("#emgBlood").value.trim(),
+      allergies:$("#emgAllergy").value.trim(),insurance:$("#emgInsurance").value.trim(),
+      c1:[$("#emgC1Name").value.trim(),$("#emgC1Phone").value.trim()],
+      c2:[$("#emgC2Name").value.trim(),$("#emgC2Phone").value.trim()]};
+    store.set("dv_emg",JSON.stringify(EMG));
+    saveState(); closeModal(); toast(t("saved")); render();
+  };
 }
 function render(){
   document.documentElement.lang = lang;
@@ -744,10 +761,8 @@ function render(){
     } else results = filterChips;
     html = `<section class="screen on">
       <div class="hero"><h2>Hi${firstName()?", "+esc(firstName()):""} 👋</h2><p style="font-weight:800;margin-bottom:4px">${lang==="ta"?"உங்க Vault பாதுகாப்பா இருக்கு":"Your Vault is safe"}</p><p>${t("heroP")}</p>
-        <div class="chips"><span class="chip">${t("chip1")}</span><span class="chip">${t("chip2")}</span><span class="chip">${t("chip3")}</span></div></div>
+        <div class="chips"><span class="chip">${t("chip1")}</span><span class="chip">${cloud.session?t("chip2"):ct("☁️ Email சேர்த்தா cloud save","☁️ Add email for cloud save")}</span><span class="chip">${t("chip3")}</span></div></div>
       <div class="search"><input id="searchBox" type="text" placeholder="${t("searchPh")}" value="${esc(view.query)}"></div>
-      <div class="reminder"><span style="font-size:20px">⏰</span><span><b>${t("reminderT")}</b> ${t("reminderB")}<br>
-        <b>${t("birthday")}:</b> Amma — 14 Feb</span></div>
       ${results}
       <h3 class="sec-title">${t("modules")} <span>• ${t("modulesSub")}</span></h3>
       <div class="grid">${MODS.map(moduleCard).join("")}</div>
@@ -798,7 +813,6 @@ function render(){
       <div class="set-row"><span><h4>🔒 ${t("autoLock")}</h4><p>${t("autoLockP")}</p></span><b>30s</b></div>
       <div class="set-row"><span><h4>💾 ${t("backup")}</h4><p>${t("backupP")}</p></span>
         <button class="btn primary" id="backupBtn">${t("backupBtn")}</button></div>
-      <div class="set-row"><span><h4>🔑 ${t("recovery")}</h4><p>${t("recoveryP")}</p></span><b>12</b></div>
       <div class="set-row"><span><h4 style="color:var(--bad)">🗑 ${t("deleteAll")}</h4><p>${t("deleteAllP")}</p></span>
         <button class="btn danger" id="deleteAllBtn">${t("deleteBtn")}</button></div>
       <div class="legal">${t("legal")}</div>
@@ -824,10 +838,10 @@ function render(){
   if(fs) fs.onclick = async () => { toast(await registerFace() ? t("faceOn") : t("faceFail")); render(); };
   const bk = $("#backupBtn");
   if(bk) bk.onclick = () => {
-    const blob = new Blob([JSON.stringify({app:"DrovVault",demo:true,exported:new Date().toISOString(),data,notes},null,2)],
+    const blob = new Blob([JSON.stringify({app:"DrovVault",exported:new Date().toISOString(),profile:profile?{name:profile.name,mobile:profile.mobile}:null,data,notes,emergency:EMG},null,2)],
       {type:"application/json"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-    a.download="drovvault-demo-backup.dvault"; a.click(); URL.revokeObjectURL(a.href);
+    a.download="drovvault-backup.dvault"; a.click(); URL.revokeObjectURL(a.href);
     toast(t("backupDone"));
   };
   const ce = $("#cloudEnableBtn");
@@ -844,15 +858,16 @@ function render(){
   if(da) da.onclick = async () => {
     if(!confirm(t("confirmDelete"))) return;
     try{ if(cloud.session){ const c=await cloudClient(); await c.deleteAll(cloud.session.user_id); } }catch(e){}
-    data={govt:[],cards:[],bills:[],logins:[],emergency:[]}; notes=[];
+    data={govt:[],cards:[],bills:[],logins:[],emergency:[]}; notes=[]; EMG={name:"",blood:"",allergies:"",insurance:"",c1:["",""],c2:["",""]};
     profile=null; cloud={session:null,dek:null,lastSync:0};
-    ["dv_profile","dv_pin_hash","dv_pin_salt","dv_webauthn","dv_cloud_session","dv_dek_pin","dv_tombstones","dv_cloud_profile","dv_cloud_prompt"].forEach(k=>store.remove(k));
+    ["dv_profile","dv_pin_hash","dv_pin_salt","dv_webauthn","dv_cloud_session","dv_dek_pin","dv_tombstones","dv_cloud_profile","dv_cloud_prompt","dv_emg"].forEach(k=>store.remove(k));
     idb.clear(); toast(t("deletedAll")); showLock();
   };
   bindDynamic();
   resetIdle();
 }
 function bindDynamic(){
+  const ee=$("#emgEditBtn"); if(ee) ee.onclick=openEmergencyEdit;
   document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
     const dest=b.dataset.nav;
     if(dest==="lock"){ showLock(); return; }
@@ -866,7 +881,11 @@ function bindDynamic(){
     render();
   });
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.dataset.copy));
-  document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>toast("↗ "+b.dataset.share+" — "+t("demoTag")));
+  document.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
+    const title=b.dataset.share;
+    if(navigator.share){ try{ await navigator.share({title,text:title+" — DrovVault"}); }catch(e){} }
+    else copyText(title);
+  });
   document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{ view.filter=b.dataset.filter; render(); });
   document.querySelectorAll("[data-typefilter]").forEach(b=>b.onclick=()=>{ view.typeFilter=b.dataset.typefilter; render(); });
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
@@ -920,7 +939,7 @@ function bindDynamic(){
   });
   document.querySelectorAll("[data-cvv]").forEach(b=>b.onclick=()=>{
     const i=b.dataset.cvv, el=$("#cvv-"+i); if(!el) return;
-    el.textContent=data.cards[i].cvv+" ("+t("demoTag")+")";
+    el.textContent=data.cards[i].cvv||"•••";
     toast(t("cvv")+": "+t("cvvNote"));
     clearTimeout(el._t); el._t=setTimeout(()=>{ el.textContent="•••"; },10000);
   });
@@ -1064,11 +1083,11 @@ function openAdd(mod, editIndex){
     let item;
     if(m==="cards"){
       const last4=(detail.replace(/\D/g,"").slice(-4))||String(base.num||"").replace(/\D/g,"").slice(-4)||"0000";
-      item={...base,name,type,detail,date,sub:(profile&&profile.name)||base.sub||"Demo User",
+      item={...base,name,type,detail,date,sub:(profile&&profile.name)||base.sub||"",
         num:"•••• •••• •••• "+last4,
-        exp:date?date.slice(5,7)+"/"+date.slice(2,4):(base.exp||"12/28"),
-        cvv:($("#addCvv")&&$("#addCvv").value.trim())||base.cvv||"000",
-        helpline:($("#addHelpline")&&$("#addHelpline").value.trim())||base.helpline||"1800 000 0000",
+        exp:date?date.slice(5,7)+"/"+date.slice(2,4):(base.exp||""),
+        cvv:($("#addCvv")&&$("#addCvv").value.trim())||base.cvv||"",
+        helpline:($("#addHelpline")&&$("#addHelpline").value.trim())||base.helpline||"",
         meta:base.meta||[]};
     } else if(m==="logins"){
       item={...base,name,type,detail,date,sub:detail||name,user:detail||name,
@@ -1120,8 +1139,8 @@ function cloudStatusText(){
   if(cloud.session) return ct("✅ Cloud save ON — ","✅ Cloud save ON — ") + (cloud.session.email||"") +
     ct(" • தானா sync ஆகும்"," • syncs automatically") +
     (cloud.lastSync ? ct(" • கடைசி sync "," • last sync ") + new Date(cloud.lastSync).toLocaleTimeString() : "");
-  return ct("Setup முடிச்சா cloud save தானா ON ஆகும் — uninstall பண்ணாலும் எல்லாம் திரும்ப வரும்",
-            "Finish setup and cloud save turns on automatically — everything returns even after uninstall");
+  return ct("Email சேர்த்தா cloud save ON ஆகும் — uninstall பண்ணாலும் எல்லாம் திரும்ப வரும். Email இல்லாட்டி இந்த phone-ல மட்டும் save ஆகும்",
+            "Add email to turn cloud save on — everything returns even after uninstall. Without email, data saves on this phone only");
 }
 function cloudErrText(e){
   const m = String(e && e.message || e);
@@ -1143,7 +1162,7 @@ function addTombstone(clientId){
 }
 function collectEntries(){
   ensureIds();
-  const out=[{client_id:"meta:profile", obj:{kind:"meta", profile:profile||{}}, ref:null}];
+  const out=[{client_id:"meta:profile", obj:{kind:"meta", profile:profile||{}, emg:EMG}, ref:null}];
   ["govt","cards","bills","logins"].forEach(mod=>data[mod].forEach(it=>
     out.push({client_id:"item:"+it._id, obj:{kind:"item", mod, item:it}, ref:it})));
   notes.forEach(n=>out.push({client_id:"note:"+n._id, obj:{kind:"note", note:n}, ref:n}));
@@ -1202,8 +1221,9 @@ async function cloudPullMerge(){
       continue;
     }
     if(local && row.version <= localV && obj.kind!=="meta") continue;
-    if(obj.kind==="meta" && obj.profile && obj.profile.name){
-      if(!profile || !profile.name){ profile=obj.profile; store.set("dv_profile",JSON.stringify(profile)); changed++; }
+    if(obj.kind==="meta"){
+      if(obj.emg && (obj.emg.blood||obj.emg.allergies||obj.emg.insurance)){ EMG={...EMG,...obj.emg}; store.set("dv_emg",JSON.stringify(EMG)); changed++; }
+      if(obj.profile && obj.profile.name && (!profile || !profile.name)){ profile=obj.profile; store.set("dv_profile",JSON.stringify(profile)); changed++; }
     } else if(obj.kind==="item" && data[obj.mod]){
       obj.item._v = row.version;
       const i=data[obj.mod].findIndex(x=>x._id===obj.item._id);
@@ -1246,21 +1266,30 @@ async function unwrapDekWithPin(pinVal){
   }catch(e){ cloud.dek=null; return false; }
 }
 
-const DEMO_ITEM_NAMES = new Set(["Aadhaar Card","PAN Card","Ration Card","Driving Licence","Vehicle RC","Passport",
-  "HDFC Credit ••••1234","SBI Debit ••••5678","Fridge — Sri Sai Electronics (demo)",
-  "Washing Machine — Demo Store","Phone Bill — Demo","Gmail (demo)","Amazon Seller (demo)","Bank App (demo)"]);
+/* Old demo seed cleanup: only exact dummy rows are removed, never a
+   user's real item that happens to share a name like "Aadhaar Card". */
+function isDemoItem(it){
+  const hay=[it.name,it.sub,it.user,it.copy,it.num].filter(Boolean).join(" ");
+  return /\(demo\)|Demo User|Demo Store|demo\.(user|seller)@|XXXX XXXX 1234|ABCDE1234F|TN-00-0000000|TN00 00000000000|TN-00-AB-1234|X0000000|Sri Sai Electronics/.test(hay);
+}
 function removeDemoSeed(){
+  let changed=false;
   ["govt","cards","bills","logins"].forEach(mod=>{
-    data[mod]=data[mod].filter(it=>!DEMO_ITEM_NAMES.has(it.name) && !/\(demo\)/i.test(it.name||""));
+    const before=data[mod].length;
+    data[mod]=data[mod].filter(it=>!isDemoItem(it));
+    if(data[mod].length!==before) changed=true;
   });
+  const nb=notes.length;
   notes=notes.filter(n=>!/\(demo note\)/i.test(n.body||""));
-  idb.set("state",{data,notes});
+  if(notes.length!==nb) changed=true;
+  if(changed) idb.set("state",{data,notes});
+  return changed;
 }
 function validAccountFields(p){
   if(!p.name) return t("needName");
   if(!/^[6-9]\d{9}$/.test(p.mobile)) return t("badMobile");
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email))
-    return ct("சரியான email போடுங்க","Enter a correct email");
+  if(p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email))
+    return ct("Email தப்பா இருக்கு — சரி பண்ணுங்க, இல்ல காலியா விடுங்க (optional)","Email looks wrong — fix it, or leave it empty (optional)");
   if(!p.password || p.password.length<8 || p.password!==p.password2)
     return ct("Password 8+ எழுத்து, ரெண்டும் ஒண்ணா இருக்கணும்","Password 8+ characters, both must match");
   if(!/^\d{6}$/.test(p.pin||""))
@@ -1338,7 +1367,7 @@ function openCloudSheet(mode){
         "One time only. Confirm the email OTP and cloud save turns on automatically. If a vault already exists, everything comes back automatically.")}</p>
       <label>${t("yourName")}</label><input type="text" id="clName" autocomplete="name" value="${esc((pending&&pending.name)||(profile&&profile.name)||"")}">
       <label>${t("mobile")}</label><input type="tel" id="clMobile" inputmode="numeric" autocomplete="tel" maxlength="13" value="${esc((pending&&pending.mobile)||(profile&&profile.mobile)||"")}">
-      <label>Email (OTP)</label><input type="email" id="clEmail" autocomplete="email" placeholder="you@example.com" value="${esc((pending&&pending.email)||(profile&&profile.email)||"")}">
+      <label>Email (${ct("cloud save-க்கு","for cloud save")})</label><input type="email" id="clEmail" autocomplete="email" placeholder="you@example.com" value="${esc((pending&&pending.email)||(profile&&profile.email)||"")}">
       <label>Password (8+)</label><input type="password" id="clPass" autocomplete="new-password">
       <label>${ct("Password மறுபடி","Password again")}</label><input type="password" id="clPass2" autocomplete="new-password">
       <label>${ct("உங்க 6 இலக்க PIN","Your 6-digit PIN")}</label><input type="password" id="clPin" inputmode="numeric" maxlength="6">
@@ -1350,6 +1379,7 @@ function openCloudSheet(mode){
         email:$("#clEmail").value.trim().toLowerCase(),
         password:$("#clPass").value, password2:$("#clPass2").value, pin:$("#clPin").value.trim()};
       const bad=validAccountFields(pending); if(bad) return toast(bad);
+      if(!pending.email) return toast(ct("Cloud save-க்கு email வேணும் — OTP அங்க தான் வரும்","Cloud save needs an email — the OTP goes there"));
       if(!(await checkPin(pending.pin))) return toast(t("wrongPin"));
       $("#clSend").disabled=true;
       try{
@@ -1409,7 +1439,7 @@ function openCloudSheet(mode){
 }
 
 /* ================= auth: one simple account =================
-   Name + mobile + email + password + PIN on the first screen, then email
+   Name + mobile (main) + email (optional) + password + PIN first. With email: OTP; without: phone only, add email later.
    OTP. Cloud save is default; an existing vault restores automatically.
    Password/PIN stay in memory only during setup; PIN is stored as a
    salted SHA-256 hash. Face ID uses WebAuthn when the phone allows. */
@@ -1427,7 +1457,7 @@ async function setPinHash(pinVal){
 }
 async function checkPin(pinVal){
   const hash = store.get("dv_pin_hash"), salt = store.get("dv_pin_salt");
-  if(!hash) return true; /* legacy demo before PIN was set */
+  if(!hash) return true; /* legacy account before PIN was set */
   return (await sha256(salt+":"+pinVal)) === hash;
 }
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1480,13 +1510,19 @@ function renderAuth(){
     box.innerHTML=`<h3 style="margin:0 0 4px">${t("setupT")}</h3><p style="margin:0 0 12px">${t("setupP")}</p>
       <label>${t("yourName")}</label><input type="text" id="suName" autocomplete="name" placeholder="Mohamed" value="${esc(p.name||"")}">
       <label>${t("mobile")}</label><input type="tel" id="suMobile" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="98765 43210" value="${esc(p.mobile||"")}">
-      <label>Email (OTP)</label><input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com" value="${esc(p.email||"")}">
+      <label>Email (${ct("optional","optional")})</label><input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com" value="${esc(p.email||"")}">
       <label>Password (8+)</label><input type="password" id="suPass" autocomplete="new-password">
       <label>${ct("Password மறுபடி","Password again")}</label><input type="password" id="suPass2" autocomplete="new-password">
       <label>${ct("6 இலக்க PIN (தினமும் திறக்க)","6-digit PIN (daily opening)")}</label>
       <input type="password" id="suPin" inputmode="numeric" maxlength="6" placeholder="••••••">
       <button type="button" class="btn primary block" id="suSend">${t("sendOtp")} →</button>
-      <p style="text-align:center;font-weight:800;font-size:13px;color:var(--muted);margin:12px 0 0">${ct("☁️ Cloud save தானா ON • Restore தானா நடக்கும்","☁️ Cloud save ON automatically • Restore is automatic")}</p>`;
+      <p id="suNote" style="text-align:center;font-weight:800;font-size:13px;color:var(--muted);margin:12px 0 0"></p>`;
+    const suNote=()=>{ const has=!!$("#suEmail").value.trim();
+      $("#suSend").textContent=has?t("sendOtp")+" →":ct("Vault திறங்க →","Open Vault →");
+      $("#suNote").textContent=has
+        ? ct("☁️ Email OTP confirm பண்ணினா cloud save தானா ON • Restore தானா நடக்கும்","☁️ Confirm the email OTP and cloud save turns on • Restore is automatic")
+        : ct("📱 Email இல்லாம இந்த phone-ல மட்டும் save ஆகும். Uninstall பண்ணா திரும்ப வராது — அப்புறம் Settings-ல email சேர்த்தா cloud save ON ஆகும்.","📱 Without email, data saves on this phone only and will not return after uninstall. Add email later in Settings to turn cloud save on."); };
+    $("#suEmail").addEventListener("input",suNote); suNote();
     $("#suSend").onclick=async()=>{
       pendingProfile={name:$("#suName").value.trim(),
         mobile:$("#suMobile").value.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,""),
@@ -1494,6 +1530,16 @@ function renderAuth(){
         password:$("#suPass").value, password2:$("#suPass2").value, pin:$("#suPin").value.trim()};
       const bad=validAccountFields(pendingProfile); if(bad) return toast(bad);
       $("#suSend").disabled=true;
+      if(!pendingProfile.email){
+        /* Mobile is the main ID; email optional. No email = this phone
+           only for now, cloud save can be added later in Settings. */
+        profile={name:pendingProfile.name,mobile:pendingProfile.mobile,email:""};
+        store.set("dv_profile",JSON.stringify(profile));
+        await setPinHash(pendingProfile.pin);
+        removeDemoSeed(); pendingProfile=null; authStep="pin";
+        toast(ct("✅ Vault ready — இந்த phone-ல save ஆகும்","✅ Vault ready — saved on this phone"));
+        unlock(); return;
+      }
       try{
         await window.DrovVaultSync.client(cloudCfg(),null).sendOtp(pendingProfile.email,"email");
         authStep="otp"; renderAuth();
@@ -1695,7 +1741,7 @@ function showLock(){
 function resetIdle(){
   clearTimeout(idleTimer);
   if($("#app").style.display!=="none")
-    idleTimer=setTimeout(()=>{ showLock(); },120000); /* demo 2 min; real app 30s */
+    idleTimer=setTimeout(()=>{ showLock(); },30000);
 }
 ["click","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));
 /* Keypad buttons are hardcoded in HTML above so they always show.
@@ -1741,7 +1787,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 (async()=>{
   await idb.open();
   const saved=await idb.get("state");
-  if(saved && saved.data){ data=saved.data; notes=saved.notes||notes; }
+  if(saved && saved.data){ data=saved.data; notes=saved.notes||[]; removeDemoSeed(); }
   else saveState();
   render(); drawPin(); renderAuth();
 })();
