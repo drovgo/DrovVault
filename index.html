@@ -247,6 +247,36 @@ body{min-height:100dvh;overflow-x:hidden}
 .sheet{max-height:92dvh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .set-row{min-width:0}.set-row>span{min-width:0}
 .cloud-status{font-weight:800}
+/* crop + extra photos */
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.photo-grid figure{margin:0;position:relative}
+.photo-grid figcaption{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin-top:5px}
+.photo-grid .photo-thumb{margin-top:0;height:150px}
+.photo-grid .pdf-box{height:150px;display:grid;place-items:center;border:2px solid var(--line);border-radius:16px;background:#fbf9ff;font-weight:900;color:var(--plum);text-decoration:none}
+.photo-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:rgba(127,29,29,.92);color:#fff;font-weight:900;z-index:2}
+.extra-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.extra-strip figure{margin:0;position:relative}
+.extra-strip img{width:100%;height:86px;object-fit:cover;border-radius:13px;border:2px solid var(--line);display:block}
+.extra-strip .pdf-box{height:86px;display:grid;place-items:center;border:2px solid var(--line);border-radius:13px;background:#fbf9ff;font-weight:900;color:var(--plum)}
+.crop-overlay{position:fixed;inset:0;background:rgba(15,8,25,.94);z-index:90;display:none;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.crop-overlay.on{display:flex}
+.crop-box{width:100%;max-width:460px;max-height:100%;overflow-y:auto;background:#fff;border-radius:26px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.crop-box h3{margin:0 0 4px;font-size:20px}.crop-box .sub{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 12px}
+.crop-stage{position:relative;width:100%;background:#171021;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.crop-stage img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.crop-frame{position:absolute;border:3px solid var(--gold);border-radius:10px;box-shadow:0 0 0 9999px rgba(10,5,18,.55);cursor:move;touch-action:none}
+.crop-frame:before,.crop-frame:after{content:"";position:absolute;background:rgba(255,255,255,.55)}
+.crop-frame:before{left:33.33%;top:0;bottom:0;width:1px;box-shadow:calc(33.33vw) 0 rgba(255,255,255,.35)}
+.crop-frame:after{top:33.33%;left:0;right:0;height:1px}
+.crop-handle{position:absolute;right:-16px;bottom:-16px;width:38px;height:38px;border-radius:50%;background:var(--gold);border:3px solid #fff;display:grid;place-items:center;font-weight:900;color:#2e123b;cursor:nwse-resize;touch-action:none;z-index:3}
+.crop-presets{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 4px}
+.enhance-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbf9ff;border:2px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.enhance-row b{font-size:14.5px}.enhance-row p{margin:2px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
+.switch{flex:0 0 auto;width:58px;height:34px;border-radius:999px;border:2px solid var(--line);background:#e9e2f5;position:relative}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.25);transition:.2s}
+.switch.on{background:linear-gradient(135deg,#1c0d26,#4c1d95);border-color:rgba(212,160,23,.8)}
+.switch.on:after{left:27px;background:var(--gold)}
+.crop-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -304,6 +334,7 @@ body{min-height:100dvh;overflow-x:hidden}
 <input type="file" id="photoInputCam" accept="image/*" capture="environment" hidden>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<div class="crop-overlay" id="cropOverlay" role="dialog" aria-modal="true"><div class="crop-box" id="cropBox"></div></div>
 
 <script>window.DROVVAULT_BACKEND={supabaseUrl:"https://pdpngsymiqkysnateljx.supabase.co",supabaseAnonKey:"sb_publishable_8tcP5jJscnZhtdBhx-CE4Q_GqFqmyAq",otpChannel:"email"};</script>
 <script src="sync.js"></script>
@@ -373,6 +404,11 @@ ta:{
   front:"முன்பக்கம் (Front)", backSide:"பின்பக்கம் (Back)", frontPhoto:"📷 Front Photo", backPhoto:"📷 Back Photo",
   photoRemove:"Photo நீக்குங்க", addPhoto:"Photo / PDF சேருங்க (optional)",
   profile:"Profile", changeName:"பேர் மாத்துங்க",
+  extraPhoto:"＋ Extra Photo", extra:"Extra", cropT:"✂️ Crop பண்ணுங்க",
+  cropP:"Gold box-ஐ நகர்த்துங்க, மூலை handle-ல பெருசு/சின்னது பண்ணுங்க. தேவையான பகுதி மட்டும் save ஆகும்.",
+  cropFull:"முழு Photo", cropCard:"Card Size", cropSquare:"Square", cropUse:"இந்த Crop Use பண்ணுங்க",
+  enhance:"✨ Light Enhance", enhanceP:"Original மாறாம, light + தெளிவு மட்டும் கொஞ்சம் கூடும். வேண்டாம்னா off பண்ணுங்க.",
+  rotate:"↻ Rotate",
   mod:{
     govt:["Govt Proofs","Aadhaar, PAN, Ration Card, Licence, RC, Passport"],
     cards:["Cards","Credit / Debit card — CVV மறைச்சு, பாதுகாப்பா"],
@@ -443,6 +479,11 @@ en:{
   front:"Front", backSide:"Back", frontPhoto:"📷 Front Photo", backPhoto:"📷 Back Photo",
   photoRemove:"Remove photo", addPhoto:"Add Photo / PDF (optional)",
   profile:"Profile", changeName:"Change name",
+  extraPhoto:"＋ Extra Photo", extra:"Extra", cropT:"✂️ Crop photo",
+  cropP:"Drag the gold box, use the corner handle to resize. Only the selected part is saved.",
+  cropFull:"Full photo", cropCard:"Card size", cropSquare:"Square", cropUse:"Use this crop",
+  enhance:"✨ Light Enhance", enhanceP:"Only a little light and clarity — the original look stays. Turn off if you do not want it.",
+  rotate:"↻ Rotate",
   mod:{
     govt:["Govt Proofs","Aadhaar, PAN, Ration Card, Licence, RC, Passport"],
     cards:["Cards","Credit / Debit cards — CVV masked, always safe"],
@@ -573,6 +614,14 @@ function setPhoto(it,side,val){
   if(side==="front"){ it.photoFront=val; delete it.photo; } else it.photoBack=val;
   if(!val){ if(side==="front") delete it.photoFront; else delete it.photoBack; }
 }
+function extraPhotos(it){ return it && Array.isArray(it.photoExtra) ? it.photoExtra.filter(Boolean) : []; }
+function allPhotos(it){
+  const out=[];
+  if(photoOf(it,"front")) out.push({key:"front",label:t("front"),src:photoOf(it,"front")});
+  if(photoOf(it,"back")) out.push({key:"back",label:t("backSide"),src:photoOf(it,"back")});
+  extraPhotos(it).forEach((src,i)=>out.push({key:"extra:"+i,label:t("extra")+" "+(i+1),src}));
+  return out;
+}
 function metaTag(m){
   if(m==="masked") return `<span class="tag ok">🙈 Masked</span>`;
   if(m==="renew") return `<span class="tag warn">⏰ ${t("renewed")}</span>`;
@@ -615,14 +664,14 @@ function itemHTML(mod, it, i){
   } else if(mod==="bills"){
     actions = `<button class="btn" data-share="${esc(it.name)}">${t("share")}</button>`;
   }
-  const sideHTML = side => { const ph=photoOf(it,side); if(!ph) return "";
-    const lbl = side==="front"?t("front"):t("backSide");
-    const inner = ph.startsWith("data:application/pdf")
-      ? `<a class="pdf-box" href="${ph}" target="_blank" rel="noopener">📄 PDF</a>`
-      : `<img class="photo-thumb" src="${ph}" alt="${esc(it.name)} ${lbl}" data-viewphoto="${mod}:${i}:${side}">`;
-    return `<figure>${inner}<figcaption>${lbl}</figcaption></figure>`; };
-  const hasPhoto = photoOf(it,"front")||photoOf(it,"back");
-  const photoHTML = hasPhoto ? `<div class="photo-pair">${sideHTML("front")}${sideHTML("back")}</div>` : "";
+  const photos = allPhotos(it);
+  const photoHTML = photos.length ? `<div class="photo-grid">${photos.map(ph=>{
+    const inner = ph.src.startsWith("data:application/pdf")
+      ? `<a class="pdf-box" href="${ph.src}" target="_blank" rel="noopener">📄 PDF</a>`
+      : `<img class="photo-thumb" src="${ph.src}" alt="${esc(it.name)} ${esc(ph.label)}" data-viewphoto="${mod}:${i}:${ph.key}">`;
+    const del = ph.key.startsWith("extra:") ? `<button class="photo-x" data-delextra="${mod}:${i}:${ph.key.split(":")[1]}" aria-label="Delete">×</button>` : "";
+    return `<figure>${del}${inner}<figcaption>${esc(ph.label)}</figcaption></figure>`;
+  }).join("")}</div>` : "";
   return `<div class="item"><div class="row">
       <span class="ic ${cls}">${ICONS[mod]}</span>
       <span style="flex:1"><h4>${esc(it.name)} <span class="tag">${t("demoTag")}</span></h4>
@@ -633,6 +682,7 @@ function itemHTML(mod, it, i){
     <div class="actions">${actions}
       <button class="btn" data-photoitem="${mod}:${i}:front">${t("frontPhoto")}</button>
       <button class="btn" data-photoitem="${mod}:${i}:back">${t("backPhoto")}</button>
+      <button class="btn" data-photoitem="${mod}:${i}:extra">${t("extraPhoto")}</button>
       ${photoOf(it,"front")?`<button class="btn danger" data-delphoto="${mod}:${i}:front">${t("front")} ${t("del")}</button>`:""}
       ${photoOf(it,"back")?`<button class="btn danger" data-delphoto="${mod}:${i}:back">${t("backSide")} ${t("del")}</button>`:""}
       <button class="btn" data-edit="${mod}:${i}">${t("edit")}</button>
@@ -821,7 +871,7 @@ function bindDynamic(){
   document.querySelectorAll("[data-photoitem]").forEach(b=>b.onclick=()=>{
     photoTarget=b.dataset.photoitem;
     const side=photoTarget.split(":")[2];
-    $("#sheet").innerHTML=`<h3>${side==="back"?t("backPhoto"):t("frontPhoto")}</h3><p class="sub">${t("addSub")}</p>
+    $("#sheet").innerHTML=`<h3>${side==="back"?t("backPhoto"):side==="extra"?t("extraPhoto"):t("frontPhoto")}</h3><p class="sub">${t("addSub")}</p>
       <div class="photo-choose">
         <button type="button" id="chooseCam">${t("camera")}<br><small>${t("takePhoto")}</small></button>
         <button type="button" id="chooseGal">${t("gallery")}<br><small>${t("choosePhoto")}</small></button>
@@ -837,15 +887,20 @@ function bindDynamic(){
     setPhoto(data[mod][+i], side||"front", null);
     saveState(); toast(t("deleted")); render();
   });
+  document.querySelectorAll("[data-delextra]").forEach(b=>b.onclick=()=>{
+    const [mod,i,idx]=b.dataset.delextra.split(":");
+    if(data[mod]&&data[mod][+i]){ data[mod][+i].photoExtra=extraPhotos(data[mod][+i]); data[mod][+i].photoExtra.splice(+idx,1); }
+    saveState(); toast(t("deleted")); render();
+  });
   document.querySelectorAll("[data-viewphoto]").forEach(b=>b.onclick=()=>{
-    const [mod,i,side]=b.dataset.viewphoto.split(":"); const it=data[mod][+i];
-    const ph=photoOf(it,side||"front");
-    if(!it||!ph) return;
-    if(ph.startsWith("data:application/pdf")){ window.open(ph,"_blank"); return; }
-    const other=photoOf(it, side==="back"?"front":"back");
-    $("#sheet").innerHTML=`<h3>${esc(it.name)} — ${side==="back"?t("backSide"):t("front")}</h3><p class="sub">${esc(it.sub||"")}</p>
-      <img class="photo-full" src="${ph}" alt="${esc(it.name)}">
-      ${other&&!other.startsWith("data:application/pdf")?`<p class="side-lbl">${side==="back"?t("front"):t("backSide")}</p><img class="photo-full" src="${other}" alt="${esc(it.name)}">`:""}
+    const parts=b.dataset.viewphoto.split(":"); const mod=parts[0], i=parts[1], key=parts.slice(2).join(":");
+    const it=data[mod][+i]; if(!it) return;
+    const photos=allPhotos(it), chosen=photos.find(x=>x.key===key)||photos[0];
+    if(!chosen) return;
+    if(chosen.src.startsWith("data:application/pdf")){ window.open(chosen.src,"_blank"); return; }
+    $("#sheet").innerHTML=`<h3>${esc(it.name)} — ${esc(chosen.label)}</h3><p class="sub">${esc(it.sub||"")}</p>
+      <img class="photo-full" src="${chosen.src}" alt="${esc(it.name)}">
+      ${photos.filter(x=>x.key!==chosen.key&&!x.src.startsWith("data:application/pdf")).map(x=>`<p class="side-lbl">${esc(x.label)}</p><img class="photo-full" src="${x.src}" alt="${esc(it.name)} ${esc(x.label)}">`).join("")}
       <button class="btn primary block" style="margin-top:14px" id="photoClose">${t("cancel")}</button>`;
     $("#modal").classList.add("on"); $("#photoClose").onclick=closeModal;
   });
@@ -875,7 +930,8 @@ function openAdd(mod, editIndex){
   const editing = (editIndex!==undefined && editIndex!==null && data[mod] && data[mod][editIndex]) ? data[mod][editIndex] : null;
   let curMod = mod;
   let curType = editing ? inferType(mod,editing) : TYPE_PRESETS[mod][0];
-  const picked = {front:null, back:null};   /* File objects chosen in this sheet */
+  const picked = {front:null, back:null, extra:[]};   /* processed photo data URLs chosen in this sheet */
+  let keptExtra = editing ? extraPhotos(editing).slice() : [];
   const opts = ["govt","cards","bills","logins"].map(m=>
     `<option value="${m}" ${m===mod?"selected":""}>${L[lang].mod[m][0]}</option>`).join("");
   const initDetail = editing ? (editing.detail ?? (mod==="logins" ? (editing.user||"") :
@@ -906,6 +962,14 @@ function openAdd(mod, editIndex){
     <img class="photo-prev" id="prevBack" alt=""><div class="photo-name" id="nameBack"></div>
     <input type="file" id="pickBackCam" accept="image/*" capture="environment" hidden>
     <input type="file" id="pickBackGal" accept="image/*,application/pdf" hidden>
+    <label>${t("extraPhoto")} — 3, 4, ${lang==="ta"?"எத்தனை வேணும்னாலும்":"as many as you need"}</label>
+    <div class="photo-choose">
+      <button type="button" data-pick="extra:cam">${t("camera")}</button>
+      <button type="button" data-pick="extra:gal">${t("gallery")}</button>
+    </div>
+    <div class="extra-strip" id="extraStrip"></div>
+    <input type="file" id="pickExtraCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="pickExtraGal" accept="image/*,application/pdf" hidden>
     <button class="btn primary block" id="addSave">${t("save")}</button>
     <button class="btn block" style="margin-top:10px" id="addCancel">${t("cancel")}</button>`;
   $("#modal").classList.add("on");
@@ -936,19 +1000,35 @@ function openAdd(mod, editIndex){
       if(!editing) nameEl.value=curType; }
     drawTypes();
   };
+  function drawExtra(){
+    const all=[...keptExtra.map((src,i)=>({src,kept:i})),...picked.extra.map((src,i)=>({src,newIdx:i}))];
+    $("#extraStrip").innerHTML=all.map((x,n)=>`<figure>
+      <button type="button" class="photo-x" data-removeextra="${x.kept!==undefined?"kept:"+x.kept:"new:"+x.newIdx}" aria-label="Delete">×</button>
+      ${x.src.startsWith("data:application/pdf")?`<div class="pdf-box">📄 PDF</div>`:`<img src="${x.src}" alt="${t("extra")} ${n+1}">`}
+    </figure>`).join("");
+    document.querySelectorAll("[data-removeextra]").forEach(b=>b.onclick=()=>{
+      const [kind,idx]=b.dataset.removeextra.split(":");
+      if(kind==="kept") keptExtra.splice(+idx,1); else picked.extra.splice(+idx,1);
+      drawExtra();
+    });
+  }
+  drawExtra();
   document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
     const [side,kind]=b.dataset.pick.split(":");
-    $("#pick"+(side==="front"?"Front":"Back")+(kind==="cam"?"Cam":"Gal")).click();
+    $("#pick"+(side==="front"?"Front":side==="back"?"Back":"Extra")+(kind==="cam"?"Cam":"Gal")).click();
   });
-  [["front","pickFrontCam"],["front","pickFrontGal"],["back","pickBackCam"],["back","pickBackGal"]]
+  [["front","pickFrontCam"],["front","pickFrontGal"],["back","pickBackCam"],["back","pickBackGal"],
+   ["extra","pickExtraCam"],["extra","pickExtraGal"]]
   .forEach(([side,id])=>{
-    document.getElementById(id).addEventListener("change",e=>{
-      const f=e.target.files[0]; if(!f) return;
-      picked[side]=f;
+    document.getElementById(id).addEventListener("change",async e=>{
+      const f=e.target.files[0]; e.target.value=""; if(!f) return;
+      const processed=await fileToData(f); if(!processed) return;
+      if(side==="extra"){ picked.extra.push(processed); drawExtra(); return; }
+      picked[side]=processed;
       const cap = side==="front"?"Front":"Back";
       $("#name"+cap).textContent = "✓ "+f.name;
       const img=$("#prev"+cap);
-      if(f.type.startsWith("image/")){ img.src=URL.createObjectURL(f); img.style.display="block"; }
+      if(processed.startsWith("data:image")){ img.src=processed; img.style.display="block"; }
       else img.style.display="none";
     });
   });
@@ -963,13 +1043,14 @@ function openAdd(mod, editIndex){
     const m=curMod;
     const type=(typeEl.value.trim()||TYPE_PRESETS[m][0]);
     let name=nameEl.value.trim();
-    const hasNewPhoto = picked.front||picked.back;
-    const hasOldPhoto = editing && (photoOf(editing,"front")||photoOf(editing,"back"));
+    const hasNewPhoto = picked.front||picked.back||picked.extra.length;
+    const hasOldPhoto = editing && (photoOf(editing,"front")||photoOf(editing,"back")||keptExtra.length);
     if(!name && !hasNewPhoto && !hasOldPhoto) return toast(t("needHeadOrPhoto"));
     if(!name) name = type;                 /* photo-only: headline = type */
     const detail=$("#addDetail").value.trim(), date=$("#addDate").value;
-    const photoFront = picked.front ? await fileToData(picked.front) : null;
-    const photoBack  = picked.back  ? await fileToData(picked.back)  : null;
+    const photoFront = picked.front || null;
+    const photoBack  = picked.back  || null;
+    const photoExtra = [...keptExtra, ...picked.extra];
     const sub=[detail,date].filter(Boolean).join(" • ")||type;
     const base = editing ? {...editing} : {meta:[]};
     let item;
@@ -989,12 +1070,13 @@ function openAdd(mod, editIndex){
     }
     if(photoFront) item.photoFront=photoFront;
     if(photoBack) item.photoBack=photoBack;
+    item.photoExtra=photoExtra;
     if(editing){
       if(m===mod) data[mod][editIndex]=item;
       else { data[mod].splice(editIndex,1); data[m].unshift(item); }
     } else data[m].unshift(item);
     saveState(); closeModal();
-    toast((photoFront||photoBack)?t("photoSaved"):t("saved"));
+    toast((photoFront||photoBack||photoExtra.length)?t("photoSaved"):t("saved"));
     view={name:"module",mod:m,query:"",filter:"all",typeFilter:"all"}; render();
   };
 }
@@ -1112,26 +1194,106 @@ function renderAuth(){
     $("#faceSave").onclick=()=>finish(true);
   }
 }
-/* photo file -> compressed data URL (images) / data URL (PDF, size-capped) */
-function fileToData(file){
-  return new Promise(res=>{
-    if(file.type==="application/pdf"){
-      if(file.size>2*1024*1024){ toast("PDF 2MB"); return res(null); }
-      const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>res(null);
-      r.readAsDataURL(file); return;
-    }
-    const img=new Image(), url=URL.createObjectURL(file);
+/* Photo -> crop editor (every camera/gallery image) -> light enhance.
+   PDF skips crop. Nothing leaves the phone. */
+function openCropEditor(file){
+  return new Promise(resolve=>{
+    const url=URL.createObjectURL(file); let img=new Image();
     img.onload=()=>{
-      const scale=Math.min(1,1200/Math.max(img.width,img.height));
-      const c=document.createElement("canvas");
-      c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      URL.revokeObjectURL(url);
-      res(c.toDataURL("image/jpeg",0.82));
+      let enhance=true;
+      let crop={x:.04,y:.04,w:.92,h:.92};
+      const overlay=$("#cropOverlay"), box=$("#cropBox");
+      const stageRatio=()=>img.naturalWidth/img.naturalHeight;
+      function draw(){
+        const ratio=stageRatio();
+        const stageW=Math.min(100, 430*ratio/4);
+        box.innerHTML=`<h3>${t("cropT")}</h3><p class="sub">${t("cropP")}</p>
+          <div class="crop-stage" id="cropStage" style="width:${stageW}%;aspect-ratio:${ratio};margin:0 auto">
+            <img id="cropImg" src="${img.src}" alt="" style="filter:${enhance?"brightness(1.06) contrast(1.08) saturate(1.05)":"none"}">
+            <div class="crop-frame" id="cropFrame" style="left:${crop.x*100}%;top:${crop.y*100}%;width:${crop.w*100}%;height:${crop.h*100}%">
+              <span class="crop-handle" id="cropHandle">↘</span>
+            </div>
+          </div>
+          <div class="crop-presets">
+            <button type="button" class="fchip" id="cropFull">${t("cropFull")}</button>
+            <button type="button" class="fchip" id="cropCard">${t("cropCard")}</button>
+            <button type="button" class="fchip" id="cropSquare">${t("cropSquare")}</button>
+            <button type="button" class="fchip" id="cropRotate">${t("rotate")}</button>
+          </div>
+          <div class="enhance-row"><span><b>${t("enhance")}</b><p>${t("enhanceP")}</p></span>
+            <button type="button" class="switch ${enhance?"on":""}" id="enhanceToggle" aria-label="Enhance"></button></div>
+          <div class="crop-actions">
+            <button type="button" class="btn block" id="cropCancel">${t("cancel")}</button>
+            <button type="button" class="btn primary block" id="cropUse">${t("cropUse")}</button>
+          </div>`;
+        overlay.classList.add("on");
+        const stage=$("#cropStage"), frame=$("#cropFrame"), handle=$("#cropHandle");
+        const clamp=()=>{ crop.w=Math.min(1,Math.max(.12,crop.w)); crop.h=Math.min(1,Math.max(.12,crop.h));
+          crop.x=Math.min(1-crop.w,Math.max(0,crop.x)); crop.y=Math.min(1-crop.h,Math.max(0,crop.y)); };
+        const paint=()=>{ clamp(); frame.style.left=crop.x*100+"%"; frame.style.top=crop.y*100+"%";
+          frame.style.width=crop.w*100+"%"; frame.style.height=crop.h*100+"%"; };
+        function drag(el,mode){
+          el.addEventListener("pointerdown",e=>{
+            e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId);
+            const sx=e.clientX, sy=e.clientY, start={...crop}, rect=stage.getBoundingClientRect();
+            const move=ev=>{
+              const dx=(ev.clientX-sx)/rect.width, dy=(ev.clientY-sy)/rect.height;
+              if(mode==="move"){ crop.x=start.x+dx; crop.y=start.y+dy; }
+              else { crop.w=start.w+dx; crop.h=start.h+dy; }
+              paint();
+            };
+            const up=()=>{ el.removeEventListener("pointermove",move); el.removeEventListener("pointerup",up); };
+            el.addEventListener("pointermove",move); el.addEventListener("pointerup",up);
+          });
+        }
+        drag(frame,"move"); drag(handle,"resize");
+        const setAspect=a=>{
+          const sr=stageRatio(); let w=.92, h=w*sr/a;
+          if(h>.92){ h=.92; w=h*a/sr; }
+          crop={x:(1-w)/2,y:(1-h)/2,w,h}; paint();
+        };
+        $("#cropFull").onclick=()=>{ crop={x:0,y:0,w:1,h:1}; paint(); };
+        $("#cropCard").onclick=()=>setAspect(1.586);
+        $("#cropSquare").onclick=()=>setAspect(1);
+        $("#cropRotate").onclick=()=>{
+          const c=document.createElement("canvas"); c.width=img.naturalHeight; c.height=img.naturalWidth;
+          const x=c.getContext("2d"); x.translate(c.width/2,c.height/2); x.rotate(Math.PI/2);
+          x.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);
+          const next=new Image(); next.onload=()=>{ img=next; crop={x:.04,y:.04,w:.92,h:.92}; draw(); };
+          next.src=c.toDataURL("image/jpeg",.92);
+        };
+        $("#enhanceToggle").onclick=()=>{ enhance=!enhance; draw(); };
+        const finish=val=>{ overlay.classList.remove("on"); box.innerHTML=""; URL.revokeObjectURL(url); resolve(val); };
+        $("#cropCancel").onclick=()=>finish(null);
+        $("#cropUse").onclick=()=>{
+          const src=document.createElement("canvas");
+          src.width=img.naturalWidth; src.height=img.naturalHeight;
+          src.getContext("2d").drawImage(img,0,0);
+          const sx=crop.x*src.width, sy=crop.y*src.height, sw=crop.w*src.width, sh=crop.h*src.height;
+          const scale=Math.min(1,1600/Math.max(sw,sh));
+          const out=document.createElement("canvas");
+          out.width=Math.max(1,Math.round(sw*scale)); out.height=Math.max(1,Math.round(sh*scale));
+          const ctx=out.getContext("2d");
+          if(enhance){ try{ ctx.filter="brightness(1.06) contrast(1.08) saturate(1.05)"; }catch(e){} }
+          ctx.drawImage(src,sx,sy,sw,sh,0,0,out.width,out.height);
+          finish(out.toDataURL("image/jpeg",.88));
+        };
+      }
+      draw();
     };
-    img.onerror=()=>{ URL.revokeObjectURL(url); res(null); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); resolve(null); };
     img.src=url;
   });
+}
+function fileToData(file){
+  if(file.type==="application/pdf"){
+    return new Promise(res=>{
+      if(file.size>2*1024*1024){ toast("PDF 2MB"); return res(null); }
+      const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>res(null);
+      r.readAsDataURL(file);
+    });
+  }
+  return openCropEditor(file);
 }
 document.addEventListener("change", async e=>{
   if(e.target.id!=="photoInput" && e.target.id!=="photoInputCam") return;
@@ -1140,7 +1302,12 @@ document.addEventListener("change", async e=>{
   const photo=await fileToData(file);
   if(!photo) return;
   const [mod,i,side]=photoTarget.split(":");
-  if(data[mod] && data[mod][+i]){ setPhoto(data[mod][+i], side||"front", photo); saveState(); toast(t("photoSaved")); render(); }
+  if(data[mod] && data[mod][+i]){
+    const it=data[mod][+i];
+    if(side==="extra"){ it.photoExtra=extraPhotos(it); it.photoExtra.push(photo); }
+    else setPhoto(it, side||"front", photo);
+    saveState(); toast(t("photoSaved")); render();
+  }
   photoTarget=null;
 });
 
