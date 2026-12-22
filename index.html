@@ -149,6 +149,18 @@ label{display:block;font-weight:800;font-size:14px;text-align:left;margin-top:2p
 .card-look .num{font-size:20px;letter-spacing:2px;font-weight:800;margin:14px 0 8px}
 .card-look .lbl{font-size:11px;letter-spacing:1.5px;color:#d8ccf5;text-transform:uppercase}
 .card-look .val{font-weight:800}
+.card-num-row{display:flex;align-items:center;gap:8px;margin:10px 0 14px}
+.card-look .num{margin:0;flex:1;min-width:0;overflow-wrap:anywhere;font-size:clamp(16px,4.8vw,20px)}
+.card-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.card-field{min-width:0}
+.card-field.wide{grid-column:1/-1}
+.card-val-row{display:flex;align-items:center;gap:7px;min-height:40px;margin-top:3px}
+.card-val-row .val{flex:1;min-width:0;overflow-wrap:anywhere}
+.card-icon-btn{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:2px solid rgba(212,160,23,.65);
+  background:rgba(255,255,255,.13);color:#fff;display:grid;place-items:center;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.card-icon-btn:active{background:rgba(212,160,23,.35);transform:scale(.95)}
+.card-icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 /* ---------- emergency ---------- */
 .emg{
   border-radius:26px;padding:22px;background:#fff;border:3px solid #fca5a5;box-shadow:var(--shadow);
@@ -445,6 +457,10 @@ ta:{
   camera:"📷 Camera", gallery:"🖼 Gallery / PDF", takePhoto:"Photo எடுங்க", choosePhoto:"Gallery-ல இருந்து எடுங்க",
   filterAll:"எல்லாம்", photoOnly:"Photo மட்டும் போதும்", needHeadOrPhoto:"தலைப்பு இல்ல photo — ஒண்ணாவது கொடுங்க",
   fPass:"Password (இருந்தா)", fCvv:"CVV", fHelpline:"Bank Helpline (இருந்தா)",
+  fCardNumber:"Full Card Number (முழு number)", fCardName:"Card-ல இருக்கிற பேர்",
+  fCardExp:"Expiry (MM/YY)", cardNumberBad:"Card number சரியா போடுங்க (13–19 இலக்கம்)",
+  cardExpBad:"Expiry MM/YY சரியா போடுங்க", cardNumberMissing:"Full number இன்னும் சேர்க்கல — Edit-ல சேருங்க",
+  showField:"காட்டுங்க", hideField:"மறைங்க", copyField:"copy பண்ணுங்க",
   fName:"பேர் / தலைப்பு", fDetail:"விவரம் (number / குறிப்பு)", fDate:"தேதி / Expiry (இருந்தா)",
   fModule:"எந்த பிரிவு?", save:"Save பண்ணுங்க", cancel:"வேண்டாம்", saved:"Save ஆயிடுச்சு ✓",
   photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty மீதி", days:"நாள்",
@@ -524,6 +540,10 @@ en:{
   camera:"📷 Camera", gallery:"🖼 Gallery / PDF", takePhoto:"Take photo", choosePhoto:"Choose from gallery",
   filterAll:"All", photoOnly:"Photo alone is enough", needHeadOrPhoto:"Give a headline or a photo",
   fPass:"Password (if any)", fCvv:"CVV", fHelpline:"Bank Helpline (if any)",
+  fCardNumber:"Full Card Number", fCardName:"Name on card",
+  fCardExp:"Expiry (MM/YY)", cardNumberBad:"Enter a correct card number (13–19 digits)",
+  cardExpBad:"Enter expiry as MM/YY", cardNumberMissing:"Full number not added yet — add it in Edit",
+  showField:"Show", hideField:"Hide", copyField:"Copy",
   fName:"Name / Title", fDetail:"Detail (number / note)", fDate:"Date / Expiry (if any)",
   fModule:"Which module?", save:"Save", cancel:"Cancel", saved:"Saved ✓",
   photoPdf:"📷 Photo / PDF", warrantyLeft:"warranty left", days:"days",
@@ -662,6 +682,29 @@ async function copyText(txt){
   toast(done?t("copied"):t("copyFail"));
 }
 const COPY_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const EYE_OPEN_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+/* Cards: full number stored in cardNumber (digits only, inside the
+   encrypted item). Display is masked •••• last4 by default; eye reveals,
+   copy beside number / expiry / CVV / name copies the real value. */
+const cardDigits = it => String((it&&it.cardNumber)||"").replace(/\D/g,"");
+const cardLast4 = it => cardDigits(it).slice(-4) ||
+  String((it&&it.num)||"").replace(/\D/g,"").slice(-4) ||
+  String((it&&it.detail)||"").replace(/\D/g,"").slice(-4);
+const formatCardNumber = d => String(d||"").replace(/\D/g,"").replace(/(.{4})/g,"$1 ").trim();
+const maskedCardNumber = it => "•••• •••• •••• " + (cardLast4(it)||"••••");
+const cardExpOf = it => (it&&it.exp) || (it&&it.date ? it.date.slice(5,7)+"/"+it.date.slice(2,4) : "");
+const cardNameOf = it => (it&&(it.cardName||it.sub)) || "";
+function normalizeCardExp(v){
+  const d=String(v||"").replace(/\D/g,"");
+  if(!d) return "";
+  let mm,yy;
+  if(d.length===4){ mm=d.slice(0,2); yy=d.slice(2,4); }
+  else if(d.length===6){ mm=d.slice(0,2); yy=d.slice(4,6); }
+  else return null;
+  const m=+mm; if(m<1||m>12) return null;
+  return mm+"/"+yy;
+}
 function noteDateText(n){
   const ts=n.updatedAt||n.createdAt; if(!ts) return "";
   const d=new Date(ts); if(isNaN(d)) return "";
@@ -722,15 +765,25 @@ function itemHTML(mod, it, i){
   const cls = MODS.find(m=>m.id===mod).cls;
   let extra = "", actions = "";
   if(mod==="cards"){
+    const copyBtn=(field,label)=>`<button type="button" class="card-icon-btn" data-cardcopy="${i}:${field}" aria-label="${esc(label)} ${t("copyField")}" title="${esc(label)} ${t("copyField")}">${COPY_ICON}</button>`;
     extra = `<div class="card-look" style="margin-top:12px">
-      <div class="lbl">${t("cardNo")}</div><div class="num">${esc(it.num||"•••• •••• •••• ••••")}</div>
-      <div style="display:flex;gap:26px;flex-wrap:wrap">
-        <span><span class="lbl">${t("expiry")}</span><br><span class="val">${esc(it.exp||"—")}</span></span>
-        <span><span class="lbl">${t("cvv")}</span><br><span class="val" id="cvv-${i}">•••</span></span>
-        <span><span class="lbl">${t("name")}</span><br><span class="val">${esc(it.sub)}</span></span>
+      <div class="lbl">${t("cardNo")}</div>
+      <div class="card-num-row">
+        <div class="num" id="cardnum-${i}">${esc(maskedCardNumber(it))}</div>
+        <button type="button" class="card-icon-btn" data-cardnumeye="${i}" aria-label="${t("cardNo")} ${t("showField")}" title="${t("cardNo")} ${t("showField")}">${EYE_OPEN_ICON}</button>
+        ${copyBtn("number",t("cardNo"))}
+      </div>
+      <div class="card-fields">
+        <div class="card-field"><span class="lbl">${t("expiry")}</span>
+          <div class="card-val-row"><span class="val">${esc(cardExpOf(it)||"—")}</span>${copyBtn("expiry",t("expiry"))}</div></div>
+        <div class="card-field"><span class="lbl">${t("cvv")}</span>
+          <div class="card-val-row"><span class="val" id="cvv-${i}">•••</span>
+            <button type="button" class="card-icon-btn" data-cvveye="${i}" aria-label="${t("cvv")} ${t("showField")}" title="${t("cvv")} ${t("showField")}">${EYE_OPEN_ICON}</button>
+            ${copyBtn("cvv",t("cvv"))}</div></div>
+        <div class="card-field wide"><span class="lbl">${t("name")}</span>
+          <div class="card-val-row"><span class="val">${esc(cardNameOf(it)||"—")}</span>${copyBtn("name",t("name"))}</div></div>
       </div></div>`;
-    actions = `<button class="btn" data-cvv="${i}">${t("view")} CVV</button>` +
-      (it.helpline ? `<a class="btn" style="text-decoration:none" href="tel:${esc(String(it.helpline).replace(/\s/g,""))}">${t("helpline")}</a>` : "");
+    actions = (it.helpline ? `<a class="btn" style="text-decoration:none" href="tel:${esc(String(it.helpline).replace(/\s/g,""))}">${t("helpline")}</a>` : "");
   } else if(mod==="logins"){
     extra = `<div class="sub" style="margin-top:8px">${t("username")}: <b>${esc(it.user)}</b><br>
       ${t("password")}: <b id="pw-${i}">••••••••</b></div>`;
@@ -1079,11 +1132,47 @@ function bindDynamic(){
       noteDraft={title:"",body:"",editId:null,query:noteDraft.query};
     notes.splice(+b.dataset.delnote,1); saveState(); toast(t("deleted")); render();
   });
-  document.querySelectorAll("[data-cvv]").forEach(b=>b.onclick=()=>{
-    const i=b.dataset.cvv, el=$("#cvv-"+i); if(!el) return;
-    el.textContent=data.cards[i].cvv||"•••";
-    toast(t("cvv")+": "+t("cvvNote"));
-    clearTimeout(el._t); el._t=setTimeout(()=>{ el.textContent="•••"; },10000);
+  document.querySelectorAll("[data-cardcopy]").forEach(b=>b.onclick=()=>{
+    const [i,field]=b.dataset.cardcopy.split(":");
+    const it=data.cards[+i]; if(!it) return;
+    const val = field==="number" ? cardDigits(it)
+      : field==="expiry" ? cardExpOf(it)
+      : field==="cvv" ? String(it.cvv||"")
+      : field==="name" ? cardNameOf(it) : "";
+    if(!val) return toast(field==="number" ? t("cardNumberMissing") : t("copyFail"));
+    copyText(val);
+  });
+  document.querySelectorAll("[data-cardnumeye]").forEach(b=>b.onclick=()=>{
+    const i=b.dataset.cardnumeye, el=$("#cardnum-"+i), it=data.cards[+i];
+    if(!el||!it) return;
+    if(!cardDigits(it)) return toast(t("cardNumberMissing"));
+    const showing=b.dataset.showing==="1";
+    clearTimeout(el._t);
+    if(showing){
+      el.textContent=maskedCardNumber(it); b.dataset.showing=""; b.innerHTML=EYE_OPEN_ICON;
+      b.setAttribute("aria-label",t("cardNo")+" "+t("showField")); b.title=b.getAttribute("aria-label");
+    } else {
+      el.textContent=formatCardNumber(cardDigits(it)); b.dataset.showing="1"; b.innerHTML=EYE_OFF_ICON;
+      b.setAttribute("aria-label",t("cardNo")+" "+t("hideField")); b.title=b.getAttribute("aria-label");
+      el._t=setTimeout(()=>{ el.textContent=maskedCardNumber(it); b.dataset.showing="";
+        b.innerHTML=EYE_OPEN_ICON; },15000);
+    }
+  });
+  document.querySelectorAll("[data-cvveye]").forEach(b=>b.onclick=()=>{
+    const i=b.dataset.cvveye, el=$("#cvv-"+i), it=data.cards[+i];
+    if(!el||!it) return;
+    const showing=b.dataset.showing==="1";
+    clearTimeout(el._t);
+    if(showing){
+      el.textContent="•••"; b.dataset.showing=""; b.innerHTML=EYE_OPEN_ICON;
+      b.setAttribute("aria-label",t("cvv")+" "+t("showField")); b.title=b.getAttribute("aria-label");
+    } else {
+      el.textContent=it.cvv||"•••"; b.dataset.showing="1"; b.innerHTML=EYE_OFF_ICON;
+      b.setAttribute("aria-label",t("cvv")+" "+t("hideField")); b.title=b.getAttribute("aria-label");
+      if(it.cvv) toast(t("cvv")+": "+t("cvvNote"));
+      el._t=setTimeout(()=>{ el.textContent="•••"; b.dataset.showing="";
+        b.innerHTML=EYE_OPEN_ICON; },10000);
+    }
   });
   document.querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>{
     const el=$("#pw-"+b.dataset.pw); if(!el) return;
@@ -1130,6 +1219,21 @@ function openAdd(mod, editIndex){
   let curType = editing ? inferType(mod,editing) : TYPE_PRESETS[mod][0];
   const picked = {front:null, back:null, extra:[]};   /* processed photo data URLs chosen in this sheet */
   let keptExtra = editing ? extraPhotos(editing).slice() : [];
+  /* Card / login extra-field values survive type-chip re-renders. */
+  const extraDraft = {
+    cardNumber: editing&&mod==="cards" ? formatCardNumber(cardDigits(editing)) : "",
+    cardName: editing&&mod==="cards" ? cardNameOf(editing) : ((profile&&profile.name)||""),
+    cardExp: editing&&mod==="cards" ? cardExpOf(editing) : "",
+    cvv: editing&&mod==="cards" ? (editing.cvv||"") : "",
+    helpline: editing&&mod==="cards" ? (editing.helpline||"") : "",
+    pass: editing&&mod==="logins" ? (editing.pass||"") : ""
+  };
+  function captureExtra(){
+    const g=id=>{ const el=document.getElementById(id); return el?el.value:null; };
+    const v={cardNumber:g("addCardNumber"),cardName:g("addCardName"),cardExp:g("addCardExp"),
+      cvv:g("addCvv"),helpline:g("addHelpline"),pass:g("addPass")};
+    Object.keys(v).forEach(k=>{ if(v[k]!==null) extraDraft[k]=v[k]; });
+  }
   const opts = ["govt","cards","bills","logins"].map(m=>
     `<option value="${m}" ${m===mod?"selected":""}>${L[lang].mod[m][0]}</option>`).join("");
   const initDetail = editing ? (editing.detail ?? (mod==="logins" ? (editing.user||"") :
@@ -1180,11 +1284,25 @@ function openAdd(mod, editIndex){
       if(!nameEl.value.trim() || nameEl.value.trim()===old) nameEl.value = curType==="Other"||curType.startsWith("Other") ? "" : curType;
       drawTypes();
     });
+    captureExtra();
     const ex=$("#extraFields");
-    if(curMod==="logins") ex.innerHTML=`<label>${t("fPass")}</label><input type="password" id="addPass" autocomplete="off" value="${editing&&mod==="logins"?esc(editing.pass||""):""}" placeholder="••••••••">`;
-    else if(curMod==="cards") ex.innerHTML=`<label>${t("fCvv")}</label><input type="text" id="addCvv" maxlength="4" value="${editing&&mod==="cards"?esc(editing.cvv||""):""}" placeholder="•••">
-      <label>${t("fHelpline")}</label><input type="tel" id="addHelpline" value="${editing&&mod==="cards"?esc(editing.helpline||""):""}" placeholder="1800 000 0000">`;
+    if(curMod==="logins") ex.innerHTML=`<label>${t("fPass")}</label><input type="password" id="addPass" autocomplete="off" value="${esc(extraDraft.pass)}" placeholder="••••••••">`;
+    else if(curMod==="cards") ex.innerHTML=`
+      <label>${t("fCardNumber")}</label><input type="password" id="addCardNumber" inputmode="numeric" autocomplete="off" maxlength="23" value="${esc(extraDraft.cardNumber)}" placeholder="•••• •••• •••• ••••">
+      <label>${t("fCardName")}</label><input type="text" id="addCardName" autocomplete="off" value="${esc(extraDraft.cardName)}" placeholder="MOHAMED">
+      <label>${t("fCardExp")}</label><input type="text" id="addCardExp" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(extraDraft.cardExp)}" placeholder="MM/YY">
+      <label>${t("fCvv")}</label><input type="password" id="addCvv" inputmode="numeric" autocomplete="off" maxlength="4" value="${esc(extraDraft.cvv)}" placeholder="•••">
+      <label>${t("fHelpline")}</label><input type="tel" id="addHelpline" value="${esc(extraDraft.helpline)}" placeholder="1800 000 0000">`;
     else ex.innerHTML="";
+    const cn=document.getElementById("addCardNumber");
+    if(cn) cn.addEventListener("input",()=>{ cn.value=formatCardNumber(cn.value.replace(/\D/g,"").slice(0,19)); });
+    const ce=document.getElementById("addCardExp");
+    if(ce) ce.addEventListener("input",()=>{
+      let d=ce.value.replace(/\D/g,"").slice(0,4);
+      ce.value = d.length>2 ? d.slice(0,2)+"/"+d.slice(2) : d;
+    });
+    const cv=document.getElementById("addCvv");
+    if(cv) cv.addEventListener("input",()=>{ cv.value=cv.value.replace(/\D/g,"").slice(0,4); });
   }
   drawTypes();
   if(!editing && !nameEl.value) nameEl.value = curType;
@@ -1253,12 +1371,23 @@ function openAdd(mod, editIndex){
     const base = editing ? {...editing} : {meta:[]};
     let item;
     if(m==="cards"){
-      const last4=(detail.replace(/\D/g,"").slice(-4))||String(base.num||"").replace(/\D/g,"").slice(-4)||"0000";
-      item={...base,name,type,detail,date,sub:(profile&&profile.name)||base.sub||"",
+      captureExtra();
+      const digits=String(extraDraft.cardNumber||"").replace(/\D/g,"");
+      if(digits && (digits.length<13||digits.length>19)) return toast(t("cardNumberBad"));
+      const expNorm=normalizeCardExp(extraDraft.cardExp);
+      if(expNorm===null) return toast(t("cardExpBad"));
+      const fullNumber=digits; /* field is authoritative: clearing it removes the stored full number */
+      const last4=fullNumber.slice(-4)||detail.replace(/\D/g,"").slice(-4)||
+        String(base.num||"").replace(/\D/g,"").slice(-4)||"0000";
+      const exp=expNorm||(date?date.slice(5,7)+"/"+date.slice(2,4):(base.exp||""));
+      const cardDate=date||(exp?"20"+exp.slice(3,5)+"-"+exp.slice(0,2)+"-01":"");
+      const cardName=String(extraDraft.cardName||"").trim()||(profile&&profile.name)||base.sub||"";
+      item={...base,name,type,detail:last4,date:cardDate,sub:cardName,cardName,
+        cardNumber:fullNumber,
         num:"•••• •••• •••• "+last4,
-        exp:date?date.slice(5,7)+"/"+date.slice(2,4):(base.exp||""),
-        cvv:($("#addCvv")&&$("#addCvv").value.trim())||base.cvv||"",
-        helpline:($("#addHelpline")&&$("#addHelpline").value.trim())||base.helpline||"",
+        exp,
+        cvv:String(extraDraft.cvv||"").trim(),
+        helpline:String(extraDraft.helpline||"").trim(),
         meta:base.meta||[]};
     } else if(m==="logins"){
       item={...base,name,type,detail,date,sub:detail||name,user:detail||name,
