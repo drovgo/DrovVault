@@ -348,6 +348,16 @@ button.logo{padding:0;cursor:pointer}
 .note-form-actions.has-cancel{grid-template-columns:1.5fr 1fr}
 .note-search{margin:4px 0 2px}
 .note-search input{margin:0}
+/* ===== pin + manual order (22 Dec 2026, Mohamed) ===== */
+.order-tools{display:inline-flex;gap:6px;align-items:center;flex:0 0 auto}
+.order-btn{width:38px;height:38px;border-radius:12px;border:2px solid var(--line);background:#fbf9ff;color:var(--plum);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.order-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.order-btn:active{border-color:var(--gold);background:#fff8e6;transform:scale(.95)}
+.order-btn.on{border-color:var(--gold);background:#fff3cf;color:#7c5500;box-shadow:0 4px 12px rgba(212,160,23,.25)}
+.order-btn:disabled{opacity:.32;cursor:default;transform:none}
+.item.pinned,.note-box.pinned{border-color:rgba(212,160,23,.75);box-shadow:0 8px 20px rgba(212,160,23,.16)}
+.tag.pinned-tag{background:#fff3cf;color:#7c5500;border:1px solid rgba(212,160,23,.55)}
+.note-head .order-tools{margin-left:auto}
 </style>
 </head>
 <body>
@@ -442,6 +452,7 @@ ta:{
   editingNote:"✏️ இந்த note-ஐ edit பண்றீங்க — மாத்திட்டு Update தொடுங்க", copyNote:"Note copy பண்ணுங்க", copyLine:"இந்த வரியை copy பண்ணுங்க",
   noteSearchPh:"Note தேடுங்க…", notesEmpty:"இன்னும் note இல்ல. மேல எழுதி Save பண்ணுங்க.",
   confirmDeleteNote:"இந்த note-ஐ நீக்கலாமா?", copyFail:"Copy ஆகல — மறுபடி try பண்ணுங்க",
+  pin:"மேல வைங்க (Pin)", unpin:"மேல இருந்து எடுங்க (Unpin)", pinned:"📌 மேல வச்சது", moveUp:"மேல நகர்த்துங்க", moveDown:"கீழ நகர்த்துங்க", pinOn:"📌 மேல வச்சாச்சு", pinOff:"Pin எடுத்தாச்சு", moved:"Order மாத்தியாச்சு ✓",
   settingsT:"Settings", settingsSub:"பாதுகாப்பு & backup",
   autoLock:"Auto-Lock", autoLockP:"30 வினாடி use பண்ணாட்டி தானா lock ஆகும்",
   backup:"Encrypted Backup", backupP:".dvault backup file — பாதுகாப்பா வைங்க, யாருக்கும் அனுப்பாதீங்க",
@@ -525,6 +536,7 @@ en:{
   editingNote:"✏️ Editing this note — change it and tap Update", copyNote:"Copy note", copyLine:"Copy this line",
   noteSearchPh:"Search notes…", notesEmpty:"No notes yet. Write above and tap Save.",
   confirmDeleteNote:"Delete this note?", copyFail:"Copy failed — try again",
+  pin:"Pin to top", unpin:"Unpin", pinned:"📌 Pinned", moveUp:"Move up", moveDown:"Move down", pinOn:"📌 Pinned to top", pinOff:"Unpinned", moved:"Order updated ✓",
   settingsT:"Settings", settingsSub:"Security & backup",
   autoLock:"Auto-Lock", autoLockP:"Locks itself after 30 seconds idle",
   backup:"Encrypted Backup", backupP:".dvault backup file — keep it safe, never share it",
@@ -713,6 +725,70 @@ function noteDateText(n){
   try{ return d.toLocaleDateString(lang==="ta"?"ta-IN":"en-IN",{day:"numeric",month:"short",year:"numeric"}); }
   catch(e){ return d.toLocaleDateString(); }
 }
+/* Pin + manual order: pinned first (pinOrder), then manual sortOrder.
+   Legacy objects without fields keep their stored (newest-first) order.
+   Pinning never destroys sortOrder, so unpinning returns to manual place. */
+const PIN_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>';
+const UP_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+const DOWN_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const orderVal=(o,i)=>Number.isFinite(o&&o.sortOrder)?o.sortOrder:i*1000;
+const pinVal=(o,i)=>Number.isFinite(o&&o.pinOrder)?o.pinOrder:i*1000;
+function orderedEntries(list){
+  return (list||[]).map((o,i)=>[o,i]).sort((a,b)=>{
+    const pa=a[0]&&a[0].pinned?0:1, pb=b[0]&&b[0].pinned?0:1;
+    if(pa!==pb) return pa-pb;
+    const va=pa===0?pinVal(a[0],a[1]):orderVal(a[0],a[1]);
+    const vb=pb===0?pinVal(b[0],b[1]):orderVal(b[0],b[1]);
+    return va-vb || a[1]-b[1];
+  });
+}
+function normalizeOrder(list){
+  const ordered=orderedEntries(list);
+  ordered.filter(([o])=>o&&o.pinned).forEach(([o],k)=>{ o.pinOrder=k*1000; });
+  /* manual order: keep relative sortOrder/original order for every object */
+  (list||[]).map((o,i)=>[o,i])
+    .sort((a,b)=>orderVal(a[0],a[1])-orderVal(b[0],b[1])||a[1]-b[1])
+    .forEach(([o],k)=>{ o.sortOrder=k*1000; });
+  return orderedEntries(list);
+}
+function topOrderValue(list,pinned){
+  const vals=(list||[]).map((o,i)=>[o,i]).filter(([o])=>!!(o&&o.pinned)===!!pinned)
+    .map(([o,i])=>pinned?pinVal(o,i):orderVal(o,i));
+  return vals.length?Math.min(...vals)-1000:0;
+}
+function togglePin(list,idx){
+  const o=list&&list[idx]; if(!o) return false;
+  normalizeOrder(list);
+  if(o.pinned){ o.pinned=false; delete o.pinOrder; }
+  else { o.pinOrder=topOrderValue(list,true); o.pinned=true; }
+  return true;
+}
+function moveInOrder(list,idx,dir){
+  const o=list&&list[idx]; if(!o) return false;
+  const ordered=normalizeOrder(list);
+  const group=ordered.filter(([x])=>!!(x&&x.pinned)===!!o.pinned);
+  const pos=group.findIndex(([x])=>x===o);
+  const other=group[pos+dir];
+  if(pos<0||!other) return false;
+  const field=o.pinned?"pinOrder":"sortOrder";
+  const tmp=o[field]; o[field]=other[0][field]; other[0][field]=tmp;
+  return true;
+}
+function canMove(list,idx,dir){
+  const o=list&&list[idx]; if(!o) return false;
+  const group=orderedEntries(list).filter(([x])=>!!(x&&x.pinned)===!!o.pinned);
+  const pos=group.findIndex(([x])=>x===o);
+  return pos>=0 && !!group[pos+dir];
+}
+function orderToolsHTML(kind,mod,idx,obj,list){
+  const base=kind==="note"?`note:${idx}`:`item:${mod}:${idx}`;
+  const pinLabel=obj&&obj.pinned?t("unpin"):t("pin");
+  return `<span class="order-tools">
+    <button type="button" class="order-btn${obj&&obj.pinned?" on":""}" data-order="${base}:pin" aria-label="${pinLabel}" title="${pinLabel}" aria-pressed="${obj&&obj.pinned?"true":"false"}">${PIN_ICON}</button>
+    <button type="button" class="order-btn" data-order="${base}:up" aria-label="${t("moveUp")}" title="${t("moveUp")}" ${canMove(list,idx,-1)?"":"disabled"}>${UP_ICON}</button>
+    <button type="button" class="order-btn" data-order="${base}:down" aria-label="${t("moveDown")}" title="${t("moveDown")}" ${canMove(list,idx,1)?"":"disabled"}>${DOWN_ICON}</button>
+  </span>`;
+}
 function noteHTML(n,i){
   const lines=String(n.body||"").split("\n");
   const bodyHTML=lines.some(l=>l.trim()) ? `<div class="note-lines">${lines.map((line,li)=>
@@ -720,9 +796,11 @@ function noteHTML(n,i){
       ? `<div class="note-line"><span class="note-line-text">${esc(line)}</span><button type="button" class="copy-icon-btn" data-copynoteline="${i}:${li}" aria-label="${t("copyLine")}" title="${t("copyLine")}">${COPY_ICON}</button></div>`
       : `<div class="note-blank"></div>`).join("")}</div>` : "";
   const date=noteDateText(n);
-  return `<div class="note-box${noteDraft.editId&&n._id===noteDraft.editId?" editing":""}">
+  return `<div class="note-box${noteDraft.editId&&n._id===noteDraft.editId?" editing":""}${n.pinned?" pinned":""}">
     <div class="note-head"><h4>${esc(n.title)}</h4>
+      ${orderToolsHTML("note",null,i,n,notes)}
       <button type="button" class="copy-icon-btn" data-copynote="${i}" aria-label="${t("copyNote")}" title="${t("copyNote")}">${COPY_ICON}</button></div>
+    ${n.pinned?`<div class="meta"><span class="tag pinned-tag">${t("pinned")}</span></div>`:""}
     ${date?`<div class="note-date">📅 ${esc(date)}</div>`:""}
     ${bodyHTML}
     <div class="actions">
@@ -806,14 +884,14 @@ function itemHTML(mod, it, i){
     const del = ph.key.startsWith("extra:") ? `<button class="photo-x" data-delextra="${mod}:${i}:${ph.key.split(":")[1]}" aria-label="Delete">×</button>` : "";
     return `<figure>${del}${inner}<figcaption>${esc(ph.label)}</figcaption></figure>`;
   }).join("")}</div>` : "";
-  return `<div class="item"><div class="row">
+  return `<div class="item${it.pinned?" pinned":""}"><div class="row">
       <span class="ic ${cls}">${ICONS[mod]}</span>
       <span style="flex:1"><h4>${esc(it.name)}</h4>
       <div class="sub">${esc(it.sub||"")}</div>
-      <div class="meta"><span class="tag">${esc(inferType(mod,it))}</span>${it.date?`<span class="tag">📅 ${esc(it.date)}</span>`:""}</div>
+      <div class="meta">${it.pinned?`<span class="tag pinned-tag">${t("pinned")}</span>`:""}<span class="tag">${esc(inferType(mod,it))}</span>${it.date?`<span class="tag">📅 ${esc(it.date)}</span>`:""}</div>
       ${it.meta&&it.meta.length?`<div class="meta">${it.meta.map(metaTag).join("")}</div>`:""}
       </span></div>${extra}${photoHTML}
-    <div class="actions">${actions}
+    <div class="actions">${orderToolsHTML("item",mod,i,it,data[mod])}${actions}
       <button class="btn" data-photoitem="${mod}:${i}:front">${t("frontPhoto")}</button>
       <button class="btn" data-photoitem="${mod}:${i}:back">${t("backPhoto")}</button>
       <button class="btn" data-photoitem="${mod}:${i}:extra">${t("extraPhoto")}</button>
@@ -896,7 +974,7 @@ function render(){
       const hits = [];
       ["govt","cards","bills","logins"].forEach(mod=>{
         if(view.filter!=="all" && view.filter!==mod) return;
-        data[mod].forEach((it,i)=>{
+        orderedEntries(data[mod]).forEach(([it,i])=>{
           const hay=(it.name+" "+(it.sub||"")+" "+inferType(mod,it)+" "+(it.detail||"")+" "+(it.date||"")).toLowerCase();
           if(!q || hay.includes(q)) hits.push([mod,it,i]);
         });
@@ -924,13 +1002,13 @@ function render(){
         if(types.length<2) return "";
         return `<div class="chiprow"><button class="fchip ${view.typeFilter==="all"?"on":""}" data-typefilter="all">${t("filterAll")}</button>`+
           types.map(tp=>`<button class="fchip ${view.typeFilter===tp?"on":""}" data-typefilter="${esc(tp)}">${esc(tp)}</button>`).join("")+`</div>`; })()}
-      ${(()=>{ const list=data[mod].map((it,i)=>[it,i]).filter(([it])=>view.typeFilter==="all"||inferType(mod,it)===view.typeFilter);
+      ${(()=>{ const list=orderedEntries(data[mod]).filter(([it])=>view.typeFilter==="all"||inferType(mod,it)===view.typeFilter);
         return list.length ? list.map(([it,i])=>itemHTML(mod,it,i)).join("") : `<div class="empty">${t("empty")}</div>`; })()}
       <button class="btn primary block" data-add="${mod}">${t("add")}</button>
     </section>`;
   } else if(view.name==="notes"){
     const nq=noteDraft.query.trim().toLowerCase();
-    const shown=notes.map((n,i)=>[n,i]).filter(([n])=>!nq ||
+    const shown=orderedEntries(notes).filter(([n])=>!nq ||
       (String(n.title||"")+" "+String(n.body||"")).toLowerCase().includes(nq));
     html = `<section class="screen on">
       <div class="back-row"><button type="button" class="back-btn" data-nav="home" aria-label="Back / பின்னாடி" title="Back / பின்னாடி">←</button>
@@ -992,16 +1070,17 @@ function render(){
     if(noteDraft.editId){
       const idx=notes.findIndex(n=>n._id===noteDraft.editId);
       if(idx>=0){
-        const [note]=notes.splice(idx,1);
+        const note=notes[idx];
         note.title=title||t("notesT"); note.body=body; note.updatedAt=Date.now();
-        notes.unshift(note);
       } else {
-        notes.unshift({title:title||t("notesT"), body, createdAt:Date.now(), updatedAt:Date.now()});
+        notes.unshift({title:title||t("notesT"), body, createdAt:Date.now(), updatedAt:Date.now(),
+          pinned:false, sortOrder:topOrderValue(notes,false)});
       }
       noteDraft={title:"",body:"",editId:null,query:noteDraft.query};
       saveState(); toast(t("noteUpdated")); render(); return;
     }
-    notes.unshift({title:title||t("notesT"), body, createdAt:Date.now(), updatedAt:Date.now()});
+    notes.unshift({title:title||t("notesT"), body, createdAt:Date.now(), updatedAt:Date.now(),
+      pinned:false, sortOrder:topOrderValue(notes,false)});
     noteDraft={title:"",body:"",editId:null,query:noteDraft.query};
     saveState(); toast(t("noteSaved")); render();
   };
@@ -1182,6 +1261,19 @@ function bindDynamic(){
     el.textContent = showing ? "••••••••" : b.dataset.val;
     b.textContent = (showing?t("view"):t("hide"))+" "+t("password");
     if(!showing){ clearTimeout(el._t); el._t=setTimeout(()=>{ el.textContent="••••••••"; render(); },15000); }
+  });
+  document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{
+    const parts=b.dataset.order.split(":");
+    const action=parts[parts.length-1];
+    let list=null, idx=-1;
+    if(parts[0]==="note"){ list=notes; idx=+parts[1]; }
+    else if(parts[0]==="item" && data[parts[1]]){ list=data[parts[1]]; idx=+parts[2]; }
+    if(!list || !list[idx]) return;
+    let done=false, msg=t("moved");
+    if(action==="pin"){ const was=!!list[idx].pinned; done=togglePin(list,idx); msg=was?t("pinOff"):t("pinOn"); }
+    else if(action==="up") done=moveInOrder(list,idx,-1);
+    else if(action==="down") done=moveInOrder(list,idx,1);
+    if(done){ saveState(); toast(msg); render(); }
   });
   document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openAdd(b.dataset.add));
   document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
@@ -1402,8 +1494,16 @@ function openAdd(mod, editIndex){
     item.photoExtra=photoExtra;
     if(editing){
       if(m===mod) data[mod][editIndex]=item;
-      else { data[mod].splice(editIndex,1); data[m].unshift(item); }
-    } else data[m].unshift(item);
+      else {
+        data[mod].splice(editIndex,1);
+        if(item.pinned) item.pinOrder=topOrderValue(data[m],true);
+        item.sortOrder=topOrderValue(data[m],false);
+        data[m].unshift(item);
+      }
+    } else {
+      item.pinned=false; item.sortOrder=topOrderValue(data[m],false);
+      data[m].unshift(item);
+    }
     saveState(); closeModal();
     toast((photoFront||photoBack||photoExtra.length)?t("photoSaved"):t("saved"));
     view={name:"module",mod:m,query:"",filter:"all",typeFilter:"all"}; render();
@@ -1569,11 +1669,14 @@ async function cloudPullMerge(){
       if(obj.profile && obj.profile.name && (!profile || !profile.name)){ profile=obj.profile; store.set("dv_profile",JSON.stringify(profile)); changed++; }
     } else if(obj.kind==="item" && data[obj.mod]){
       obj.item._v = row.version;
+      if(!Number.isFinite(obj.item.sortOrder)) obj.item.sortOrder=topOrderValue(data[obj.mod],false);
       const i=data[obj.mod].findIndex(x=>x._id===obj.item._id);
       if(i>=0) data[obj.mod][i]=obj.item; else data[obj.mod].unshift(obj.item);
       changed++;
     } else if(obj.kind==="note"){
       obj.note._v = row.version;
+      if(!Number.isFinite(obj.note.sortOrder))
+        obj.note.sortOrder=notes.length?Math.max(...notes.map((n,k)=>orderVal(n,k)))+1000:0;
       const i=notes.findIndex(x=>x._id===obj.note._id);
       if(i>=0) notes[i]=obj.note; else notes.push(obj.note);
       changed++;
