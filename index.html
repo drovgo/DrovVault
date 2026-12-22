@@ -1939,7 +1939,60 @@ async function finishFirstAccount(){
   unlock();
 }
 /* Photo -> crop editor (every camera/gallery image) -> light enhance.
-   PDF skips crop. Nothing leaves the phone. */
+   PDF skips crop. Nothing leaves the phone.
+   Saved photos are adaptively compressed to <=500KB: quality steps first
+   (document text stays readable), then dimension steps, never upscaling. */
+const PHOTO_MAX_BYTES = 500 * 1024;
+function dataUrlByteSize(url){
+  const comma = String(url).indexOf(",");
+  const b64 = comma >= 0 ? String(url).slice(comma + 1) : String(url);
+  const padding = b64.endsWith("==") ? 2 : (b64.endsWith("=") ? 1 : 0);
+  return Math.max(0, Math.floor(b64.length * 3 / 4) - padding);
+}
+function compressPhotoToLimit(encode, sourceMaxDim, maxBytes){
+  const limit = maxBytes || PHOTO_MAX_BYTES;
+  const start = Math.min(1600, Math.max(1, Math.round(sourceMaxDim || 1)));
+  const dims = [start, 1400, 1200, 1000, 850, 700, 560]
+    .filter((d, i, a) => d <= start && a.indexOf(d) === i);
+  let best = null, prevFail = null;
+  const attempt = (dim, quality) => {
+    const result = encode(dim, quality);
+    if(!best || result.bytes < best.bytes) best = result;
+    return result;
+  };
+  for(const dim of dims){
+    const qualities = dim === start ? [.88, .84, .80, .76, .72] : [.84, .80, .76, .72, .66];
+    for(const quality of qualities){
+      const result = attempt(dim, quality);
+      if(result.bytes <= limit){
+        /* Refine quality upward a little so we keep as much detail as
+           possible under the limit instead of dropping far below it. */
+        let chosen = result;
+        if(prevFail && prevFail.dim === dim){
+          let lo = quality, hi = prevFail.quality;
+          for(let i = 0; i < 2; i++){
+            const mid = (lo + hi) / 2;
+            const refined = attempt(dim, mid);
+            if(refined.bytes <= limit){ chosen = refined; lo = mid; }
+            else hi = mid;
+          }
+        }
+        return chosen;
+      }
+      prevFail = {dim, quality};
+    }
+  }
+  /* Extreme/noisy image fallback: keep shrinking until it fits. */
+  let dim = dims[dims.length - 1];
+  while(dim > 320){
+    dim = Math.max(320, Math.round(dim * .85));
+    for(const quality of [.62, .55, .48, .40]){
+      const result = attempt(dim, quality);
+      if(result.bytes <= limit) return result;
+    }
+  }
+  return best;
+}
 function openCropEditor(file){
   return new Promise(resolve=>{
     const url=URL.createObjectURL(file); let img=new Image();
@@ -2014,13 +2067,18 @@ function openCropEditor(file){
           src.width=img.naturalWidth; src.height=img.naturalHeight;
           src.getContext("2d").drawImage(img,0,0);
           const sx=crop.x*src.width, sy=crop.y*src.height, sw=crop.w*src.width, sh=crop.h*src.height;
-          const scale=Math.min(1,1600/Math.max(sw,sh));
-          const out=document.createElement("canvas");
-          out.width=Math.max(1,Math.round(sw*scale)); out.height=Math.max(1,Math.round(sh*scale));
-          const ctx=out.getContext("2d");
-          if(enhance){ try{ ctx.filter="brightness(1.06) contrast(1.08) saturate(1.05)"; }catch(e){} }
-          ctx.drawImage(src,sx,sy,sw,sh,0,0,out.width,out.height);
-          finish(out.toDataURL("image/jpeg",.88));
+          const encode=(maxDim,quality)=>{
+            const scale=Math.min(1,maxDim/Math.max(sw,sh));
+            const out=document.createElement("canvas");
+            out.width=Math.max(1,Math.round(sw*scale)); out.height=Math.max(1,Math.round(sh*scale));
+            const ctx=out.getContext("2d");
+            if(enhance){ try{ ctx.filter="brightness(1.06) contrast(1.08) saturate(1.05)"; }catch(e){} }
+            ctx.drawImage(src,sx,sy,sw,sh,0,0,out.width,out.height);
+            const url=out.toDataURL("image/jpeg",quality);
+            return {url, bytes:dataUrlByteSize(url), width:out.width, height:out.height, quality, maxDim};
+          };
+          const picked=compressPhotoToLimit(encode, Math.max(sw,sh), PHOTO_MAX_BYTES);
+          finish(picked.url);
         };
       }
       draw();

@@ -1,6 +1,6 @@
 /* DrovVault service worker — offline app shell only.
    App shell only; vault data syncs encrypted. */
-const CACHE = "drovvault-v20";
+const CACHE = "drovvault-v21";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./sync.js"];
 self.addEventListener("install", (e) => {
   // Cache each asset separately so one missing file (e.g. a PNG icon
