@@ -308,6 +308,32 @@ body{min-height:100dvh;overflow-x:hidden}
 .auth-box input{display:block;width:100%;min-height:52px;margin:6px 0 14px}
 .topbar .lang-toggle button{padding:8px 10px;font-size:13.5px;min-height:38px}
 @media(max-width:380px){.topbar{gap:8px;padding-left:12px;padding-right:12px}.brand h1{font-size:23px}.logo{width:42px;height:42px}.icon-btn{width:38px;height:38px}}
+
+/* ===== notes edit/copy + back arrow + logo home (22 Dec 2026, Mohamed) ===== */
+.back-btn{width:50px;height:50px;flex:0 0 auto;border-radius:16px;border:2.5px solid #2e123b;background:#fff;color:#170f24;font-size:28px;font-weight:900;line-height:1;display:grid;place-items:center;box-shadow:0 8px 18px rgba(46,18,59,.18)}
+.back-btn:active{border-color:var(--gold);background:#fff8e6;transform:scale(.96)}
+button.logo{padding:0;cursor:pointer}
+.brand-home{background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;min-width:0}
+.brand-home:active h1{color:var(--plum2)}
+.note-box{box-shadow:0 7px 18px rgba(46,18,59,.07)}
+.note-box.editing{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,160,23,.25)}
+.note-head{display:flex;align-items:flex-start;gap:10px}
+.note-head h4{flex:1;min-width:0;overflow-wrap:break-word}
+.copy-icon-btn{flex:0 0 auto;width:44px;height:44px;border-radius:13px;border:2px solid var(--line);background:#fbf9ff;color:var(--plum);display:grid;place-items:center}
+.copy-icon-btn:active{border-color:var(--gold);background:#fff8e6;transform:scale(.95)}
+.copy-icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.note-date{color:var(--muted);font-size:12px;font-weight:700;margin-top:2px}
+.note-lines{margin-top:8px}
+.note-line{display:flex;align-items:center;gap:8px;padding:3px 0}
+.note-line-text{flex:1;min-width:0;color:var(--ink);font-size:14.5px;line-height:1.55;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.note-line .copy-icon-btn{width:38px;height:38px;border-radius:11px}
+.note-line .copy-icon-btn svg{width:18px;height:18px}
+.note-blank{height:10px}
+.note-edit-banner{background:#fff8e6;border:2px solid #f0d48a;border-radius:15px;padding:11px 13px;font-weight:800;font-size:14px;margin-bottom:12px;color:#7c5500}
+.note-form-actions{display:grid;grid-template-columns:1fr;gap:10px}
+.note-form-actions.has-cancel{grid-template-columns:1.5fr 1fr}
+.note-search{margin:4px 0 2px}
+.note-search input{margin:0}
 </style>
 </head>
 <body>
@@ -347,8 +373,8 @@ body{min-height:100dvh;overflow-x:hidden}
   <!-- ===== APP ===== -->
   <div id="app" style="display:none;flex:1;flex-direction:column;min-height:0">
     <header class="topbar">
-      <div class="logo"><img src="icon.svg?v=small1" alt="DrovVault logo"></div>
-      <div class="brand"><h1>Drov<span>Vault</span></h1><p id="brandSub"></p></div>
+      <button type="button" class="logo" id="homeLogoBtn" aria-label="Home" title="Home"><img src="icon.svg?v=small1" alt="DrovVault logo"></button>
+      <button type="button" class="brand brand-home" id="homeBrandBtn" aria-label="Home" title="Home"><h1>Drov<span>Vault</span></h1><p id="brandSub"></p></button>
       <div class="top-actions">
         <div class="lang-toggle">
           <button data-lang="ta" class="langBtn">தமிழ்</button><button data-lang="en" class="langBtn">EN</button>
@@ -398,6 +424,10 @@ ta:{
   notesT:"Notes & Diary", notesSub:"தினமும் சின்ன குறிப்பு",
   notePh:"இன்னைக்கு குறிப்பு எழுதுங்க…", noteTitlePh:"தலைப்பு (உதா: வீட்டு விஷயம்)",
   saveNote:"Note Save பண்ணுங்க", noteSaved:"Note save ஆயிடுச்சு ✓",
+  updateNote:"Note Update பண்ணுங்க", noteUpdated:"Note update ஆயிடுச்சு ✓", cancelEdit:"Edit வேண்டாம்",
+  editingNote:"✏️ இந்த note-ஐ edit பண்றீங்க — மாத்திட்டு Update தொடுங்க", copyNote:"Note copy பண்ணுங்க", copyLine:"இந்த வரியை copy பண்ணுங்க",
+  noteSearchPh:"Note தேடுங்க…", notesEmpty:"இன்னும் note இல்ல. மேல எழுதி Save பண்ணுங்க.",
+  confirmDeleteNote:"இந்த note-ஐ நீக்கலாமா?", copyFail:"Copy ஆகல — மறுபடி try பண்ணுங்க",
   settingsT:"Settings", settingsSub:"பாதுகாப்பு & backup",
   autoLock:"Auto-Lock", autoLockP:"30 வினாடி use பண்ணாட்டி தானா lock ஆகும்",
   backup:"Encrypted Backup", backupP:".dvault backup file — பாதுகாப்பா வைங்க, யாருக்கும் அனுப்பாதீங்க",
@@ -473,6 +503,10 @@ en:{
   notesT:"Notes & Diary", notesSub:"A small note every day",
   notePh:"Write today's note…", noteTitlePh:"Title (e.g. Home matters)",
   saveNote:"Save Note", noteSaved:"Note saved ✓",
+  updateNote:"Update Note", noteUpdated:"Note updated ✓", cancelEdit:"Cancel edit",
+  editingNote:"✏️ Editing this note — change it and tap Update", copyNote:"Copy note", copyLine:"Copy this line",
+  noteSearchPh:"Search notes…", notesEmpty:"No notes yet. Write above and tap Save.",
+  confirmDeleteNote:"Delete this note?", copyFail:"Copy failed — try again",
   settingsT:"Settings", settingsSub:"Security & backup",
   autoLock:"Auto-Lock", autoLockP:"Locks itself after 30 seconds idle",
   backup:"Encrypted Backup", backupP:".dvault backup file — keep it safe, never share it",
@@ -569,6 +603,7 @@ function inferType(mod,it){
 }
 let data = { govt:[], cards:[], bills:[], logins:[], emergency:[] };
 let notes = [];
+let noteDraft = {title:"", body:"", editId:null, query:""};
 let EMG = {name:"", blood:"", allergies:"", insurance:"", c1:["",""], c2:["",""]};
 try{ const savedEmg=JSON.parse(store.get("dv_emg")||"null"); if(savedEmg) EMG={...EMG,...savedEmg}; }catch(e){}
 
@@ -611,7 +646,46 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("on");
   clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200); }
-function copyText(txt){ if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{}); toast(t("copied")); }
+async function copyText(txt){
+  let done=false;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{ await navigator.clipboard.writeText(txt); done=true; }catch(e){}
+  }
+  if(!done){
+    try{
+      const ta=document.createElement("textarea"); ta.value=txt;
+      ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      done=!!(document.execCommand && document.execCommand("copy")); ta.remove();
+    }catch(e){ done=false; }
+  }
+  toast(done?t("copied"):t("copyFail"));
+}
+const COPY_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+function noteDateText(n){
+  const ts=n.updatedAt||n.createdAt; if(!ts) return "";
+  const d=new Date(ts); if(isNaN(d)) return "";
+  try{ return d.toLocaleDateString(lang==="ta"?"ta-IN":"en-IN",{day:"numeric",month:"short",year:"numeric"}); }
+  catch(e){ return d.toLocaleDateString(); }
+}
+function noteHTML(n,i){
+  const lines=String(n.body||"").split("\n");
+  const bodyHTML=lines.some(l=>l.trim()) ? `<div class="note-lines">${lines.map((line,li)=>
+    line.trim()
+      ? `<div class="note-line"><span class="note-line-text">${esc(line)}</span><button type="button" class="copy-icon-btn" data-copynoteline="${i}:${li}" aria-label="${t("copyLine")}" title="${t("copyLine")}">${COPY_ICON}</button></div>`
+      : `<div class="note-blank"></div>`).join("")}</div>` : "";
+  const date=noteDateText(n);
+  return `<div class="note-box${noteDraft.editId&&n._id===noteDraft.editId?" editing":""}">
+    <div class="note-head"><h4>${esc(n.title)}</h4>
+      <button type="button" class="copy-icon-btn" data-copynote="${i}" aria-label="${t("copyNote")}" title="${t("copyNote")}">${COPY_ICON}</button></div>
+    ${date?`<div class="note-date">📅 ${esc(date)}</div>`:""}
+    ${bodyHTML}
+    <div class="actions">
+      <button class="btn" data-editnote="${i}">${t("edit")}</button>
+      <button class="btn" data-copynote="${i}">${t("copy")}</button>
+      <button class="btn danger" data-delnote="${i}">${t("del")}</button>
+    </div></div>`;
+}
 /* Two photos per item: front + back. Old single `photo` becomes front. */
 function photoOf(it,side){ if(!it) return null;
   return side==="front" ? (it.photoFront||it.photo||null) : (it.photoBack||null); }
@@ -699,7 +773,7 @@ function emergencyHTML(backTo){
   const contact=c=>(c&&c[1])?esc((c[0]?c[0]+" • ":"")+c[1]):"";
   const callBtn=c=>(c&&c[1])?`<a class="call-btn" href="tel:${String(c[1]).replace(/\s/g,"")}">${t("call")}${c[0]?" — "+esc(c[0]):""}</a>`:"";
   const empty=!EMG.blood&&!EMG.allergies&&!EMG.insurance&&!contact(EMG.c1)&&!contact(EMG.c2);
-  return `<div class="back-row"><button class="back-btn" data-nav="${backTo}">←</button>
+  return `<div class="back-row"><button type="button" class="back-btn" data-nav="${backTo}" aria-label="Back / பின்னாடி" title="Back / பின்னாடி">←</button>
     <div><h2>${t("emgT")}</h2><p>${t("emgSub")}</p></div></div>
   <div class="emg">
     <h2>${esc(nm)}</h2>
@@ -788,7 +862,7 @@ function render(){
   } else if(view.name==="module"){
     const mod = view.mod, [title,desc] = L[lang].mod[mod];
     html = `<section class="screen on">
-      <div class="back-row"><button class="back-btn" data-nav="home">←</button>
+      <div class="back-row"><button type="button" class="back-btn" data-nav="home" aria-label="Back / பின்னாடி" title="Back / பின்னாடி">←</button>
         <div><h2>${title}</h2><p>${desc}</p></div></div>
       ${mod==="logins"?`<div class="reminder" style="margin:0 0 14px"><span>🛡</span><span>${t("noOtp")}</span></div>`:""}
       ${(()=>{ const types=[...new Set(data[mod].map(it=>inferType(mod,it)))];
@@ -800,19 +874,27 @@ function render(){
       <button class="btn primary block" data-add="${mod}">${t("add")}</button>
     </section>`;
   } else if(view.name==="notes"){
+    const nq=noteDraft.query.trim().toLowerCase();
+    const shown=notes.map((n,i)=>[n,i]).filter(([n])=>!nq ||
+      (String(n.title||"")+" "+String(n.body||"")).toLowerCase().includes(nq));
     html = `<section class="screen on">
-      <div class="back-row"><button class="back-btn" data-nav="home">←</button>
+      <div class="back-row"><button type="button" class="back-btn" data-nav="home" aria-label="Back / பின்னாடி" title="Back / பின்னாடி">←</button>
         <div><h2>${t("notesT")}</h2><p>${t("notesSub")}</p></div></div>
-      <label>${t("noteTitlePh")}</label><input type="text" id="noteTitle" placeholder="${t("noteTitlePh")}">
-      <label>${t("notesT")}</label><textarea id="noteBody" rows="3" placeholder="${t("notePh")}"></textarea>
-      <button class="btn primary block" id="saveNoteBtn">${t("saveNote")}</button>
-      <h3 class="sec-title">${t("notes")} <span>(${notes.length})</span></h3>
-      ${notes.map((n,i)=>`<div class="note-box"><h4>${esc(n.title)}</h4><p>${esc(n.body)}</p>
-        <div class="actions"><button class="btn danger" data-delnote="${i}">${t("del")}</button></div></div>`).join("")}
+      ${noteDraft.editId?`<div class="note-edit-banner">${t("editingNote")}</div>`:""}
+      <label>${t("noteTitlePh")}</label><input type="text" id="noteTitle" placeholder="${t("noteTitlePh")}" value="${esc(noteDraft.title)}">
+      <label>${t("notesT")}</label><textarea id="noteBody" rows="4" placeholder="${t("notePh")}">${esc(noteDraft.body)}</textarea>
+      <div class="note-form-actions${noteDraft.editId?" has-cancel":""}">
+        <button class="btn primary block" id="saveNoteBtn">${noteDraft.editId?t("updateNote"):t("saveNote")}</button>
+        ${noteDraft.editId?`<button class="btn block" id="cancelNoteEditBtn">${t("cancelEdit")}</button>`:""}
+      </div>
+      <h3 class="sec-title">${t("notes")} <span>(${nq?shown.length+" / ":""}${notes.length})</span></h3>
+      ${notes.length?`<div class="search note-search"><input id="noteSearch" type="text" placeholder="${t("noteSearchPh")}" value="${esc(noteDraft.query)}"></div>`:""}
+      ${shown.length?shown.map(([n,i])=>noteHTML(n,i)).join("")
+        :`<div class="empty">${notes.length?t("noResult"):t("notesEmpty")}</div>`}
     </section>`;
   } else if(view.name==="settings"){
     html = `<section class="screen on">
-      <div class="back-row"><button class="back-btn" data-nav="home">←</button>
+      <div class="back-row"><button type="button" class="back-btn" data-nav="home" aria-label="Back / பின்னாடி" title="Back / பின்னாடி">←</button>
         <div><h2>${t("settingsT")}</h2><p>${t("settingsSub")}</p></div></div>
       <div class="set-row"><span><h4>🌐 Language / மொழி</h4><p>தமிழ் • English</p></span>
         <span class="lang-toggle"><button data-lang="ta" class="langBtn ${lang==="ta"?"on":""}">தமிழ்</button>
@@ -839,11 +921,34 @@ function render(){
   if(sb){ sb.addEventListener("input", e=>{ view.query=e.target.value;
     const pos=e.target.selectionStart; render();
     const n=$("#searchBox"); n.focus(); n.setSelectionRange(pos,pos); }); }
+  const nt=$("#noteTitle"), nb=$("#noteBody");
+  if(nt) nt.addEventListener("input",e=>{ noteDraft.title=e.target.value; });
+  if(nb) nb.addEventListener("input",e=>{ noteDraft.body=e.target.value; });
+  const ns=$("#noteSearch");
+  if(ns) ns.addEventListener("input",e=>{ noteDraft.query=e.target.value;
+    const pos=e.target.selectionStart; render();
+    const n=$("#noteSearch"); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(err){} } });
+  const cne=$("#cancelNoteEditBtn");
+  if(cne) cne.onclick=()=>{ noteDraft={title:"",body:"",editId:null,query:noteDraft.query}; render(); };
   const sn = $("#saveNoteBtn");
   if(sn) sn.onclick = () => {
     const title=$("#noteTitle").value.trim(), body=$("#noteBody").value.trim();
     if(!body && !title) return;
-    notes.unshift({title:title||t("notesT"), body}); saveState(); toast(t("noteSaved")); render();
+    if(noteDraft.editId){
+      const idx=notes.findIndex(n=>n._id===noteDraft.editId);
+      if(idx>=0){
+        const [note]=notes.splice(idx,1);
+        note.title=title||t("notesT"); note.body=body; note.updatedAt=Date.now();
+        notes.unshift(note);
+      } else {
+        notes.unshift({title:title||t("notesT"), body, createdAt:Date.now(), updatedAt:Date.now()});
+      }
+      noteDraft={title:"",body:"",editId:null,query:noteDraft.query};
+      saveState(); toast(t("noteUpdated")); render(); return;
+    }
+    notes.unshift({title:title||t("notesT"), body, createdAt:Date.now(), updatedAt:Date.now()});
+    noteDraft={title:"",body:"",editId:null,query:noteDraft.query};
+    saveState(); toast(t("noteSaved")); render();
   };
   const cn = $("#changeNameBtn");
   if(cn) cn.onclick = () => {
@@ -948,9 +1053,30 @@ function bindDynamic(){
     if(gone && gone._id) addTombstone("item:"+gone._id);
     data[mod].splice(+i,1); saveState(); toast(t("deleted")); render();
   });
+  document.querySelectorAll("[data-editnote]").forEach(b=>b.onclick=()=>{
+    const note=notes[+b.dataset.editnote]; if(!note) return;
+    if(!note._id) note._id=(typeof newId==="function"?newId():"n"+Date.now());
+    noteDraft={title:note.title||"", body:note.body||"", editId:note._id, query:noteDraft.query};
+    render();
+    const sc=$("#screens .screen"); if(sc) sc.scrollTop=0;
+    const ti=$("#noteTitle"); if(ti) ti.focus({preventScroll:true});
+  });
+  document.querySelectorAll("[data-copynote]").forEach(b=>b.onclick=()=>{
+    const note=notes[+b.dataset.copynote]; if(!note) return;
+    copyText(note.body ? (note.title?note.title+"\n"+note.body:note.body) : (note.title||""));
+  });
+  document.querySelectorAll("[data-copynoteline]").forEach(b=>b.onclick=()=>{
+    const [i,li]=b.dataset.copynoteline.split(":").map(Number);
+    const note=notes[i]; if(!note) return;
+    const line=String(note.body||"").split("\n")[li];
+    if(line!==undefined) copyText(line.trim());
+  });
   document.querySelectorAll("[data-delnote]").forEach(b=>b.onclick=()=>{
+    if(!confirm(t("confirmDeleteNote"))) return;
     const gone=notes[+b.dataset.delnote];
     if(gone && gone._id) addTombstone("note:"+gone._id);
+    if(gone && noteDraft.editId===gone._id)
+      noteDraft={title:"",body:"",editId:null,query:noteDraft.query};
     notes.splice(+b.dataset.delnote,1); saveState(); toast(t("deleted")); render();
   });
   document.querySelectorAll("[data-cvv]").forEach(b=>b.onclick=()=>{
@@ -1858,6 +1984,10 @@ $("#keypad").addEventListener("click",e=>{
 });
 $("#bioBtn").onclick=faceUnlock;
 $("#lockBtn").onclick=showLock;
+function goHome(){ view={name:"home",mod:null,query:"",filter:"all",typeFilter:"all"}; render();
+  const sc=$("#screens .screen"); if(sc) sc.scrollTop=0; }
+$("#homeLogoBtn").onclick=goHome;
+$("#homeBrandBtn").onclick=goHome;
 $("#emgOpenBtn").onclick=()=>{
   $("#lockScreen").classList.remove("on");
   const app=$("#app"); app.style.display="flex";
@@ -1869,7 +1999,10 @@ function captureAuthDraft(){
   if($("#otpInput")) authDraftOtp=$("#otpInput").value;
   if($("#rsPass") && pendingProfile){ pendingProfile.password=$("#rsPass").value; pendingProfile.pin=$("#rsPass").value; }
 }
-function setLang(l){ captureAuthDraft(); lang=l; store.set("dv_lang",l); render(); }
+function setLang(l){ captureAuthDraft();
+  if($("#noteTitle")) noteDraft.title=$("#noteTitle").value;
+  if($("#noteBody")) noteDraft.body=$("#noteBody").value;
+  lang=l; store.set("dv_lang",l); render(); }
 document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 (async()=>{
   await idb.open();
