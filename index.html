@@ -1,11 +1,19 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="ta" data-accent="violet" data-mode="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>DrovVault — உங்க வாழ்க்கை, உங்க பாதுகாப்பு</title>
 <meta name="description" content="DrovVault — private personal & family life-vault. Encrypted cloud save, restore on any phone.">
 <meta name="theme-color" content="#2e123b">
+<script>/* App Colour: apply saved accent/mode before first paint (no flash) */
+(function(){try{var a=localStorage.getItem("dv_accent"),m=localStorage.getItem("dv_mode");
+if(["maroon","green","violet"].indexOf(a)<0)a="violet"; if(m!=="dark")m="light";
+var d=document.documentElement; d.dataset.accent=a; d.dataset.mode=m;
+var tc={violet:{light:"#2e123b",dark:"#170f24"},maroon:{light:"#42060f",dark:"#1c0409"},green:{light:"#052e22",dark:"#03150f"}};
+var meta=document.querySelector('meta[name="theme-color"]'); if(meta)meta.setAttribute("content",tc[a][m]);
+}catch(e){document.documentElement.dataset.accent="violet";document.documentElement.dataset.mode="light";}})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=small1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg?v=small1">
@@ -358,6 +366,144 @@ button.logo{padding:0;cursor:pointer}
 .item.pinned,.note-box.pinned{border-color:rgba(212,160,23,.75);box-shadow:0 8px 20px rgba(212,160,23,.16)}
 .tag.pinned-tag{background:#fff3cf;color:#7c5500;border:1px solid rgba(212,160,23,.55)}
 .note-head .order-tools{margin-left:auto}
+
+/* ===== App Colour picker: Maroon / Green / Violet + Dark / Light (27 Dec 2026) =====
+   Default violet+light values below are the original palette, unchanged. */
+html[data-accent="violet"][data-mode="light"]{color-scheme:light;
+  --bg:#f4f0fb;--card:#fff;--ink:#241433;--muted:#6f6480;--plum:#2e123b;--plum2:#4c1d95;--violet:#7c3aed;
+  --gold:#d4a017;--gold2:#f3c94c;--line:#e6ddf5;--ok:#15803d;--bad:#b91c1c;--shadow:0 14px 34px rgba(46,18,59,.16);
+  --soft:#fbf9ff;--tagbg:#f1eafd;--tagink:#4c1d95;--accentink:#2e123b;--brandink:#170f24;--brandgold:#a87b00;
+  --navbg:rgba(255,255,255,.94);--langline:#c9b8ec;--body1:#efe8fd;--body2:#f8f5ff;--body3:#e9defc;
+  --phone1:#fbf9ff;--phone2:#f1eafd;--hero1:#170f24;--hero2:#2e123b;--hero3:#5b21b6;--heroink:#e9defc;
+  --btn1:#1c0d26;--btn2:#4c1d95;--grad1:#2e123b;--grad2:#7c3aed;--warnbg:#fff8e6;--warnline:#f0d48a;
+  --warnink:#8a6100;--bannerink:#7c5500;--pressbg:#fff8e6;--dangerbg:#fff5f5;--switchbg:#e9e2f5;
+  --toastbg:#2e123b;--pinf:#2e123b}
+html[data-accent="maroon"][data-mode="light"]{color-scheme:light;
+  --bg:#f9eef0;--card:#fff;--ink:#331016;--muted:#7d5c63;--plum:#42060f;--plum2:#7f1d2d;--violet:#a61c3c;
+  --gold:#d4a017;--gold2:#f3c94c;--line:#f0d5da;--ok:#15803d;--bad:#b91c1c;--shadow:0 14px 34px rgba(66,6,15,.16);
+  --soft:#fff9fa;--tagbg:#fbe7ea;--tagink:#7f1d2d;--accentink:#42060f;--brandink:#2a040b;--brandgold:#a87b00;
+  --navbg:rgba(255,255,255,.94);--langline:#e5b8c0;--body1:#f7e3e6;--body2:#fdf6f6;--body3:#f3d3d9;
+  --phone1:#fffafa;--phone2:#f9e8ea;--hero1:#1c0409;--hero2:#42060f;--hero3:#881337;--heroink:#fbe7ea;
+  --btn1:#2a040b;--btn2:#7f1d2d;--grad1:#42060f;--grad2:#a61c3c;--warnbg:#fff8e6;--warnline:#f0d48a;
+  --warnink:#8a6100;--bannerink:#7c5500;--pressbg:#fff3e0;--dangerbg:#fff5f5;--switchbg:#f3dde1;
+  --toastbg:#42060f;--pinf:#42060f}
+html[data-accent="green"][data-mode="light"]{color-scheme:light;
+  --bg:#eaf6ef;--card:#fff;--ink:#0c2b20;--muted:#5d7569;--plum:#052e22;--plum2:#065f46;--violet:#059669;
+  --gold:#d4a017;--gold2:#f3c94c;--line:#cfe9da;--ok:#15803d;--bad:#b91c1c;--shadow:0 14px 34px rgba(5,46,34,.16);
+  --soft:#f7fdf9;--tagbg:#dcf3e6;--tagink:#065f46;--accentink:#052e22;--brandink:#041f17;--brandgold:#a87b00;
+  --navbg:rgba(255,255,255,.94);--langline:#a9d8bc;--body1:#d9f0e2;--body2:#f4fbf7;--body3:#cdeed9;
+  --phone1:#f8fdfa;--phone2:#e6f4ec;--hero1:#03150f;--hero2:#052e22;--hero3:#047857;--heroink:#dcf3e6;
+  --btn1:#04241b;--btn2:#065f46;--grad1:#052e22;--grad2:#059669;--warnbg:#fff8e6;--warnline:#f0d48a;
+  --warnink:#8a6100;--bannerink:#7c5500;--pressbg:#fff8e6;--dangerbg:#fff5f5;--switchbg:#d8ecdf;
+  --toastbg:#052e22;--pinf:#052e22}
+html[data-accent="violet"][data-mode="dark"]{color-scheme:dark;
+  --bg:#120a1e;--card:#211536;--ink:#f3efff;--muted:#b3a6cc;--plum:#2e123b;--plum2:#6d28d9;--violet:#8b5cf6;
+  --gold:#d4a017;--gold2:#f3c94c;--line:#3a2a57;--ok:#4ade80;--bad:#f87171;--shadow:0 14px 34px rgba(0,0,0,.5);
+  --soft:#1a1029;--tagbg:#2e1f4d;--tagink:#d8ccf5;--accentink:#c4b5fd;--brandink:#f5f0ff;--brandgold:#f3c94c;
+  --navbg:rgba(26,16,41,.94);--langline:#3a2a57;--body1:#0d0716;--body2:#170f24;--body3:#0a0512;
+  --phone1:#1a1029;--phone2:#120a1e;--hero1:#0d0716;--hero2:#2e123b;--hero3:#5b21b6;--heroink:#e9defc;
+  --btn1:#4c1d95;--btn2:#7c3aed;--grad1:#4c1d95;--grad2:#8b5cf6;--warnbg:#2e2408;--warnline:#6b5410;
+  --warnink:#f3c94c;--bannerink:#f3c94c;--pressbg:#2e2408;--dangerbg:#331016;--switchbg:#3a2a57;
+  --toastbg:#4c1d95;--pinf:#8b5cf6}
+html[data-accent="maroon"][data-mode="dark"]{color-scheme:dark;
+  --bg:#170508;--card:#2a0d13;--ink:#fdf0f2;--muted:#c9a3ab;--plum:#42060f;--plum2:#9f1239;--violet:#e11d48;
+  --gold:#d4a017;--gold2:#f3c94c;--line:#4d1f28;--ok:#4ade80;--bad:#f87171;--shadow:0 14px 34px rgba(0,0,0,.5);
+  --soft:#200a0f;--tagbg:#45121d;--tagink:#fecdd3;--accentink:#fda4af;--brandink:#fff1f2;--brandgold:#f3c94c;
+  --navbg:rgba(32,10,15,.94);--langline:#4d1f28;--body1:#0f0306;--body2:#1c0409;--body3:#0a0204;
+  --phone1:#200a0f;--phone2:#170508;--hero1:#0f0306;--hero2:#42060f;--hero3:#881337;--heroink:#fbe7ea;
+  --btn1:#7f1d2d;--btn2:#be123c;--grad1:#7f1d2d;--grad2:#e11d48;--warnbg:#2e2408;--warnline:#6b5410;
+  --warnink:#f3c94c;--bannerink:#f3c94c;--pressbg:#2e2408;--dangerbg:#331016;--switchbg:#4d1f28;
+  --toastbg:#7f1d2d;--pinf:#e11d48}
+html[data-accent="green"][data-mode="dark"]{color-scheme:dark;
+  --bg:#04120d;--card:#0d2a20;--ink:#ecfdf5;--muted:#9dbfb0;--plum:#052e22;--plum2:#047857;--violet:#10b981;
+  --gold:#d4a017;--gold2:#f3c94c;--line:#1e4a3a;--ok:#4ade80;--bad:#f87171;--shadow:0 14px 34px rgba(0,0,0,.5);
+  --soft:#081c15;--tagbg:#123a2c;--tagink:#a7f3d0;--accentink:#6ee7b7;--brandink:#ecfdf5;--brandgold:#f3c94c;
+  --navbg:rgba(8,28,21,.94);--langline:#1e4a3a;--body1:#020b08;--body2:#03150f;--body3:#020806;
+  --phone1:#081c15;--phone2:#04120d;--hero1:#020b08;--hero2:#052e22;--hero3:#065f46;--heroink:#dcf3e6;
+  --btn1:#065f46;--btn2:#059669;--grad1:#065f46;--grad2:#10b981;--warnbg:#2e2408;--warnline:#6b5410;
+  --warnink:#f3c94c;--bannerink:#f3c94c;--pressbg:#2e2408;--dangerbg:#331016;--switchbg:#1e4a3a;
+  --toastbg:#065f46;--pinf:#10b981}
+/* main surfaces follow the theme (hardcoded whites in the base rules) */
+html[data-accent] body{background:
+  radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--gold2) 35%,transparent) 0 3px,transparent 4px),
+  radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--violet) 28%,transparent) 0 3px,transparent 4px),
+  radial-gradient(circle at 78% 86%,color-mix(in srgb,var(--gold2) 30%,transparent) 0 3px,transparent 4px),
+  linear-gradient(160deg,var(--body1) 0%,var(--body2) 45%,var(--body3) 100%);
+  background-size:90px 90px,110px 110px,100px 100px,cover;color:var(--ink)}
+html[data-accent] .phone{background:linear-gradient(180deg,var(--phone1),var(--phone2))}
+html[data-accent] .hero{background:linear-gradient(140deg,var(--hero1),var(--hero2) 45%,var(--hero3))}
+html[data-accent] .hero p{color:var(--heroink)}
+html[data-accent] .brand h1,html[data-accent] .lock h2{color:var(--brandink)}
+html[data-accent] .brand h1 span,html[data-accent] .lock h2 span{color:var(--brandgold)}
+html[data-accent] .lang-toggle{background:var(--card);border-color:var(--langline)}
+html[data-accent] .lang-toggle button.on{background:linear-gradient(135deg,var(--grad1),var(--grad2));color:#fff}
+html[data-accent] .icon-btn{background:var(--card);color:var(--ink)}
+html[data-accent] .back-btn{background:var(--card);border-color:var(--accentink);color:var(--brandink)}
+html[data-accent] .back-btn:active,html[data-accent] .btn:active,html[data-accent] .keypad button:active,
+html[data-accent] .copy-icon-btn:active,html[data-accent] .order-btn:active,
+html[data-accent] .photo-choose button:active{background:var(--pressbg)}
+html[data-accent] .item,html[data-accent] .note-box,html[data-accent] .empty,html[data-accent] .set-row,
+html[data-accent] .legal,html[data-accent] .sheet,html[data-accent] .emg,html[data-accent] .crop-box,
+html[data-accent] .mod{background:var(--card);color:var(--ink)}
+html[data-accent] .legal b{color:var(--brandink)}
+html[data-accent] .search input,html[data-accent] textarea,html[data-accent] input[type=text],
+html[data-accent] input[type=tel],html[data-accent] input[type=email],html[data-accent] input[type=password],
+html[data-accent] input[type=date],html[data-accent] input[type=number],html[data-accent] select{
+  background:var(--card);color:var(--ink)}
+html[data-accent] ::placeholder{color:var(--muted)}
+html[data-accent] .btn{background:var(--card);color:var(--accentink)}
+html[data-accent] .btn.primary{background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff}
+html[data-accent] .btn.danger{color:var(--bad)}
+html[data-accent] .fchip{background:var(--card);color:var(--accentink)}
+html[data-accent] .fchip.on{background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff}
+html[data-accent] .keypad button{background:var(--card);color:var(--accentink)}
+html[data-accent] .pin-dots i.full{background:var(--pinf)}
+html[data-accent] .bio,html[data-accent] .pw-eye{color:var(--tagink)}
+html[data-accent] .pw-eye:active{background:var(--pressbg);color:var(--accentink)}
+html[data-accent] .tag{background:var(--tagbg);color:var(--tagink)}
+html[data-accent] .bottomnav{background:var(--navbg)}
+html[data-accent] .bottomnav button.on{color:var(--accentink);background:var(--tagbg)}
+html[data-accent] .reminder{background:var(--warnbg);border-color:var(--warnline)}
+html[data-accent] .reminder b{color:var(--warnink)}
+html[data-accent] .note-edit-banner{background:var(--warnbg);border-color:var(--warnline);color:var(--bannerink)}
+html[data-accent] .emg-open{background:var(--dangerbg)}
+html[data-accent] .toast{background:var(--toastbg)}
+html[data-accent] .card-look{background:linear-gradient(135deg,var(--hero1),var(--plum2) 60%,var(--violet))}
+html[data-accent] .copy-icon-btn,html[data-accent] .order-btn,html[data-accent] .photo-choose button,
+html[data-accent] .enhance-row,html[data-accent] input[type=file]{background:var(--soft);color:var(--accentink)}
+html[data-accent] .enhance-row{color:var(--ink)}
+html[data-accent] .order-btn.on{background:var(--pressbg);color:var(--warnink)}
+html[data-accent] .photo-pair .pdf-box,html[data-accent] .photo-grid .pdf-box,
+html[data-accent] .extra-strip .pdf-box{background:var(--soft);color:var(--accentink)}
+html[data-accent] .switch{background:var(--switchbg)}
+html[data-accent] .switch.on{background:linear-gradient(135deg,var(--btn1),var(--btn2))}
+html[data-mode="dark"] .c-violet{background:#2e1f4d;color:#c4b5fd}
+html[data-mode="dark"] .c-teal{background:#0b2e2a;color:#5eead4}
+html[data-mode="dark"] .c-amber{background:#33270a;color:#fcd34d}
+html[data-mode="dark"] .c-pink{background:#381423;color:#f9a8d4}
+html[data-mode="dark"] .c-blue{background:#16283f;color:#93c5fd}
+html[data-mode="dark"] .c-red{background:#38161a;color:#fca5a5}
+html[data-mode="dark"] .c-green{background:#123a2c;color:#86efac}
+html[data-mode="dark"] .tag.warn{background:#33270a;color:#fcd34d}
+html[data-mode="dark"] .tag.ok{background:#123a2c;color:#86efac}
+/* picker UI (Settings) */
+.colour-card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:15px;margin-bottom:11px;color:var(--ink)}
+.colour-card h4{margin:0 0 3px;font-size:15.5px}
+.colour-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.colour-row{display:flex;gap:12px;justify-content:space-around;margin:15px 0 2px}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;
+  color:var(--ink);font-weight:800;font-size:13px;padding:2px}
+.swatch .ball{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  font-size:24px;font-weight:900;border:2px solid rgba(212,160,23,.55);transition:transform .15s ease;
+  box-shadow:inset -6px -10px 16px rgba(0,0,0,.35),inset 6px 8px 12px rgba(255,255,255,.35),0 10px 20px rgba(0,0,0,.25)}
+.swatch:active .ball{transform:scale(.94)}
+.swatch.on .ball{outline:3px solid var(--gold);outline-offset:3px;transform:scale(1.06)}
+.ball-maroon{background:radial-gradient(circle at 32% 28%,#fb7185,#9f1239 55%,#42060f)}
+.ball-green{background:radial-gradient(circle at 32% 28%,#34d399,#047857 55%,#052e22)}
+.ball-violet{background:radial-gradient(circle at 32% 28%,#a78bfa,#6d28d9 55%,#2e123b)}
+.mode-toggle{display:flex;background:var(--soft);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-top:14px}
+.mode-toggle button{flex:1;border:0;background:transparent;padding:11px 8px;font-weight:800;color:var(--muted)}
+.mode-toggle button.on{background:linear-gradient(135deg,var(--grad1),var(--grad2));color:#fff}
 </style>
 </head>
 <body>
@@ -1032,6 +1178,18 @@ function render(){
       <div class="set-row"><span><h4>🌐 Language / மொழி</h4><p>தமிழ் • English</p></span>
         <span class="lang-toggle"><button data-lang="ta" class="langBtn ${lang==="ta"?"on":""}">தமிழ்</button>
         <button data-lang="en" class="langBtn ${lang==="en"?"on":""}">EN</button></span></div>
+      <div class="colour-card"><h4>🎨 ${ct("App Colour / நிறம்","App Colour")}</h4>
+        <p>${ct("உங்களுக்கு பிடிச்ச நிறம் + Dark / Light தேர்ந்தெடுங்க","Pick your colour + Dark / Light")}</p>
+        <div class="colour-row">
+          <button type="button" class="swatch ${document.documentElement.dataset.accent==="maroon"?"on":""}" data-accent-pick="maroon" aria-label="Maroon"><span class="ball ball-maroon">${document.documentElement.dataset.accent==="maroon"?"✓":""}</span>${ct("மெரூன்","Maroon")}</button>
+          <button type="button" class="swatch ${document.documentElement.dataset.accent==="green"?"on":""}" data-accent-pick="green" aria-label="Green"><span class="ball ball-green">${document.documentElement.dataset.accent==="green"?"✓":""}</span>${ct("பச்சை","Green")}</button>
+          <button type="button" class="swatch ${document.documentElement.dataset.accent==="violet"?"on":""}" data-accent-pick="violet" aria-label="Violet"><span class="ball ball-violet">${document.documentElement.dataset.accent==="violet"?"✓":""}</span>${ct("வயலட்","Violet")}</button>
+        </div>
+        <div class="mode-toggle" role="group" aria-label="Dark / Light">
+          <button type="button" data-mode-pick="light" class="${document.documentElement.dataset.mode!=="dark"?"on":""}">☀️ Light</button>
+          <button type="button" data-mode-pick="dark" class="${document.documentElement.dataset.mode==="dark"?"on":""}">🌙 Dark</button>
+        </div>
+      </div>
       <div class="set-row"><span><h4>👤 ${t("profile")}</h4><p>${profile?esc(profile.name)+" • ••••••"+esc(String(profile.mobile||"").slice(-4)):""}</p></span>
         <button class="btn" id="changeNameBtn">${t("changeName")}</button></div>
       <div class="set-row"><span><h4>☁️ Cloud Save</h4><p class="cloud-status" id="cloudStatus">${esc(cloudStatusText())}</p></span>
@@ -1084,6 +1242,8 @@ function render(){
     noteDraft={title:"",body:"",editId:null,query:noteDraft.query};
     saveState(); toast(t("noteSaved")); render();
   };
+  document.querySelectorAll("[data-accent-pick]").forEach(b=>b.onclick=()=>setAppColour(b.dataset.accentPick,document.documentElement.dataset.mode));
+  document.querySelectorAll("[data-mode-pick]").forEach(b=>b.onclick=()=>setAppColour(document.documentElement.dataset.accent,b.dataset.modePick));
   const cn = $("#changeNameBtn");
   if(cn) cn.onclick = () => {
     const n = prompt(t("yourName"), profile?profile.name:"");
@@ -1519,6 +1679,17 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal()
    No separate PIN field anywhere.
    Server stores AES-256-GCM ciphertext only (see sync.js). */
 const ct = (ta,en) => lang==="ta" ? ta : en;
+/* App Colour: accent + mode only; never touches auth/data/PIN. */
+function setAppColour(accent,mode){
+  if(["maroon","green","violet"].indexOf(accent)<0) accent="violet";
+  if(mode!=="dark") mode="light";
+  const d=document.documentElement; d.dataset.accent=accent; d.dataset.mode=mode;
+  store.set("dv_accent",accent); store.set("dv_mode",mode);
+  const tc={violet:{light:"#2e123b",dark:"#170f24"},maroon:{light:"#42060f",dark:"#1c0409"},green:{light:"#052e22",dark:"#03150f"}};
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content",tc[accent][mode]);
+  render();
+}
 let cloud = { session:null, dek:null, lastSync:0 };
 try{ cloud.session = JSON.parse(store.get("dv_cloud_session")||"null"); }catch(e){ cloud.session=null; }
 let cloudSyncing = false, cloudPushTimer = null;
