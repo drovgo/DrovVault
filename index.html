@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ta" data-accent="violet" data-mode="light">
+<html lang="en" data-accent="violet" data-mode="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>DrovVault — உங்க வாழ்க்கை, உங்க பாதுகாப்பு</title>
+<title>DrovVault — Your life, your safety</title>
 <meta name="description" content="DrovVault — private personal & family life-vault. Encrypted cloud save, restore on any phone.">
 <meta name="theme-color" content="#2e123b">
 <script>/* App Colour: apply saved accent/mode before first paint (no flash) */
@@ -14,9 +14,11 @@ var tc={violet:{light:"#2e123b",dark:"#170f24"},maroon:{light:"#42060f",dark:"#1
 var meta=document.querySelector('meta[name="theme-color"]'); if(meta)meta.setAttribute("content",tc[a][m]);
 }catch(e){document.documentElement.dataset.accent="violet";document.documentElement.dataset.mode="light";}})();
 </script>
+<link rel="preconnect" href="https://pdpngsymiqkysnateljx.supabase.co" crossorigin>
+<link rel="preload" as="script" href="sync.js">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg?v=small1" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg?v=small1">
+<link rel="icon" href="icon-192.svg?v=1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.svg?v=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -514,13 +516,13 @@ html[data-mode="dark"] .tag.ok{background:#123a2c;color:#86efac}
     <div class="lang-toggle" role="group" aria-label="Language / மொழி">
       <button data-lang="ta" class="langBtn">தமிழ்</button><button data-lang="en" class="langBtn">EN</button>
     </div>
-    <div class="logo"><img src="icon.svg?v=small1" alt="DrovVault logo"></div>
+    <div class="logo"><img src="icon-192.svg?v=1" alt="DrovVault logo" decoding="async" fetchpriority="high"></div>
     <h2>Drov<span>Vault</span></h2>
-    <p id="lockTag">உங்க முக்கியமான எல்லாம், ஒரே பாதுகாப்பான இடத்துல. PIN போட்டு திறங்க.</p>
+    <p id="lockTag">Everything important, in one safe place. Enter your PIN to open.</p>
     <div class="auth-box" id="authBox"></div>
     <div id="pinWrap">
     <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="pin-hint" id="pinHint">உங்க 6 இலக்க PIN போடுங்க</div>
+    <div class="pin-hint" id="pinHint">Enter your 6-digit PIN</div>
     <div class="keypad" id="keypad">
       <button type="button" data-key="1" aria-label="1">1</button>
       <button type="button" data-key="2" aria-label="2">2</button>
@@ -535,15 +537,15 @@ html[data-mode="dark"] .tag.ok{background:#123a2c;color:#86efac}
       <button type="button" data-key="0" aria-label="0">0</button>
       <button type="button" data-key="⌫" aria-label="Delete">⌫</button>
     </div>
-    <button type="button" class="bio" id="bioBtn">👆 Fingerprint / Face ID-ல திறங்க</button>
+    <button type="button" class="bio" id="bioBtn">👆 Open with Fingerprint / Face ID</button>
     </div>
-    <button type="button" class="emg-open" id="emgOpenBtn">🚨 Emergency Card — unlock இல்லாம பாருங்க</button>
+    <button type="button" class="emg-open" id="emgOpenBtn">🚨 Emergency Card — view without unlocking</button>
   </section>
 
   <!-- ===== APP ===== -->
   <div id="app" style="display:none;flex:1;flex-direction:column;min-height:0">
     <header class="topbar">
-      <button type="button" class="logo" id="homeLogoBtn" aria-label="Home" title="Home"><img src="icon.svg?v=small1" alt="DrovVault logo"></button>
+      <button type="button" class="logo" id="homeLogoBtn" aria-label="Home" title="Home"><img src="icon-192.svg?v=1" alt="DrovVault logo" decoding="async"></button>
       <button type="button" class="brand brand-home" id="homeBrandBtn" aria-label="Home" title="Home"><h1>Drov<span>Vault</span></h1><p id="brandSub"></p></button>
       <div class="top-actions">
         <div class="lang-toggle">
@@ -747,7 +749,7 @@ const store = {
 let profile = null;
 try{ profile = JSON.parse(store.get("dv_profile")||"null"); }catch(e){ profile=null; }
 const firstName = () => profile && profile.name ? profile.name.trim().split(/\s+/)[0] : "";
-let lang = store.get("dv_lang") || "ta";
+let lang = store.get("dv_lang") === "ta" ? "ta" : "en"; /* English default; saved Tamil choice respected */
 const t = k => (L[lang][k] ?? k);
 
 /* ================= modules ================= */
@@ -1026,7 +1028,7 @@ function itemHTML(mod, it, i){
   const photoHTML = photos.length ? `<div class="photo-grid">${photos.map(ph=>{
     const inner = ph.src.startsWith("data:application/pdf")
       ? `<a class="pdf-box" href="${ph.src}" target="_blank" rel="noopener">📄 PDF</a>`
-      : `<img class="photo-thumb" src="${ph.src}" alt="${esc(it.name)} ${esc(ph.label)}" data-viewphoto="${mod}:${i}:${ph.key}">`;
+      : `<img class="photo-thumb" loading="lazy" decoding="async" src="${ph.src}" alt="${esc(it.name)} ${esc(ph.label)}" data-viewphoto="${mod}:${i}:${ph.key}">`;
     const del = ph.key.startsWith("extra:") ? `<button class="photo-x" data-delextra="${mod}:${i}:${ph.key.split(":")[1]}" aria-label="Delete">×</button>` : "";
     return `<figure>${del}${inner}<figcaption>${esc(ph.label)}</figcaption></figure>`;
   }).join("")}</div>` : "";
@@ -1337,8 +1339,8 @@ function bindDynamic(){
     if(!chosen) return;
     if(chosen.src.startsWith("data:application/pdf")){ window.open(chosen.src,"_blank"); return; }
     $("#sheet").innerHTML=`<h3>${esc(it.name)} — ${esc(chosen.label)}</h3><p class="sub">${esc(it.sub||"")}</p>
-      <img class="photo-full" src="${chosen.src}" alt="${esc(it.name)}">
-      ${photos.filter(x=>x.key!==chosen.key&&!x.src.startsWith("data:application/pdf")).map(x=>`<p class="side-lbl">${esc(x.label)}</p><img class="photo-full" src="${x.src}" alt="${esc(it.name)} ${esc(x.label)}">`).join("")}
+      <img class="photo-full" decoding="async" src="${chosen.src}" alt="${esc(it.name)}">
+      ${photos.filter(x=>x.key!==chosen.key&&!x.src.startsWith("data:application/pdf")).map(x=>`<p class="side-lbl">${esc(x.label)}</p><img class="photo-full" loading="lazy" decoding="async" src="${x.src}" alt="${esc(it.name)} ${esc(x.label)}">`).join("")}
       <button class="btn primary block" style="margin-top:14px" id="photoClose">${t("cancel")}</button>`;
     $("#modal").classList.add("on"); $("#photoClose").onclick=closeModal;
   });
@@ -1574,7 +1576,7 @@ function openAdd(mod, editIndex){
     const all=[...keptExtra.map((src,i)=>({src,kept:i})),...picked.extra.map((src,i)=>({src,newIdx:i}))];
     $("#extraStrip").innerHTML=all.map((x,n)=>`<figure>
       <button type="button" class="photo-x" data-removeextra="${x.kept!==undefined?"kept:"+x.kept:"new:"+x.newIdx}" aria-label="Delete">×</button>
-      ${x.src.startsWith("data:application/pdf")?`<div class="pdf-box">📄 PDF</div>`:`<img src="${x.src}" alt="${t("extra")} ${n+1}">`}
+      ${x.src.startsWith("data:application/pdf")?`<div class="pdf-box">📄 PDF</div>`:`<img loading="lazy" decoding="async" src="${x.src}" alt="${t("extra")} ${n+1}">`}
     </figure>`).join("");
     document.querySelectorAll("[data-removeextra]").forEach(b=>b.onclick=()=>{
       const [kind,idx]=b.dataset.removeextra.split(":");
@@ -2478,7 +2480,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=24").catch(()=>{}));
 }
 </script>
 </body>
