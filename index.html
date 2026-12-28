@@ -975,6 +975,8 @@ let noteDraft = {title:"", body:"", editId:null, query:""};
 let aiChat = []; /* session only: chat itself is never saved or sent anywhere */
 let aiDraft = "";
 let aiVoiceOn = store.get("dv_ai_voice") !== "off"; /* spoken answers, toggle in AI hero */
+let aiGeneralOn = store.get("dv_ai_general") !== "off"; /* Gemini general questions, Mohamed approved 29 Dec 2026; toggle in AI hero */
+let aiBusy = false;
 let aiRec = null, aiListening = false;
 let aiVoiceLang = store.get("dv_ai_voicelang")==="en" ? "en" : "ta"; /* Tamil voice default (29 Dec 2026): Mohamed speaks Tamil even in EN UI */
 let EMG = {name:"", blood:"", allergies:"", insurance:"", c1:["",""], c2:["",""]};
@@ -1582,7 +1584,8 @@ function aiHTML(){
       <h2>${ct("Hey, AI Assistant ✨","Hey, AI Assistant ✨")}</h2>
       <p>${ct("உங்க data பத்தி கேளுங்க. செலவு கணக்கு, document எங்க இருக்கு, expiry, notes — உடனே பதில்.",
               "Ask about your data. Spending, where a document is, expiry, notes — instant answers.")}</p>
-      <span class="ai-privacy">🔒 ${ct("Data இந்த phone-லயே • Mic browser voice service use பண்ணலாம்","Data stays on this phone • Mic may use the browser voice service")}</span>
+      <span class="ai-privacy">🔒 ${aiGeneralOn?ct("Vault data phone-லயே • General கேள்வி மட்டும் Gemini-க்கு போகும்","Vault data stays on phone • Only general questions go to Gemini"):ct("Data இந்த phone-லயே • Mic browser voice service use பண்ணலாம்","Data stays on this phone • Mic may use the browser voice service")}</span>
+      <button type="button" class="ai-voice ${aiGeneralOn?"":"off"}" id="aiGeneralBtn" aria-label="${ct("General AI on/off","General AI on/off")}">${aiGeneralOn?"✨":"○"} ${ct("General AI","General AI")} ${aiGeneralOn?"ON":"OFF"}</button>
       <button type="button" class="ai-voice ${aiVoiceOn?"":"off"}" id="aiVoiceBtn" aria-label="${ct("பதில் சத்தமா சொல்லு on/off","Spoken answer on/off")}">${aiVoiceOn?"🔊":"🔇"} ${ct("பதில் குரல்","Voice reply")}</button>
     </div>
     <div class="ai-quick">${aiQuickQs().map(q=>`<button type="button" data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}</div>
@@ -1612,13 +1615,49 @@ function aiSpeak(text){
     speechSynthesis.speak(u);
   }catch(e){}
 }
-function aiAsk(q){
-  q=String(q||"").trim(); if(!q) return;
+function aiSensitive(q){
+  const x=String(q||"").toLowerCase();
+  return /password|cvv|otp|aadhaar number|card number|பாஸ்வேர்ட்|கடவுச்சொல்/.test(x) || /(?:\d[ -]?){12,}/.test(x);
+}
+async function aiGeneralAsk(q){
+  if(!cloud.session) throw new Error("no-session");
+  await cloudClient(); /* refreshes the user token if needed */
+  const cfg=cloudCfg();
+  const res=await fetch(cfg.supabaseUrl+"/functions/v1/gemini-general",{method:"POST",
+    headers:{"Content-Type":"application/json","apikey":cfg.supabaseAnonKey,
+      "Authorization":"Bearer "+cloud.session.access_token},
+    body:JSON.stringify({question:q.slice(0,1200),lang:lang==="ta"?"ta":"en"})});
+  let body=null; try{ body=await res.json(); }catch(e){}
+  if(!res.ok || !body || !body.answer) throw new Error((body&&body.error)||("http-"+res.status));
+  return String(body.answer).slice(0,4000);
+}
+async function aiAsk(q){
+  q=String(q||"").trim(); if(!q || aiBusy) return;
   if(/[\u0B80-\u0BFF]/.test(q) && lang!=="ta"){ lang="ta"; store.set("dv_lang","ta"); }
   aiChat.push({role:"me",text:q});
-  const ans=aiAnswer(q); aiChat.push(ans); aiSpeak(ans.text);
+  let ans=aiAnswer(q);
+  aiDraft="";
+  if(ans.fallback && aiGeneralOn && !aiSensitive(q)){
+    aiBusy=true;
+    aiChat.push({role:"bot",text:ct("யோசிக்கிறேன்… ✨","Thinking… ✨")});
+    render(); const c0=$("#aiChat"); if(c0) c0.scrollTop=c0.scrollHeight;
+    try{
+      const text=await aiGeneralAsk(q);
+      ans={role:"bot",text};
+    }catch(e){
+      const m=String(e&&e.message||e);
+      ans={role:"bot",text:(m==="no-session"
+        ? ct("General AI-க்கு cloud login வேணும் — Settings-ல email add பண்ணுங்க. Vault கேள்விக்கு இப்பவும் பதில் சொல்வேன்.","General AI needs cloud login — add your email in Settings. I can still answer Vault questions now.")
+        : ct("General AI இப்ப கிடைக்கல (free limit / setup). Vault, Spend, Notes கேள்விக்கு இப்பவும் பதில் சொல்வேன்.","General AI is not available right now (free limit / setup). I can still answer Vault, Spend and Notes questions now."))};
+    }
+    aiBusy=false;
+    aiChat[aiChat.length-1]=ans;
+  }else{
+    aiChat.push(ans);
+  }
+  aiSpeak(ans.text);
   if(aiChat.length>60) aiChat=aiChat.slice(-60);
-  aiDraft=""; render();
+  render();
   const chat=$("#aiChat"); if(chat) chat.scrollTop=chat.scrollHeight;
 }
 function bindAI(){
@@ -1634,6 +1673,10 @@ function bindAI(){
     vBtn.classList.toggle("off",!aiVoiceOn);
     vBtn.innerHTML=(aiVoiceOn?"🔊 ":"🔇 ")+ct("பதில் குரல்","Voice reply");
     toast(aiVoiceOn?ct("🔊 பதில் குரல் ON","🔊 Voice reply ON"):ct("🔇 பதில் குரல் OFF","🔇 Voice reply OFF")); };
+  const gBtn=$("#aiGeneralBtn");
+  if(gBtn) gBtn.onclick=()=>{ aiGeneralOn=!aiGeneralOn; store.set("dv_ai_general",aiGeneralOn?"on":"off"); render();
+    toast(aiGeneralOn?ct("✨ General AI ON — general கேள்வி மட்டும் Gemini-க்கு போகும்","✨ General AI ON — only general questions go to Gemini")
+                      :ct("○ General AI OFF — எல்லாம் இந்த phone-லயே","○ General AI OFF — everything stays on this phone")); };
   const vlBtn=$("#aiVoiceLang");
   if(vlBtn) vlBtn.onclick=()=>{ aiVoiceLang = aiVoiceLang==="ta" ? "en" : "ta";
     store.set("dv_ai_voicelang",aiVoiceLang); render();
@@ -1786,8 +1829,8 @@ function aiAnswer(raw){
     return help("மேல இருக்க தமிழ் / EN தொட்டா language மாறும்.\nColour + Dark/Light: Settings → App Colour-ல Maroon / Green / Violet choose பண்ணுங்க.\nMic voice தமிழ் default — composer-ல தமிழ்/EN button தொட்டு மாத்தலாம்.",
       "Tap தமிழ் / EN at the top to change language.\nColour + Dark/Light: Settings → App Colour, choose Maroon / Green / Violet.\nMic voice is Tamil by default — tap the தமிழ்/EN button in the composer to switch.","settings",ct("Settings திறங்க →","Open Settings →"));
   if(aiHas(q,"safe","privacy","பாதுகாப்பு","secure","data எங்க","where is my data"))
-    return help("உங்க data encrypted 🔒 Password / CVV நான் chat-ல காட்டவே மாட்டேன்.\nAI பதில் இந்த phone data-ல இருந்தே வரும்; mic பேச்சு மட்டும் browser voice service வழியா text ஆகலாம்.",
-      "Your data is encrypted 🔒 I never show passwords or CVV in chat.\nAI answers come from data on this phone; only mic speech may go through the browser voice service to become text.");
+    return help("உங்க data encrypted 🔒 Password / CVV நான் chat-ல காட்டவே மாட்டேன்.\nVault பதில் இந்த phone data-ல இருந்தே வரும். General AI ON இருந்தா general கேள்வி மட்டும் Gemini-க்கு போகும்; Vault data, password, card எதுவும் போகாது.",
+      "Your data is encrypted 🔒 I never show passwords or CVV in chat.\nVault answers come from data on this phone. With General AI ON, only the general question goes to Gemini; no Vault data, passwords or cards are sent.");
   if(aiHas(q,"install","home screen","icon","app மாதிரி"))
     return help("Browser menu (⋮) → Install app / Add to Home screen தொடுங்க. அப்புறம் home screen icon தொட்டே app மாதிரி திறக்கலாம்.",
       "Browser menu (⋮) → Install app / Add to Home screen. Then open it from the home-screen icon like an app.");
@@ -1818,7 +1861,7 @@ function aiAnswer(raw){
     return {role:"bot",text:ct(`Hi${firstName()?", "+firstName():""} 👋 என்ன தெரியணும்? செலவு, document, expiry, note — கேளுங்க.`,
       `Hi${firstName()?", "+firstName():""} 👋 What would you like to know? Spending, a document, expiry, notes — just ask.`)};
   /* fallback: honest scope + suggestions */
-  return {role:"bot",text:ct("அது என் data-ல கிடைக்கல. நான் உங்க Vault / Spend / Notes-ல இருக்கதுக்கு மட்டும் தான் பதில் சொல்வேன்.\nTry பண்ணுங்க: “இந்த மாசம் செலவு?”, “Aadhaar எங்க?”, “இந்த app எப்படி use பண்ணுவது?”",
+  return {role:"bot",fallback:true,text:ct("அது என் data-ல கிடைக்கல. நான் உங்க Vault / Spend / Notes-ல இருக்கதுக்கு மட்டும் தான் பதில் சொல்வேன்.\nTry பண்ணுங்க: “இந்த மாசம் செலவு?”, “Aadhaar எங்க?”, “இந்த app எப்படி use பண்ணுவது?”",
     "I could not find that in your data. I answer only from your Vault / Spend / Notes.\nTry: “This month expense?”, “Where is my Aadhaar?”, “How do I use this app?”")};
 }
 
@@ -3227,7 +3270,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=34").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=35").catch(()=>{}));
 }
 </script>
 </body>
