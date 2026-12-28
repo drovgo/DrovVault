@@ -523,6 +523,29 @@ html[data-mode="dark"] .tag.ok{background:#123a2c;color:#86efac}
 .spend-hero .lbl{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--heroink);font-weight:900}
 .spend-balance{font-size:clamp(30px,9vw,38px);font-weight:900;line-height:1.12;margin:4px 0 2px;position:relative;z-index:1}
 .spend-hero .sub2{color:var(--heroink);font-size:13px;font-weight:700;position:relative;z-index:1}
+.spend-hero-inner{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.spend-hero-text{flex:1;min-width:0}
+.spend-donut{flex:0 0 auto;width:132px;height:132px;position:relative;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}
+.spend-donut svg{width:132px;height:132px;transform:rotate(-90deg)}
+.spend-donut circle{fill:none;stroke-width:15}
+.spend-donut .track{stroke:rgba(255,255,255,.18)}
+.spend-donut .seg-in{stroke:#22c55e;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+.spend-donut .seg-out{stroke:#ef4444;stroke-linecap:round;transition:stroke-dasharray .6s ease,stroke-dashoffset .6s ease}
+.spend-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 16px}
+.spend-donut-center .cl{font-size:9.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--heroink);font-weight:900}
+.spend-donut-center .cb{font-size:clamp(17px,5vw,21px);font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.spend-donut-center .cb.neg{color:#fca5a5}
+.spend-legend{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.spend-legend span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#fff}
+.spend-legend i{width:11px;height:11px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.spend-legend .dot-in{background:#22c55e}.spend-legend .dot-out{background:#ef4444}
+.spend-legend b{margin-left:auto;font-weight:900}
+.spend-status{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:900;
+  background:rgba(34,197,94,.22);color:#bbf7d0;border:1px solid rgba(34,197,94,.55)}
+.spend-status.neg{background:rgba(239,68,68,.22);color:#fecaca;border-color:rgba(239,68,68,.6)}
+.spend-status.zero{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+@media (max-width:380px){.spend-donut,.spend-donut svg{width:116px;height:116px}.spend-hero{padding:16px}}
 .spend-month{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 12px}
 .spend-month b{font-size:17px}
 .spend-month button{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);
@@ -1309,14 +1332,35 @@ function spendHTML(){
   const maxCat=chart.length?chart[0][1]:0;
   ensureSpendDraftCat();
   const cats=spendVisibleCats(spendDraft.type);
+  const donutTotal=inc+out;
+  const incPct=donutTotal?Math.round(inc/donutTotal*100):0;
+  const outPct=donutTotal?100-incPct:0;
+  const CIRC=2*Math.PI*52;
+  const incLen=donutTotal?Math.max(0,CIRC*inc/donutTotal-3):0;
+  const outLen=donutTotal?Math.max(0,CIRC*out/donutTotal-3):0;
   return `<section class="screen on">
     <div class="back-row"><button type="button" class="back-btn" data-nav="home" aria-label="Back / பின்னாடி" title="Back / பின்னாடி">←</button>
       <div><h2>${ct("💰 Daily Spend","💰 Daily Spend")}</h2><p>${ct("தினசரி வரவு • செலவு • கணக்கு","Daily income • expense • accounts")}</p></div></div>
-    <div class="spend-hero">
-      <div class="lbl">${ct("இந்த மாதம் மீதி (Balance)","This month balance")}</div>
-      <div class="spend-balance">${bal<0?"−":""}${inr(bal)}</div>
-      <div class="sub2">${ct("இன்னைக்கு செலவு","Today's expense")}: ${inr(todayOut)}</div>
-    </div>
+    <div class="spend-hero"><div class="spend-hero-inner">
+      <div class="spend-hero-text">
+        <div class="lbl">${ct("இந்த மாதம் மீதி (Balance)","This month balance")}</div>
+        <div class="spend-balance">${bal<0?"−":""}${inr(bal)}</div>
+        <div class="sub2">${ct("இன்னைக்கு செலவு","Today's expense")}: ${inr(todayOut)}</div>
+        <div class="spend-legend">
+          <span><i class="dot-in"></i>${ct("வரவு","Income")}<b>${incPct}%</b></span>
+          <span><i class="dot-out"></i>${ct("செலவு","Expense")}<b>${outPct}%</b></span>
+        </div>
+        <span class="spend-status ${bal<0?"neg":bal===0?"zero":""}">${bal<0?ct("⚠ செலவு அதிகம்","⚠ Overspent"):bal===0?ct("Balance ₹0","Balance ₹0"):ct("✓ காசு மீதி இருக்கு","✓ Money left")}</span>
+      </div>
+      <div class="spend-donut" role="img" aria-label="${ct("வரவு","Income")} ${incPct}%, ${ct("செலவு","Expense")} ${outPct}%, Balance ${bal<0?"−":""}${inr(bal)}">
+        <svg viewBox="0 0 132 132">
+          <circle class="track" cx="66" cy="66" r="52"></circle>
+          ${inc>0?`<circle class="seg-in" cx="66" cy="66" r="52" stroke-dasharray="${incLen.toFixed(1)} ${CIRC.toFixed(1)}"></circle>`:""}
+          ${out>0?`<circle class="seg-out" cx="66" cy="66" r="52" stroke-dasharray="${outLen.toFixed(1)} ${CIRC.toFixed(1)}" stroke-dashoffset="${(-CIRC*inc/donutTotal).toFixed(1)}"></circle>`:""}
+        </svg>
+        <div class="spend-donut-center"><span class="cl">Balance</span><span class="cb ${bal<0?"neg":""}">${bal<0?"−":""}${inr(bal)}</span></div>
+      </div>
+    </div></div>
     <div class="spend-month">
       <button type="button" data-spendmonth="-1" aria-label="Previous month">‹</button>
       <b>${esc(spendMonthLabel(ym))}</b>
@@ -3109,7 +3153,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=32").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=33").catch(()=>{}));
 }
 </script>
 </body>
