@@ -555,6 +555,28 @@ html[data-mode="dark"] .amt-in{color:#4ade80} html[data-mode="dark"] .amt-out{co
 .spend-row .meta2{color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.45}
 .spend-row .amt{font-weight:900;font-size:16.5px;white-space:nowrap}
 .spend-actions{display:flex;gap:8px;margin-top:10px}
+.spend-cats button.addcat{border-style:dashed;border-color:var(--gold);color:var(--accentink);background:var(--tagbg)}
+.cat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.cat-head label{margin:0}
+.cat-customize{border:2px solid rgba(212,160,23,.7);background:var(--tagbg);color:var(--accentink);
+  border-radius:999px;padding:7px 13px;font-weight:900;font-size:12.5px;white-space:nowrap}
+.cat-panel{border:2px solid rgba(212,160,23,.55);background:var(--soft);border-radius:20px;padding:14px;margin:2px 0 14px}
+.cat-panel h4{margin:0 0 4px;font-size:15px}.cat-panel .hint{margin-bottom:10px}
+.cat-row{display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);
+  border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.cat-row.hidden-cat{opacity:.45}
+.cat-row .ic{width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;font-size:19px;
+  background:var(--tagbg);border:1px solid rgba(212,160,23,.45)}
+.cat-row .grow{flex:1;min-width:0}.cat-row b{font-size:14.5px;overflow-wrap:anywhere}
+.cat-tag{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.4px;padding:2px 8px;border-radius:999px;
+  background:var(--tagbg);color:var(--accentink);border:1px solid rgba(212,160,23,.5);margin-left:6px;vertical-align:2px}
+.cat-row .ops{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cat-row .ops button{border:1.5px solid var(--line);background:var(--card);color:var(--accentink);
+  border-radius:999px;padding:7px 11px;font-weight:800;font-size:12px}
+.cat-row .ops button.danger{color:#dc2626;border-color:rgba(220,38,38,.45)}
+.icon-pick{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 12px}
+.icon-pick button{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:20px}
+.icon-pick button.on{border-color:var(--gold);background:var(--tagbg);box-shadow:0 0 0 2px rgba(212,160,23,.35)}
 .bottomnav button{font-size:11px;padding:8px 1px}
 </style>
 </head>
@@ -837,6 +859,8 @@ function inferType(mod,it){
 let data = { govt:[], cards:[], bills:[], logins:[], emergency:[] };
 let notes = [];
 let spend = [];
+let spendCats = {custom:[], hidden:[], _v:0};
+let spendCatUI = {open:false, editId:null, name:"", icon:"📦"};
 const spendTodayISO = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 let spendDraft = {type:"expense", amount:"", category:"Food", note:"", date:spendTodayISO(), editId:null, month:spendTodayISO().slice(0,7)};
 let noteDraft = {title:"", body:"", editId:null, query:""};
@@ -872,7 +896,7 @@ const idb = {
 };
 let saveTimer=null;
 function saveState(){ clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>idb.set("state",{data,notes,spend}),150);
+  saveTimer=setTimeout(()=>idb.set("state",{data,notes,spend,spendCats}),150);
   if(typeof scheduleCloudPush==="function") scheduleCloudPush(); }
 
 /* ================= state / helpers ================= */
@@ -1156,8 +1180,28 @@ const SPEND_CATS = {
            ["Shopping","🛍️","Shopping"],["Health","💊","மருத்துவம்"],["Family","👨‍👩‍👧","குடும்பம்"],["Other","📦","மற்றவை"]],
   income:[["Salary","💼","சம்பளம்"],["Cab","🚕","Cab வரவு"],["Business","🏪","Business"],["Other Income","💰","மற்ற வரவு"]]
 };
-const spendCat = (type,cat) => (SPEND_CATS[type]||SPEND_CATS.expense).find(c=>c[0]===cat) || ["Other","📦","மற்றவை"];
+const spendCustomCats = type => (spendCats.custom||[]).filter(c=>c.type===type);
+const spendCatHidden = (type,name) => (spendCats.hidden||[]).includes(type+":"+name);
+const spendVisibleCats = type => [
+  ...(SPEND_CATS[type]||SPEND_CATS.expense).filter(c=>!spendCatHidden(type,c[0])),
+  ...spendCustomCats(type).map(c=>[c.name,c.icon||"📦",c.name])
+];
+const spendAllCats = type => [
+  ...(SPEND_CATS[type]||SPEND_CATS.expense).map(c=>({name:c[0],icon:c[1],ta:c[2],basic:true,hidden:spendCatHidden(type,c[0])})),
+  ...spendCustomCats(type).map(c=>({id:c.id,name:c.name,icon:c.icon||"📦",ta:c.name,basic:false,hidden:false}))
+];
+const spendCat = (type,cat) => {
+  const custom=spendCustomCats(type).find(c=>c.name===cat);
+  if(custom) return [custom.name,custom.icon||"📦",custom.name];
+  return (SPEND_CATS[type]||SPEND_CATS.expense).find(c=>c[0]===cat) || [cat||"Other","📦",cat||"மற்றவை"];
+};
 const spendCatLabel = (type,cat) => { const c=spendCat(type,cat); return lang==="ta" ? c[2] : c[0]; };
+const SPEND_ICONS = ["📦","🍛","🛺","🏠","🧾","🛍️","💊","👨‍👩‍👧","🚕","⛽","📱","🎓","🕌","❤️","🎁","🔧","💼","🏪","💰","⭐"];
+function touchSpendCats(){ spendCats._v=Date.now(); saveState(); }
+function ensureSpendDraftCat(){
+  const vis=spendVisibleCats(spendDraft.type);
+  if(vis.length && !vis.some(c=>c[0]===spendDraft.category)) spendDraft.category=vis[0][0];
+}
 const inr = n => "₹" + Math.abs(Number(n)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const spendMonthLabel = ym => { const [y,m]=ym.split("-").map(Number);
   try{ return new Date(y,m-1,1).toLocaleDateString(lang==="ta"?"ta-IN":"en-IN",{month:"long",year:"numeric"}); }
@@ -1165,6 +1209,27 @@ const spendMonthLabel = ym => { const [y,m]=ym.split("-").map(Number);
 function spendShiftMonth(ym,dir){ const [y,m]=ym.split("-").map(Number);
   const d=new Date(y,m-1+dir,1);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function spendCatPanelHTML(){
+  const type=spendDraft.type;
+  const all=spendAllCats(type);
+  return `<div class="cat-panel" id="catPanel">
+    <h4>⚙ ${ct("Category Customize","Customize categories")} — ${type==="income"?ct("வரவு","Income"):ct("செலவு","Expense")}</h4>
+    <p class="hint">${ct("உங்க category add பண்ணுங்க, வேண்டாத basic category hide பண்ணுங்க. எல்லாம் save + sync ஆகும்.","Add your own category, hide basic ones you don't need. Everything saves and syncs.")}</p>
+    ${all.map(c=>`<div class="cat-row ${c.hidden?"hidden-cat":""}">
+      <span class="ic">${c.icon}</span>
+      <span class="grow"><b>${esc(lang==="ta"?c.ta:c.name)}</b><span class="cat-tag">${c.basic?ct("BASIC","BASIC"):ct("என்னோடது","MINE")}</span>${c.hidden?`<span class="cat-tag">${ct("HIDDEN","HIDDEN")}</span>`:""}</span>
+      <span class="ops">${c.basic
+        ? `<button type="button" data-cathide="${esc(c.name)}">${c.hidden?ct("👁 Show","👁 Show"):ct("🙈 Hide","🙈 Hide")}</button>`
+        : `<button type="button" data-catedit="${esc(c.id)}">✏️ ${ct("Edit","Edit")}</button><button type="button" class="danger" data-catdel="${esc(c.id)}">🗑 ${ct("Delete","Delete")}</button>`}
+      </span></div>`).join("")}
+    <label>${spendCatUI.editId?ct("✏️ Category மாத்துங்க","✏️ Edit category"):ct("＋ புது Category","＋ New category")}</label>
+    <input type="text" id="catNameInput" maxlength="30" placeholder="${ct("உதா: Petrol, Sadaqah, Rent","e.g. Petrol, Sadaqah, Rent")}" value="${esc(spendCatUI.name)}">
+    <label>${ct("Icon தேர்ந்தெடுங்க","Pick an icon")}</label>
+    <div class="icon-pick">${SPEND_ICONS.map(ic=>`<button type="button" data-caticon="${ic}" class="${spendCatUI.icon===ic?"on":""}" aria-label="${ic}">${ic}</button>`).join("")}</div>
+    <button class="btn primary block" id="catSaveBtn">${spendCatUI.editId?ct("Update பண்ணுங்க ✓","Update category ✓"):ct("＋ Category Add பண்ணுங்க","＋ Add category")}</button>
+    ${spendCatUI.editId?`<button class="btn block" style="margin-top:10px" id="catCancelBtn">${t("cancelEdit")}</button>`:""}
+  </div>`;
+}
 function spendHTML(){
   const ym=spendDraft.month;
   const rows=spend.filter(e=>String(e.date||"").slice(0,7)===ym)
@@ -1178,7 +1243,8 @@ function spendHTML(){
   rows.filter(e=>e.type!=="income").forEach(e=>{ byCat[e.category]=(byCat[e.category]||0)+(+e.amount||0); });
   const chart=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
   const maxCat=chart.length?chart[0][1]:0;
-  const cats=SPEND_CATS[spendDraft.type];
+  ensureSpendDraftCat();
+  const cats=spendVisibleCats(spendDraft.type);
   return `<section class="screen on">
     <div class="back-row"><button type="button" class="back-btn" data-nav="home" aria-label="Back / பின்னாடி" title="Back / பின்னாடி">←</button>
       <div><h2>${ct("💰 Daily Spend","💰 Daily Spend")}</h2><p>${ct("தினசரி வரவு • செலவு • கணக்கு","Daily income • expense • accounts")}</p></div></div>
@@ -1205,8 +1271,10 @@ function spendHTML(){
       </div>
       <label>${ct("Amount (₹)","Amount (₹)")}</label>
       <input type="number" id="spendAmount" class="spend-amt" inputmode="decimal" min="0" step="any" placeholder="₹ 0" value="${esc(spendDraft.amount)}">
-      <label>${ct("Category","Category")}</label>
-      <div class="spend-cats">${cats.map(c=>`<button type="button" data-spendcat="${esc(c[0])}" class="${spendDraft.category===c[0]?"on":""}">${c[1]} ${esc(lang==="ta"?c[2]:c[0])}</button>`).join("")}</div>
+      <div class="cat-head"><label>${ct("Category","Category")}</label>
+        <button type="button" class="cat-customize" id="catCustomizeBtn">⚙ ${ct("Customize","Customize")}</button></div>
+      <div class="spend-cats">${cats.map(c=>`<button type="button" data-spendcat="${esc(c[0])}" class="${spendDraft.category===c[0]?"on":""}">${c[1]} ${esc(lang==="ta"?c[2]:c[0])}</button>`).join("")}<button type="button" class="addcat" id="catAddBtn">＋ ${ct("Add","Add")}</button></div>
+      ${spendCatUI.open?spendCatPanelHTML():""}
       <label>${ct("தேதி","Date")}</label>
       <input type="date" id="spendDate" value="${esc(spendDraft.date)}">
       <label>${ct("குறிப்பு (optional)","Note (optional)")}</label>
@@ -1237,7 +1305,8 @@ function spendHTML(){
       :`<div class="empty">${ct("இந்த மாதம் entry இல்ல. மேல முதல் entry போடுங்க.","No entries this month. Add the first one above.")}</div>`}
   </section>`;
 }
-function captureSpendDraft(){
+function captureCatUI(){ if($("#catNameInput")) spendCatUI.name=$("#catNameInput").value; }
+function captureSpendDraft(){ captureCatUI();
   if($("#spendAmount")) spendDraft.amount=$("#spendAmount").value;
   if($("#spendDate")) spendDraft.date=$("#spendDate").value||spendTodayISO();
   if($("#spendNote")) spendDraft.note=$("#spendNote").value;
@@ -1247,13 +1316,75 @@ function bindSpend(){
     captureSpendDraft(); spendDraft.month=spendShiftMonth(spendDraft.month,+b.dataset.spendmonth); render(); });
   document.querySelectorAll("[data-spendtype]").forEach(b=>b.onclick=()=>{
     captureSpendDraft(); spendDraft.type=b.dataset.spendtype;
-    if(!SPEND_CATS[spendDraft.type].some(c=>c[0]===spendDraft.category))
-      spendDraft.category=SPEND_CATS[spendDraft.type][0][0];
+    spendCatUI={open:spendCatUI.open,editId:null,name:"",icon:"📦"};
+    ensureSpendDraftCat();
     render(); });
   document.querySelectorAll("[data-spendcat]").forEach(b=>b.onclick=()=>{
     captureSpendDraft(); spendDraft.category=b.dataset.spendcat; render(); });
+  const openCatPanel=()=>{ captureSpendDraft(); spendCatUI.open=true; render();
+    const el=$("#catPanel"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); };
+  const custBtn=$("#catCustomizeBtn"); if(custBtn) custBtn.onclick=()=>{
+    if(spendCatUI.open){ captureSpendDraft(); spendCatUI.open=false; render(); } else openCatPanel(); };
+  const addBtn=$("#catAddBtn"); if(addBtn) addBtn.onclick=()=>{
+    spendCatUI={open:true,editId:null,name:"",icon:"📦"}; openCatPanel();
+    const inp=$("#catNameInput"); if(inp) inp.focus(); };
+  document.querySelectorAll("[data-caticon]").forEach(b=>b.onclick=()=>{
+    captureSpendDraft(); spendCatUI.icon=b.dataset.caticon; render(); });
+  document.querySelectorAll("[data-cathide]").forEach(b=>b.onclick=()=>{
+    captureSpendDraft();
+    const key=spendDraft.type+":"+b.dataset.cathide;
+    if(spendCats.hidden.includes(key)){
+      spendCats.hidden=spendCats.hidden.filter(k=>k!==key);
+    } else {
+      if(spendVisibleCats(spendDraft.type).length<=1)
+        return toast(ct("⚠️ குறைஞ்சது ஒரு category இருக்கணும்","⚠️ Keep at least one category"));
+      spendCats.hidden.push(key);
+    }
+    ensureSpendDraftCat(); touchSpendCats(); render();
+  });
+  document.querySelectorAll("[data-catedit]").forEach(b=>b.onclick=()=>{
+    captureSpendDraft();
+    const c=(spendCats.custom||[]).find(x=>x.id===b.dataset.catedit); if(!c) return;
+    spendCatUI={open:true,editId:c.id,name:c.name,icon:c.icon||"📦"}; render();
+    const inp=$("#catNameInput"); if(inp) inp.focus();
+  });
+  document.querySelectorAll("[data-catdel]").forEach(b=>b.onclick=()=>{
+    captureSpendDraft();
+    const c=(spendCats.custom||[]).find(x=>x.id===b.dataset.catdel); if(!c) return;
+    if(!confirm(ct(`"${c.name}" category நீக்கலாமா? பழைய entries அப்படியே இருக்கும்.`,`Delete "${c.name}" category? Old entries stay as they are.`))) return;
+    spendCats.custom=spendCats.custom.filter(x=>x.id!==c.id);
+    if(spendCatUI.editId===c.id) spendCatUI={open:true,editId:null,name:"",icon:"📦"};
+    ensureSpendDraftCat(); touchSpendCats(); toast(t("deleted")); render();
+  });
+  const catCancel=$("#catCancelBtn");
+  if(catCancel) catCancel.onclick=()=>{ spendCatUI={open:true,editId:null,name:"",icon:"📦"}; render(); };
+  const catSave=$("#catSaveBtn");
+  if(catSave) catSave.onclick=()=>{
+    captureSpendDraft();
+    const name=String(spendCatUI.name||"").trim().slice(0,30);
+    if(!name) return toast(ct("⚠️ Category பேர் போடுங்க","⚠️ Enter a category name"));
+    const dup=spendAllCats(spendDraft.type).some(c=>
+      c.name.toLowerCase()===name.toLowerCase() && c.id!==spendCatUI.editId);
+    if(dup) return toast(ct("⚠️ இந்த category ஏற்கனவே இருக்கு","⚠️ This category already exists"));
+    if(spendCatUI.editId){
+      const c=(spendCats.custom||[]).find(x=>x.id===spendCatUI.editId);
+      if(c){
+        const old=c.name; c.name=name; c.icon=spendCatUI.icon;
+        spend.forEach(e=>{ if(e.type===spendDraft.type && e.category===old) e.category=name; });
+        if(spendDraft.category===old) spendDraft.category=name;
+      }
+      toast(ct("✅ Category update ஆயிடுச்சு","✅ Category updated"));
+    } else {
+      spendCats.custom.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,9),
+        type:spendDraft.type,name,icon:spendCatUI.icon});
+      spendDraft.category=name;
+      toast(ct("✅ Category add ஆயிடுச்சு","✅ Category added"));
+    }
+    spendCatUI={open:true,editId:null,name:"",icon:"📦"};
+    touchSpendCats(); render();
+  };
   const cancel=$("#cancelSpendBtn");
-  if(cancel) cancel.onclick=()=>{ spendDraft={...spendDraft,type:"expense",amount:"",category:"Food",note:"",date:spendTodayISO(),editId:null}; render(); };
+  if(cancel) cancel.onclick=()=>{ spendDraft={...spendDraft,type:"expense",amount:"",category:"Food",note:"",date:spendTodayISO(),editId:null}; ensureSpendDraftCat(); render(); };
   const save=$("#saveSpendBtn");
   if(save) save.onclick=()=>{
     captureSpendDraft();
@@ -1449,7 +1580,7 @@ function render(){
   if(fs) fs.onclick = async () => { toast(await registerFace() ? t("faceOn") : t("faceFail")); render(); };
   const bk = $("#backupBtn");
   if(bk) bk.onclick = () => {
-    const blob = new Blob([JSON.stringify({app:"DrovVault",exported:new Date().toISOString(),profile:profile?{name:profile.name,mobile:profile.mobile}:null,data,notes,spend,emergency:EMG},null,2)],
+    const blob = new Blob([JSON.stringify({app:"DrovVault",exported:new Date().toISOString(),profile:profile?{name:profile.name,mobile:profile.mobile}:null,data,notes,spend,spendCats,emergency:EMG},null,2)],
       {type:"application/json"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
     a.download="drovvault-backup.dvault"; a.click(); URL.revokeObjectURL(a.href);
@@ -1469,7 +1600,7 @@ function render(){
   if(da) da.onclick = async () => {
     if(!confirm(t("confirmDelete"))) return;
     try{ if(cloud.session){ const c=await cloudClient(); await c.deleteAll(cloud.session.user_id); } }catch(e){}
-    data={govt:[],cards:[],bills:[],logins:[],emergency:[]}; notes=[]; spend=[]; EMG={name:"",blood:"",allergies:"",insurance:"",c1:["",""],c2:["",""]};
+    data={govt:[],cards:[],bills:[],logins:[],emergency:[]}; notes=[]; spend=[]; spendCats={custom:[],hidden:[],_v:0}; EMG={name:"",blood:"",allergies:"",insurance:"",c1:["",""],c2:["",""]};
     profile=null; cloud={session:null,dek:null,lastSync:0};
     ["dv_profile","dv_pin_hash","dv_pin_salt","dv_webauthn","dv_cloud_session","dv_dek_pin","dv_tombstones","dv_cloud_profile","dv_cloud_prompt","dv_emg"].forEach(k=>store.remove(k));
     idb.clear(); toast(t("deletedAll")); showLock();
@@ -1974,7 +2105,7 @@ function addTombstone(clientId){
 }
 function collectEntries(){
   ensureIds();
-  const out=[{client_id:"meta:profile", obj:{kind:"meta", profile:profile||{}, emg:EMG}, ref:null}];
+  const out=[{client_id:"meta:profile", obj:{kind:"meta", profile:profile||{}, emg:EMG, spendCats}, ref:null}];
   ["govt","cards","bills","logins"].forEach(mod=>data[mod].forEach(it=>
     out.push({client_id:"item:"+it._id, obj:{kind:"item", mod, item:it}, ref:it})));
   notes.forEach(n=>out.push({client_id:"note:"+n._id, obj:{kind:"note", note:n}, ref:n}));
@@ -2037,6 +2168,10 @@ async function cloudPullMerge(){
     }
     if(local && row.version <= localV && obj.kind!=="meta") continue;
     if(obj.kind==="meta"){
+      if(obj.spendCats && (obj.spendCats._v||0)>(spendCats._v||0)){
+        spendCats={custom:obj.spendCats.custom||[],hidden:obj.spendCats.hidden||[],_v:obj.spendCats._v||0};
+        changed++;
+      }
       if(obj.emg && (obj.emg.blood||obj.emg.allergies||obj.emg.insurance)){ EMG={...EMG,...obj.emg}; store.set("dv_emg",JSON.stringify(EMG)); changed++; }
       if(obj.profile && obj.profile.name && (!profile || !profile.name)){ profile=obj.profile; store.set("dv_profile",JSON.stringify(profile)); changed++; }
     } else if(obj.kind==="item" && data[obj.mod]){
@@ -2059,7 +2194,7 @@ async function cloudPullMerge(){
       changed++;
     }
   }
-  if(changed){ clearTimeout(saveTimer); idb.set("state",{data,notes,spend}); }
+  if(changed){ clearTimeout(saveTimer); idb.set("state",{data,notes,spend,spendCats}); }
   return changed;
 }
 async function cloudSyncNow(){
@@ -2105,7 +2240,7 @@ function removeDemoSeed(){
   const nb=notes.length;
   notes=notes.filter(n=>!/\(demo note\)/i.test(n.body||""));
   if(notes.length!==nb) changed=true;
-  if(changed) idb.set("state",{data,notes,spend});
+  if(changed) idb.set("state",{data,notes,spend,spendCats});
   return changed;
 }
 function validAccountFields(p){
@@ -2677,7 +2812,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 (async()=>{
   await idb.open();
   const saved=await idb.get("state");
-  if(saved && saved.data){ data=saved.data; notes=saved.notes||[]; spend=saved.spend||[]; removeDemoSeed(); }
+  if(saved && saved.data){ data=saved.data; notes=saved.notes||[]; spend=saved.spend||[]; if(saved.spendCats) spendCats={custom:saved.spendCats.custom||[],hidden:saved.spendCats.hidden||[],_v:saved.spendCats._v||0}; removeDemoSeed(); }
   else saveState();
   handleMagicLinkReturn();
   render(); drawPin(); renderAuth();
@@ -2685,7 +2820,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=25").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=26").catch(()=>{}));
 }
 </script>
 </body>
