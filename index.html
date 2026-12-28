@@ -202,9 +202,16 @@ label{display:block;font-weight:800;font-size:14px;text-align:left;margin-top:2p
   color:var(--bad);font-weight:900;font-size:16.5px}
 /* ---------- bottom nav / modal / toast ---------- */
 .bottomnav{
-  position:absolute;left:0;right:0;bottom:0;display:none;gap:4px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:2px solid var(--line);z-index:20;
+  /* Always fixed to the visible viewport bottom on every app screen —
+     never scrolls away and never sits below the fold (29 Dec 2026 fix:
+     the old in-page positioning inside the 100dvh .phone could land
+     off-screen on Android, so Home showed no taskbar until scrolling). */
+  position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(100%,430px);
+  bottom:0;display:none;gap:4px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:2px solid var(--line);z-index:40;
 }
+@media(min-width:520px){.bottomnav{width:min(410px,calc(100% - 20px));
+  bottom:calc(100dvh - 4vh - min(92dvh,932px) + 10px);border-radius:0 0 26px 26px}}
 .bottomnav.on{display:flex}
 .bottomnav button{flex:1;border:0;background:transparent;border-radius:15px;padding:8px 2px;color:var(--muted);
   font-size:11.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -249,8 +256,8 @@ svg.icn{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 
 /* ===== layout fit: iPhone + Android full coverage (22 Dec 2026) ===== */
 html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{min-height:100dvh;overflow-x:hidden}
-.phone{width:100%;height:100dvh;min-height:100dvh}
+body{min-height:100dvh;overflow:hidden}
+.phone{width:100%;height:100dvh;height:100svh;min-height:0}
 @media(min-width:520px){.phone{height:min(92dvh,932px);min-height:0}}
 .topbar{padding:calc(12px + env(safe-area-inset-top)) 16px 10px;gap:10px}
 .brand{flex:1 1 auto;min-width:0}
@@ -2820,7 +2827,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=26").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=27").catch(()=>{}));
 }
 </script>
 </body>
