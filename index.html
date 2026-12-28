@@ -723,6 +723,37 @@ html[data-mode="light"] .ai-orb{background:linear-gradient(140deg,var(--btn1),va
 html[data-mode="light"] .ai-privacy{background:none;border:0;color:var(--muted)}
 html[data-mode="light"] .ai-voice{background:transparent;border-color:var(--line);color:var(--ink)}
 html[data-mode="light"] .ai-quick button{background:transparent}
+
+/* ===== AI answer format: premium headline / steps / gap (29 Dec 2026) =====
+   Bot answers render safe markdown (headings, bold, steps, bullets, links,
+   code, quote, table). User messages stay plain text. */
+.ai-msg.bot{white-space:normal}
+.ai-md{font-size:15.5px;line-height:1.72;letter-spacing:.002em;overflow-wrap:anywhere}
+.ai-md>*:first-child{margin-top:0}
+.ai-md>*:last-child{margin-bottom:0}
+.ai-md p{margin:0 0 13px}
+.ai-md h3,.ai-md h4,.ai-md h5{margin:20px 0 9px;line-height:1.35;letter-spacing:-.015em;color:var(--ink)}
+.ai-md h3{font-size:19px;font-weight:800}
+.ai-md h4{font-size:17px;font-weight:800}
+.ai-md h5{font-size:15.5px;font-weight:800;color:var(--accentink)}
+.ai-md strong{font-weight:800;color:var(--ink)}
+.ai-md em{font-style:italic}
+.ai-md ol,.ai-md ul{margin:4px 0 15px;padding-left:24px}
+.ai-md li{margin:0 0 9px;padding-left:3px}
+.ai-md li::marker{font-weight:800;color:var(--accentink)}
+.ai-md a{color:var(--accentink);font-weight:700;text-decoration:underline;
+  text-decoration-color:rgba(212,160,23,.85);text-decoration-thickness:1.5px;text-underline-offset:3px;overflow-wrap:anywhere}
+.ai-md code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;
+  background:var(--tagbg);border:1px solid var(--line);border-radius:7px;padding:1px 6px;overflow-wrap:anywhere}
+.ai-md blockquote{margin:12px 0 15px;padding:10px 14px;border-left:3.5px solid rgba(212,160,23,.85);
+  background:var(--tagbg);border-radius:0 14px 14px 0;color:var(--ink)}
+.ai-md blockquote p{margin:0}
+.ai-md hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.ai-md .ai-tablewrap{overflow-x:auto;margin:8px 0 16px;border:1px solid var(--line);border-radius:14px}
+.ai-md table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+.ai-md th,.ai-md td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.ai-md th{background:var(--tagbg);font-weight:800}
+.ai-md tr:last-child td{border-bottom:0}
 </style>
 </head>
 <body>
@@ -1618,9 +1649,74 @@ const aiQuickQs = () => [
   ct("கடைசி note என்ன?","What is my latest note?"),
   ct("என் blood group என்ன?","What is my blood group?")
 ];
+/* Safe markdown for bot answers only (29 Dec 2026, Mohamed: headline,
+   step-by-step, gap, bold, links — like big AI apps).
+   Everything is HTML-escaped first; only the tags built here can appear.
+   Links: http/https only, new tab, noopener. No raw HTML, no images,
+   no javascript: URLs — a Gemini/local answer can never inject markup. */
+function aiMdInline(s){
+  const keep=[];
+  const stash=html=>{ keep.push(html); return "\u0001"+(keep.length-1)+"\u0002"; };
+  s=s.replace(/`([^`\n]+)`/g,(m,c)=>stash("<code>"+c+"</code>"));
+  s=s.replace(/\[([^\]\n]{1,160})\]\((https?:\/\/[^\s)]+)\)/g,(m,label,url)=>{
+    if(/&quot;|&#39;|&lt;|&gt;/.test(url)) return m;
+    return stash('<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+"</a>");
+  });
+  s=s.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g,(m,pre,url)=>{
+    const trail=(url.match(/[.,;:!?]+$/)||[""])[0];
+    const clean=trail?url.slice(0,-trail.length):url;
+    if(/&quot;|&#39;/.test(clean)) return m;
+    return pre+stash('<a href="'+clean+'" target="_blank" rel="noopener noreferrer">'+clean+"</a>")+trail;
+  });
+  s=s.replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>");
+  s=s.replace(/__([^_\n]+)__/g,"<strong>$1</strong>");
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+  return s.replace(/\u0001(\d+)\u0002/g,(m,i)=>keep[+i]||"");
+}
+function aiMd(text){
+  const lines=esc(String(text||"")).replace(/\r\n?/g,"\n").split("\n");
+  let html="",para=[],list=null,quote=[],table=[];
+  const flushPara=()=>{ if(para.length){ html+="<p>"+para.map(aiMdInline).join("<br>")+"</p>"; para=[]; } };
+  const flushList=()=>{ if(list){ html+="<"+list.tag+">"+list.items.map(i=>"<li>"+aiMdInline(i)+"</li>").join("")+"</"+list.tag+">"; list=null; } };
+  const flushQuote=()=>{ if(quote.length){ html+="<blockquote><p>"+quote.map(aiMdInline).join("<br>")+"</p></blockquote>"; quote=[]; } };
+  const flushTable=()=>{
+    if(!table.length) return;
+    const rows=table.filter(r=>!/^\|?[\s:|-]+\|?$/.test(r));
+    if(rows.length){
+      const cells=r=>r.replace(/^\||\|$/g,"").split("|").map(c=>aiMdInline(c.trim()));
+      html+='<div class="ai-tablewrap"><table><thead><tr>'+cells(rows[0]).map(c=>"<th>"+c+"</th>").join("")+"</tr></thead>"+
+        (rows.length>1?"<tbody>"+rows.slice(1).map(r=>"<tr>"+cells(r).map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("")+"</tbody>":"")+
+        "</table></div>";
+    }
+    table=[];
+  };
+  const flushAll=()=>{ flushPara(); flushList(); flushQuote(); flushTable(); };
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line){ flushAll(); continue; }
+    if(/^\|.*\|$/.test(line)){ flushPara(); flushList(); flushQuote(); table.push(line); continue; }
+    flushTable();
+    const h=line.match(/^(#{1,4})\s+(.+)$/);
+    if(h){ flushPara(); flushList(); flushQuote();
+      const tag=h[1].length<=2?"h3":h[1].length===3?"h4":"h5";
+      html+="<"+tag+">"+aiMdInline(h[2].replace(/\*\*/g,""))+"</"+tag+">"; continue; }
+    if(/^(-{3,}|\*{3,}|_{3,})$/.test(line)){ flushAll(); html+="<hr>"; continue; }
+    if(/^&gt;\s?/.test(line)){ flushPara(); flushList(); quote.push(line.replace(/^&gt;\s?/,"")); continue; }
+    flushQuote();
+    const ol=line.match(/^\d{1,2}[.)]\s+(.+)$/);
+    const ul=line.match(/^[-*•]\s+(.+)$/);
+    if(ol||ul){ flushPara(); const tag=ol?"ol":"ul";
+      if(!list||list.tag!==tag){ flushList(); list={tag,items:[]}; }
+      list.items.push((ol||ul)[1]); continue; }
+    flushList();
+    para.push(line);
+  }
+  flushAll();
+  return '<div class="ai-md">'+html+"</div>";
+}
 function aiHTML(){
-  const hello = ct(`Hi${firstName()?", "+esc(firstName()):""} 👋 நான் உங்க DrovVault AI.\nஉங்க Vault, Spend, Notes பத்தி கேளுங்க — இந்த phone-ல இருக்க data-ல இருந்தே பதில் சொல்றேன்.`,
-                   `Hi${firstName()?", "+esc(firstName()):""} 👋 I am your DrovVault AI.\nAsk about your Vault, Spend or Notes — I answer from the data on this phone.`);
+  const hello = ct(`## Hi${firstName()?", "+firstName():""} 👋\n\nநான் உங்க **DrovVault AI**. உங்க **Vault**, **Spend**, **Notes** பத்தி கேளுங்க — இந்த phone-ல இருக்க data-ல இருந்தே பதில் சொல்றேன்.\n\n- **செலவு கணக்கு** — இந்த மாசம் எவ்வளவு?\n- **Document** — Aadhaar எங்க இருக்கு?\n- **Expiry** — முடியப் போறது எதாவது இருக்கா?`,
+                   `## Hi${firstName()?", "+firstName():""} 👋\n\nI am your **DrovVault AI**. Ask about your **Vault**, **Spend** or **Notes** — I answer from the data on this phone.\n\n- **Spending** — how much this month?\n- **Document** — where is my Aadhaar?\n- **Expiry** — anything expiring soon?`);
   const msgs = aiChat.length ? aiChat : [{role:"bot", text:hello}];
   return `<section class="screen on ai-screen">
     <div class="ai-hero"><div class="ai-orb" aria-hidden="true">D</div>
@@ -1633,7 +1729,7 @@ function aiHTML(){
     </div>
     <div class="ai-quick">${aiQuickQs().map(q=>`<button type="button" data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     <div class="ai-chat" id="aiChat">${msgs.map(m=>
-      `<div class="ai-msg ${m.role==="me"?"me":"bot"}">${esc(m.text)}${m.open?`<button type="button" class="ai-open" data-aiopen="${esc(m.open)}">${esc(m.openLabel||ct("திறங்க →","Open →"))}</button>`:""}</div>`).join("")}
+      `<div class="ai-msg ${m.role==="me"?"me":"bot"}">${m.role==="me"?esc(m.text):aiMd(m.text)}${m.open?`<button type="button" class="ai-open" data-aiopen="${esc(m.open)}">${esc(m.openLabel||ct("திறங்க →","Open →"))}</button>`:""}</div>`).join("")}
     </div>
     <div class="ai-composer">
       <button type="button" class="ai-voicelang" id="aiVoiceLang" aria-label="${ct("Voice மொழி தமிழ் / English","Voice language Tamil / English")}" title="${ct("Voice மொழி","Voice language")}">${aiVoiceLang==="ta"?"தமிழ்":"EN"}</button>
@@ -1647,7 +1743,11 @@ function aiSpeak(text){
   if(!aiVoiceOn || !("speechSynthesis" in window)) return;
   try{
     speechSynthesis.cancel();
-    const clean=String(text||"").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF•·→]/gu," ").replace(/\s+/g," ").trim();
+    const clean=String(text||"")
+      .replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g,"$1")
+      .replace(/https?:\/\/\S+/g," ")
+      .replace(/[#>*_`|]/g," ")
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF•·→]/gu," ").replace(/\s+/g," ").trim();
     if(!clean) return;
     const u=new SpeechSynthesisUtterance(clean);
     const speakTa = /[\u0B80-\u0BFF]/.test(clean) || aiVoiceLang==="ta";
@@ -1803,19 +1903,19 @@ function aiAnswer(raw){
     const by={}; rows.filter(e=>e.type!=="income").forEach(e=>{by[e.category]=(by[e.category]||0)+(+e.amount||0);});
     const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
     if(!top.length) return {role:"bot",text:ct("இந்த மாசம் இன்னும் செலவு entry இல்ல.","No expense entries this month yet."),open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
-    return {role:"bot",text:ct("இந்த மாசம் அதிக செலவு:\n","Top spending this month:\n")+
-      top.map(([c,v],i)=>`${i+1}. ${c} — ${inr(v)}`).join("\n"),
+    return {role:"bot",text:ct("## இந்த மாசம் அதிக செலவு\n\n","## Top spending this month\n\n")+
+      top.map(([c,v],i)=>`${i+1}. **${c}** — ${inr(v)}`).join("\n"),
       open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
   }
   if(aiHas(q,"இன்னைக்கு","today")){
     const tRows=spend.filter(e=>e.date===spendTodayISO());
-    return {role:"bot",text:ct(`இன்னைக்கு செலவு: ${inr(aiSum(tRows,"expense"))}\nஇன்னைக்கு வரவு: ${inr(aiSum(tRows,"income"))} (${tRows.length} entries)`,
-      `Today's expense: ${inr(aiSum(tRows,"expense"))}\nToday's income: ${inr(aiSum(tRows,"income"))} (${tRows.length} entries)`),
+    return {role:"bot",text:ct(`## இன்னைக்கு கணக்கு\n\n- **செலவு:** ${inr(aiSum(tRows,"expense"))}\n- **வரவு:** ${inr(aiSum(tRows,"income"))}\n- **Entries:** ${tRows.length}`,
+      `## Today's account\n\n- **Expense:** ${inr(aiSum(tRows,"expense"))}\n- **Income:** ${inr(aiSum(tRows,"income"))}\n- **Entries:** ${tRows.length}`),
       open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
   }
   if(aiHas(q,"செலவு","spend","expense","வரவு","income","balance","மீதி","கணக்கு","account")){
-    return {role:"bot",text:ct(`${spendMonthLabel(ym)} கணக்கு:\nவரவு: ${inr(inc)}\nசெலவு: ${inr(out)}\nமீதி: ${inc-out<0?"−":""}${inr(inc-out)}`,
-      `${spendMonthLabel(ym)} account:\nIncome: ${inr(inc)}\nExpense: ${inr(out)}\nBalance: ${inc-out<0?"−":""}${inr(inc-out)}`),
+    return {role:"bot",text:ct(`## ${spendMonthLabel(ym)} கணக்கு\n\n- **வரவு:** ${inr(inc)}\n- **செலவு:** ${inr(out)}\n- **மீதி:** ${inc-out<0?"−":""}${inr(inc-out)}`,
+      `## ${spendMonthLabel(ym)} account\n\n- **Income:** ${inr(inc)}\n- **Expense:** ${inr(out)}\n- **Balance:** ${inc-out<0?"−":""}${inr(inc-out)}`),
       open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
   }
   /* expiry / due dates */
@@ -1826,8 +1926,8 @@ function aiAnswer(raw){
     soon.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     if(!soon.length) return {role:"bot",text:ct("Expiry date போட்ட item எதுவும் இல்ல. Bill / card add பண்ணும்போது date போட்டா இங்க காட்டுவேன்.",
       "No items with an expiry date yet. Add a date on a bill or card and I will track it here.")};
-    return {role:"bot",text:ct("Date இருக்க items (முதல்ல முடியறது மேல):\n","Dated items (soonest first):\n")+
-      soon.slice(0,5).map(x=>`• ${x.it.name} — ${x.date}`).join("\n"),
+    return {role:"bot",text:ct("## Date இருக்க items\n\nமுதல்ல முடியறது மேல:\n\n","## Dated items\n\nSoonest first:\n\n")+
+      soon.slice(0,5).map(x=>`- **${x.it.name}** — ${x.date}`).join("\n"),
       open:soon[0].mod,openLabel:ct("திறங்க →","Open →")};
   }
   /* notes */
@@ -1835,36 +1935,36 @@ function aiAnswer(raw){
     if(!notes.length) return {role:"bot",text:ct("இன்னும் note எதுவும் இல்ல.","No notes yet."),open:"notes",openLabel:ct("Notes திறங்க →","Open Notes →")};
     const latest=orderedEntries(notes)[0][0];
     const body=String(latest.body||"").slice(0,160);
-    return {role:"bot",text:ct(`மொத்தம் ${notes.length} notes.\nகடைசி note: ${latest.title}${body?"\n"+body:""}`,
-      `${notes.length} notes in total.\nLatest: ${latest.title}${body?"\n"+body:""}`),
+    return {role:"bot",text:ct(`## Notes\n\nமொத்தம் **${notes.length} notes**.\n\n**கடைசி note:** ${latest.title}${body?"\n\n"+body:""}`,
+      `## Notes\n\n**${notes.length} notes** in total.\n\n**Latest:** ${latest.title}${body?"\n\n"+body:""}`),
       open:"notes",openLabel:ct("Notes திறங்க →","Open Notes →")};
   }
   /* emergency */
   if(aiHas(q,"emergency","blood","அவசரம்","ரத்தம்")){
     const hb=(data.health||[]).find(it=>/blood/i.test((it.type||"")+" "+(it.name||"")));
     const blood=EMG.blood||(hb&&(hb.detail||hb.sub))||"—";
-    return {role:"bot",text:ct(`Blood group: ${blood}${EMG.c1&&EMG.c1[0]?", contact: "+EMG.c1[0]:""}`,
-      `Blood group: ${blood}${EMG.c1&&EMG.c1[0]?", contact: "+EMG.c1[0]:""}`),
+    return {role:"bot",text:ct(`## Emergency\n\n- **Blood group:** ${blood}${EMG.c1&&EMG.c1[0]?"\n- **Contact:** "+EMG.c1[0]:""}`,
+      `## Emergency\n\n- **Blood group:** ${blood}${EMG.c1&&EMG.c1[0]?"\n- **Contact:** "+EMG.c1[0]:""}`),
       open:"emergency",openLabel:ct("Emergency Card →","Emergency Card →")};
   }
   /* vault counts */
   if(aiHas(q,"மொத்தம்","how many","count","items","vault-ல","vault la")){
     const total=["govt","cards","bills","logins","health"].reduce((a,m)=>a+(data[m]||[]).length,0);
-    return {role:"bot",text:ct(`Vault-ல மொத்தம் ${total} items:\nGovt Proofs: ${data.govt.length} • Cards: ${data.cards.length}\nBills: ${data.bills.length} • Logins: ${data.logins.length} • Health: ${data.health.length}\nNotes: ${notes.length} • Spend entries: ${spend.length}`,
-      `${total} items in your Vault:\nGovt Proofs: ${data.govt.length} • Cards: ${data.cards.length}\nBills: ${data.bills.length} • Logins: ${data.logins.length} • Health: ${data.health.length}\nNotes: ${notes.length} • Spend entries: ${spend.length}`),
+    return {role:"bot",text:ct(`## Vault-ல மொத்தம் ${total} items\n\n- **Govt Proofs:** ${data.govt.length}\n- **Cards:** ${data.cards.length}\n- **Bills & Warranties:** ${data.bills.length}\n- **Encrypted Logins:** ${data.logins.length}\n- **Health:** ${data.health.length}\n- **Notes:** ${notes.length}\n- **Spend entries:** ${spend.length}`,
+      `## ${total} items in your Vault\n\n- **Govt Proofs:** ${data.govt.length}\n- **Cards:** ${data.cards.length}\n- **Bills & Warranties:** ${data.bills.length}\n- **Encrypted Logins:** ${data.logins.length}\n- **Health:** ${data.health.length}\n- **Notes:** ${notes.length}\n- **Spend entries:** ${spend.length}`),
       open:"home",openLabel:ct("Vault திறங்க →","Open Vault →")};
   }
   /* general app help (local knowledge, no API needed) */
   const help=(ta,en,open,openLabel)=>({role:"bot",text:ct(ta,en),open,openLabel:openLabel||ct("திறங்க →","Open →")});
   if(aiHas(q,"எப்படி use","how do i use","how to use","use பண்ணுவது","use pannuvathu","eppadi use","என்ன பண்ணலாம்","what can you do","help","உதவி","இந்த app","this app","drovvault என்ன","what is drovvault"))
-    return help("DrovVault use பண்றது easy:\n1. Vault — Aadhaar, card, bill, login, health photo/details save பண்ணுங்க.\n2. Spend — daily வரவு/செலவு போடுங்க, chart-ல பாருங்க.\n3. Notes — குறிப்பு எழுதுங்க.\n4. AI — என்கிட்ட தமிழ்லயே கேளுங்க, mic தொட்டு பேசலாம்.\nSettings-ல colour, language, cloud sync இருக்கு.",
-      "Using DrovVault is easy:\n1. Vault — save Aadhaar, cards, bills, logins, health photos/details.\n2. Spend — add daily income/expense, see the chart.\n3. Notes — write notes.\n4. AI — ask me by mic or typing.\nSettings has colour, language and cloud sync.","home",ct("Vault திறங்க →","Open Vault →"));
+    return help("## DrovVault use பண்றது easy\n\n1. **Vault** — Aadhaar, card, bill, login, health photo/details save பண்ணுங்க.\n2. **Spend** — daily வரவு/செலவு போடுங்க, chart-ல பாருங்க.\n3. **Notes** — குறிப்பு எழுதுங்க.\n4. **AI** — என்கிட்ட தமிழ்லயே கேளுங்க, mic தொட்டு பேசலாம்.\n\n**Settings**-ல colour, language, cloud sync இருக்கு.",
+      "## Using DrovVault is easy\n\n1. **Vault** — save Aadhaar, cards, bills, logins, health photos/details.\n2. **Spend** — add daily income/expense, see the chart.\n3. **Notes** — write notes.\n4. **AI** — ask me by mic or typing.\n\n**Settings** has colour, language and cloud sync.","home",ct("Vault திறங்க →","Open Vault →"));
   if(aiHas(q,"add பண்ண","add pann","எப்படி add","how to add","document add","card add","photo add","சேர்க்க"))
-    return help("Vault திறங்க → கீழ + Add new தொடுங்க → category choose பண்ணுங்க (Govt / Cards / Bills / Logins / Health) → photo camera/gallery-ல இருந்து போடுங்க → Save.\nSpend-க்கு Spend tab-ல amount + category + Save entry.",
-      "Open Vault → tap + Add new → choose a category (Govt / Cards / Bills / Logins / Health) → add photo from camera/gallery → Save.\nFor Spend, use the Spend tab: amount + category + Save entry.","home",ct("Vault திறங்க →","Open Vault →"));
+    return help("## Document / card add பண்றது\n\n1. **Vault** திறங்க.\n2. கீழ **+ Add new** தொடுங்க.\n3. Category choose பண்ணுங்க — **Govt / Cards / Bills / Logins / Health**.\n4. Photo camera/gallery-ல இருந்து போடுங்க.\n5. **Save** தொடுங்க.\n\n**Spend-க்கு:** Spend tab-ல amount + category + **Save entry**.",
+      "## Add a document / card\n\n1. Open **Vault**.\n2. Tap **+ Add new** at the bottom.\n3. Choose a category — **Govt / Cards / Bills / Logins / Health**.\n4. Add a photo from camera/gallery.\n5. Tap **Save**.\n\n**For Spend:** Spend tab, amount + category + **Save entry**.","home",ct("Vault திறங்க →","Open Vault →"));
   if(aiHas(q,"restore","backup","cloud","sync","phone மாற","new phone","uninstall","திரும்ப வருமா"))
-    return help("Cloud save ON இருந்தா, புது phone-ல அதே email + email OTP + அதே 6-digit PIN போட்டா data திரும்ப வரும்.\nSettings-ல Cloud save status பாருங்க. Email இல்லனா data இந்த phone-ல மட்டும் தான் இருக்கும் — அதனால email add பண்றது நல்லது.",
-      "With Cloud save ON, on a new phone enter the same email + email OTP + the same 6-digit PIN and your data returns.\nCheck Cloud save status in Settings. Without email, data stays only on this phone — adding email is safer.","settings",ct("Settings திறங்க →","Open Settings →"));
+    return help("## Restore / Cloud save\n\nCloud save **ON** இருந்தா, புது phone-ல:\n\n1. அதே **email** போடுங்க.\n2. **Email OTP** போடுங்க.\n3. அதே **6-digit PIN** போடுங்க.\n\nData திரும்ப வரும். **Settings**-ல Cloud save status பாருங்க.\n\n> Email இல்லனா data இந்த phone-ல மட்டும் தான் இருக்கும் — email add பண்றது நல்லது.",
+      "## Restore / Cloud save\n\nWith Cloud save **ON**, on a new phone:\n\n1. Enter the same **email**.\n2. Enter the **email OTP**.\n3. Enter the same **6-digit PIN**.\n\nYour data returns. Check Cloud save status in **Settings**.\n\n> Without email, data stays only on this phone — adding email is safer.","settings",ct("Settings திறங்க →","Open Settings →"));
   if(aiHas(q,"pin மறந்த","forgot pin","pin forgot","fingerprint","face id","lock"))
     return help("PIN தான் உங்க சாவி — அதை யார்கிட்டயும் சொல்லாதீங்க. Settings-ல Fingerprint / Face ID set பண்ணா PIN இல்லாமயும் திறக்கலாம்.\nPIN மறந்தா email OTP வழியா restore பண்ணி புது PIN வைக்கலாம்.",
       "Your PIN is your key — never share it. Set Fingerprint / Face ID in Settings to open without the PIN.\nIf you forget the PIN, restore with email OTP and set a new PIN.","settings",ct("Settings திறங்க →","Open Settings →"));
@@ -1872,8 +1972,8 @@ function aiAnswer(raw){
     return help("மேல இருக்க தமிழ் / EN தொட்டா language மாறும்.\nColour + Dark/Light: Settings → App Colour-ல Maroon / Green / Violet choose பண்ணுங்க.\nMic voice தமிழ் default — composer-ல தமிழ்/EN button தொட்டு மாத்தலாம்.",
       "Tap தமிழ் / EN at the top to change language.\nColour + Dark/Light: Settings → App Colour, choose Maroon / Green / Violet.\nMic voice is Tamil by default — tap the தமிழ்/EN button in the composer to switch.","settings",ct("Settings திறங்க →","Open Settings →"));
   if(aiHas(q,"safe","privacy","பாதுகாப்பு","secure","data எங்க","where is my data"))
-    return help("உங்க data encrypted 🔒 Password / CVV நான் chat-ல காட்டவே மாட்டேன்.\nVault பதில் இந்த phone data-ல இருந்தே வரும். General AI ON இருந்தா general கேள்வி மட்டும் Gemini-க்கு போகும்; Vault data, password, card எதுவும் போகாது.",
-      "Your data is encrypted 🔒 I never show passwords or CVV in chat.\nVault answers come from data on this phone. With General AI ON, only the general question goes to Gemini; no Vault data, passwords or cards are sent.");
+    return help("## உங்க data பாதுகாப்பு 🔒\n\n- Data **encrypted**.\n- **Password / CVV** நான் chat-ல காட்டவே மாட்டேன்.\n- Vault பதில் இந்த **phone data**-ல இருந்தே வரும்.\n- General AI **ON** இருந்தா general கேள்வி மட்டும் Gemini-க்கு போகும்.\n\n> Vault data, password, card எதுவும் வெளிய போகாது.",
+      "## Your data is safe 🔒\n\n- Data is **encrypted**.\n- I never show **passwords or CVV** in chat.\n- Vault answers come from data on **this phone**.\n- With General AI **ON**, only the general question goes to Gemini.\n\n> No Vault data, passwords or cards are sent out.");
   if(aiHas(q,"install","home screen","icon","app மாதிரி"))
     return help("Browser menu (⋮) → Install app / Add to Home screen தொடுங்க. அப்புறம் home screen icon தொட்டே app மாதிரி திறக்கலாம்.",
       "Browser menu (⋮) → Install app / Add to Home screen. Then open it from the home-screen icon like an app.");
@@ -1895,17 +1995,17 @@ function aiAnswer(raw){
     const lines=hits.map(({mod,it})=>{
       const where=L[lang].mod[mod][0];
       const extra=mod==="cards"&&cardLast4(it)?` •••• ${cardLast4(it)}`:"";
-      return `• ${it.name}${extra} — ${where}`;
+      return `- **${it.name}**${extra} — ${where}`;
     });
-    return {role:"bot",text:ct("கிடைச்சது:\n","Found it:\n")+lines.join("\n"),
+    return {role:"bot",text:ct("## கிடைச்சது\n\n","## Found it\n\n")+lines.join("\n"),
       open:hits[0].mod,openLabel:ct("திறங்க →","Open →")};
   }
   if(/^(hi|hello|hey)\b/.test(q)||aiHas(q,"வணக்கம்","assalamu","ஹாய்"))
     return {role:"bot",text:ct(`Hi${firstName()?", "+firstName():""} 👋 என்ன தெரியணும்? செலவு, document, expiry, note — கேளுங்க.`,
       `Hi${firstName()?", "+firstName():""} 👋 What would you like to know? Spending, a document, expiry, notes — just ask.`)};
   /* fallback: honest scope + suggestions */
-  return {role:"bot",fallback:true,text:ct("அது என் data-ல கிடைக்கல. நான் உங்க Vault / Spend / Notes-ல இருக்கதுக்கு மட்டும் தான் பதில் சொல்வேன்.\nTry பண்ணுங்க: “இந்த மாசம் செலவு?”, “Aadhaar எங்க?”, “இந்த app எப்படி use பண்ணுவது?”",
-    "I could not find that in your data. I answer only from your Vault / Spend / Notes.\nTry: “This month expense?”, “Where is my Aadhaar?”, “How do I use this app?”")};
+  return {role:"bot",fallback:true,text:ct("அது என் data-ல கிடைக்கல. நான் உங்க **Vault / Spend / Notes**-ல இருக்கதுக்கு மட்டும் தான் பதில் சொல்வேன்.\n\n### Try பண்ணுங்க\n\n- “இந்த மாசம் செலவு எவ்வளவு?”\n- “Aadhaar எங்க இருக்கு?”\n- “இந்த app எப்படி use பண்ணுவது?”",
+    "I could not find that in your data. I answer only from your **Vault / Spend / Notes**.\n\n### Try asking\n\n- “How much did I spend this month?”\n- “Where is my Aadhaar?”\n- “How do I use this app?”")};
 }
 
 function render(){
@@ -3313,7 +3413,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=36").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=37").catch(()=>{}));
 }
 </script>
 </body>
