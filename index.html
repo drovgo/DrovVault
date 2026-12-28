@@ -569,6 +569,9 @@ html[data-mode="dark"] .amt-in{color:#4ade80} html[data-mode="dark"] .amt-out{co
   border-radius:999px;padding:7px 13px;font-weight:900;font-size:12.5px;white-space:nowrap}
 .cat-panel{border:2px solid rgba(212,160,23,.55);background:var(--soft);border-radius:20px;padding:14px;margin:2px 0 14px}
 .cat-panel h4{margin:0 0 4px;font-size:15px}.cat-panel .hint{margin-bottom:10px}
+.cat-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cat-collapse{flex:0 0 auto;width:36px;height:36px;border-radius:12px;border:2px solid rgba(212,160,23,.7);
+  background:var(--tagbg);color:var(--accentink);font-size:20px;font-weight:900;line-height:1}
 .cat-row{display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);
   border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .cat-row.hidden-cat{opacity:.45}
@@ -1220,7 +1223,8 @@ function spendCatPanelHTML(){
   const type=spendDraft.type;
   const all=spendAllCats(type);
   return `<div class="cat-panel" id="catPanel">
-    <h4>⚙ ${ct("Category Customize","Customize categories")} — ${type==="income"?ct("வரவு","Income"):ct("செலவு","Expense")}</h4>
+    <div class="cat-panel-head"><h4>⚙ ${ct("Category Customize","Customize categories")} — ${type==="income"?ct("வரவு","Income"):ct("செலவு","Expense")}</h4>
+    <button type="button" class="cat-collapse" id="catCollapseBtn" aria-label="${ct("மூடுங்க","Collapse")}" title="${ct("மூடுங்க","Collapse")}">−</button></div>
     <p class="hint">${ct("உங்க category add பண்ணுங்க, வேண்டாத basic category hide பண்ணுங்க. எல்லாம் save + sync ஆகும்.","Add your own category, hide basic ones you don't need. Everything saves and syncs.")}</p>
     ${all.map(c=>`<div class="cat-row ${c.hidden?"hidden-cat":""}">
       <span class="ic">${c.icon}</span>
@@ -1279,7 +1283,7 @@ function spendHTML(){
       <label>${ct("Amount (₹)","Amount (₹)")}</label>
       <input type="number" id="spendAmount" class="spend-amt" inputmode="decimal" min="0" step="any" placeholder="₹ 0" value="${esc(spendDraft.amount)}">
       <div class="cat-head"><label>${ct("Category","Category")}</label>
-        <button type="button" class="cat-customize" id="catCustomizeBtn">⚙ ${ct("Customize","Customize")}</button></div>
+        <button type="button" class="cat-customize" id="catCustomizeBtn" aria-expanded="${spendCatUI.open?"true":"false"}">${spendCatUI.open?"−":"＋"} ⚙ ${ct("Customize","Customize")}</button></div>
       <div class="spend-cats">${cats.map(c=>`<button type="button" data-spendcat="${esc(c[0])}" class="${spendDraft.category===c[0]?"on":""}">${c[1]} ${esc(lang==="ta"?c[2]:c[0])}</button>`).join("")}<button type="button" class="addcat" id="catAddBtn">＋ ${ct("Add","Add")}</button></div>
       ${spendCatUI.open?spendCatPanelHTML():""}
       <label>${ct("தேதி","Date")}</label>
@@ -1329,9 +1333,11 @@ function bindSpend(){
   document.querySelectorAll("[data-spendcat]").forEach(b=>b.onclick=()=>{
     captureSpendDraft(); spendDraft.category=b.dataset.spendcat; render(); });
   const openCatPanel=()=>{ captureSpendDraft(); spendCatUI.open=true; render();
-    const el=$("#catPanel"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); };
+    const el=$("#catPanel"); if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth",block:"start"}); };
   const custBtn=$("#catCustomizeBtn"); if(custBtn) custBtn.onclick=()=>{
     if(spendCatUI.open){ captureSpendDraft(); spendCatUI.open=false; render(); } else openCatPanel(); };
+  const collapseBtn=$("#catCollapseBtn"); if(collapseBtn) collapseBtn.onclick=()=>{
+    captureSpendDraft(); spendCatUI.open=false; render(); };
   const addBtn=$("#catAddBtn"); if(addBtn) addBtn.onclick=()=>{
     spendCatUI={open:true,editId:null,name:"",icon:"📦"}; openCatPanel();
     const inp=$("#catNameInput"); if(inp) inp.focus(); };
@@ -1387,7 +1393,9 @@ function bindSpend(){
       spendDraft.category=name;
       toast(ct("✅ Category add ஆயிடுச்சு","✅ Category added"));
     }
-    spendCatUI={open:true,editId:null,name:"",icon:"📦"};
+    /* Add/edit finished -> collapse the long panel; new category chip
+       stays selected above, ＋ Customize reopens it. */
+    spendCatUI={open:false,editId:null,name:"",icon:"📦"};
     touchSpendCats(); render();
   };
   const cancel=$("#cancelSpendBtn");
@@ -2827,7 +2835,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=27").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=28").catch(()=>{}));
 }
 </script>
 </body>
