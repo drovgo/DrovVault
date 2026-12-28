@@ -2138,6 +2138,7 @@ function aiSensitive(q){
 function aiLooksTamil(q){
   const x=String(q||"").toLowerCase();
   if(/[\u0B80-\u0BFF]/.test(x)) return true;
+  if(/[\u0900-\u097F\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]/.test(x)) return true; /* garbled other-script Tamil voice */
   return /\b(enna|eppadi|epdi|sollu|sollunga|velai|seiyum|seiyudhu|indha|idhu|idhu enna|theriyum|theriyala|puriyala|vilakkam|vilakku|evvalavu|evlo|enga|irukku|irukka|kaattu|thira|pannu|pannunga|venum|appadi|ippo|iniki|innaiku|maasam|selavu|varavu|kurippu|aavaram|aavanam|application)\b/.test(x)
       && /\b(enna|eppadi|epdi|sollu|sollunga|velai|indha|idhu|theriyala|puriyala|vilakkam|vilakku|evvalavu|evlo|kaattu|thira|selavu|kurippu)\b/.test(x);
 }
@@ -2153,6 +2154,41 @@ async function aiGeneralAsk(q){
   if(!res.ok || !body || !body.answer) throw new Error((body&&body.error)||("http-"+res.status));
   return String(body.answer).slice(0,4000);
 }
+
+/* Garbled Tamil voice (29 Dec 2026, Mohamed): speech-to-text often mangles
+   Tamil words or writes them in another script. Understand the intent like
+   a human assistant — normalise known mis-hearings before matching, and
+   never reply "I don't understand Tamil". */
+function garbleFix(s){
+  let x=" "+String(s||"").toLowerCase()+" ";
+  const map=[
+    [/\b(playstore|play stor|pley store|play store la|google play)\b/g," play store "],
+    [/\b(mohammed|muhamed|mohamad|muhammad|mohamedu)\b/g," mohamed "],
+    [/\b(chelavu|selav|silavu|selavu|chelava|selava)\b/g," செலவு expense "],
+    [/\b(varavu|varava|varaavu)\b/g," வரவு income "],
+    [/\b(petral|petrolu|petrool)\b/g," petrol "],
+    [/\b(aadhar|aathar|athar|adar|aadhaar)\b/g," aadhaar ஆதார் "],
+    [/\b(kurippu|kuripu|kurippa)\b/g," குறிப்பு note "],
+    [/\b(kaattu|kaatu|kattu|kaatunga)\b/g," காட்டு open "],
+    [/\b(thiranthu|thirandhu|thira|thiraga)\b/g," திற open "],
+    [/\b(yenna|ennaa)\b/g," enna என்ன "],
+    [/\b(yeppadi|epdi|eppadiya)\b/g," eppadi எப்படி "],
+    [/\b(vilai|vila|evlo|evvalavu)\b/g," விலை எவ்வளவு price "],
+    [/\b(pakage|pakages|packageu)\b/g," package "],
+    [/\b(websait|websitu|web site)\b/g," website "],
+    [/\b(saapadu|sapadu|sappaadu)\b/g," சாப்பாடு food "],
+    [/\b(raidu|rideu)\b/g," ride "],
+    [/\b(buk|booking pannu|book pannu)\b/g," book booking "],
+    [/\b(thozhuga|thozhudhen|tholugai)\b/g," தொழுகை prayer "],
+    [/\b(peru|paeru|per enna)\b/g," பெயர் name "],
+    [/\b(owneru|founderu|yaar senja|yaaru senja|senjavanga)\b/g," owner founder யார் செய்தது "],
+    [/\b(download|daunload|install pannu)\b/g," download install play store "]
+  ];
+  map.forEach(function(m){x=x.replace(m[0],m[1]);});
+  return x.trim();
+}
+function garbleOtherScript(s){return /[\u0900-\u097F\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]/.test(String(s||""));}
+
 async function aiAsk(q){
   q=String(q||"").trim(); if(!q || aiBusy) return;
   if(aiLooksTamil(q) && lang!=="ta"){ lang="ta"; store.set("dv_lang","ta"); }
@@ -2664,7 +2700,7 @@ function aiDoAction(action){
   }
 }
 function aiAnswer(raw){
-  const q=String(raw||"").toLowerCase();
+  const q=garbleFix(raw);
   const ym=spendTodayISO().slice(0,7), rows=aiSpendRows(ym);
   const inc=aiSum(rows,"income"), out=aiSum(rows,"expense");
   /* passwords / CVV: never in chat */
@@ -2680,6 +2716,17 @@ function aiAnswer(raw){
       open:wantMod,openLabel:ct("பெட்டகத்தைத் திறங்க →","Open Vault →")};
   }
   const acted=aiActionAnswer(q,raw); if(acted) return acted;
+  if(aiHas(q,"play store","பிளே ஸ்டோர்"))
+    return {role:"bot",text:ct("## Play Store பற்றி உண்மை\n\nDrovVault **இன்னும் Play Store-இல் இல்லை** — போலி Play Store இணைப்பு எதையும் நம்பாதீங்க.\n\nஇப்போது இந்த இணைப்பிலேயே பயன்படுத்தலாம்: **drovgo.github.io/DrovVault**\n\nசெயலி போல வேண்டுமானால் உலாவி பட்டியல் (⋮) → **Install app / Add to Home screen** தொடுங்க. Play Store-இல் வந்தால் அதிகாரப்பூர்வமாக அறிவிப்போம்.",
+      "## About Play Store — honestly\n\nDrovVault is **not on the Play Store yet** — do not trust any fake Play Store link.\n\nUse it here: **drovgo.github.io/DrovVault**\n\nFor an app-like icon: browser menu (⋮) → **Install app / Add to Home screen**. If it reaches the Play Store, we will announce it officially.")};
+  if(aiHas(q,"owner","founder","யார் செய்தது","யார் உருவாக்கி","who made","who created"))
+    return {role:"bot",text:ct("## உருவாக்கியவர்\n\n**Mohamed** — DrovVault, DrovGo, DrovGrow ஆகியவற்றின் Founder. உங்க தகவல் பாதுகாப்பாக உங்க கையிலேயே இருக்க வேண்டும் என்பதற்காக இந்தச் செயலியை உருவாக்கினார்.",
+      "## Who made this\n\n**Mohamed** — Founder of DrovVault, DrovGo and DrovGrow. He built this app so your details stay safe in your own hands.")};
+  if(aiHas(q,"என் பெயர்","en peru","my name","என்னுடைய பெயர்")||/\bname\b/.test(q)&&aiHas(q,"என்ன","enna","what"))
+    return {role:"bot",text:firstName()?ct(`Hi, **${firstName()}** 👋 உங்க பெயர் இந்தச் செயலியில் **${profile.name}** என்று பதிவாகியுள்ளது.`,
+      `Hi, **${firstName()}** 👋 Your name saved in this app is **${profile.name}**.`)
+      :ct("Hi 👋 இந்தச் செயலியில் உங்க பெயர் இன்னும் பதிவாகவில்லை. **Settings → Profile**-இல் பெயரைச் சேர்த்தால், பிறகு பெயர் சொல்லியே அழைப்பேன்.",
+      "Hi 👋 Your name is not saved in this app yet. Add it in **Settings → Profile** and I will greet you by name.")};
   const known=aiKnowledgeAnswer(q); if(known) return known;
   /* spend intents */
   const catNames=[...new Set(spend.map(e=>e.category).filter(Boolean))];
@@ -4247,7 +4294,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     location.reload();
   });
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("sw.js?v=58").then(reg=>{
+    navigator.serviceWorker.register("sw.js?v=59").then(reg=>{
       if(reg) reg.update().catch(()=>{});
     }).catch(()=>{});
   });
