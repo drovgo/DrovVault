@@ -815,6 +815,54 @@ html[data-mode="light"] .ai-orb{background:linear-gradient(145deg,#ffffff,#eef1f
   .ai-hero-top h2{font-size:20px}.ai-hero-top p{display:none}
   .ai-hero .ai-privacy{display:none}
 }
+
+/* ===== Overall white-light premium (29 Dec 2026, Mohamed) =====
+   White base, subtle stars/lines pattern, colour sprinkled only.
+   Hi card + Spend hero light (not dark). Dark mode unchanged. */
+html[data-mode="light"] .phone{
+  background:
+    radial-gradient(circle at 12% 8%,rgba(212,160,23,.16) 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 86% 14%,rgba(124,92,191,.15) 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 72% 62%,rgba(212,160,23,.13) 0 1.4px,transparent 2.2px),
+    radial-gradient(circle at 18% 78%,rgba(124,92,191,.12) 0 1.4px,transparent 2.2px),
+    radial-gradient(circle at 48% 34%,rgba(212,160,23,.10) 0 1.2px,transparent 2px),
+    repeating-linear-gradient(115deg,transparent 0 46px,rgba(120,100,170,.045) 46px 47px),
+    linear-gradient(180deg,#ffffff,#fdfcff 55%,#faf8ff);
+  background-size:190px 190px,230px 230px,260px 260px,210px 210px,170px 170px,auto,auto;
+}
+html[data-mode="light"] .hero,html[data-mode="light"] .spend-hero{
+  background:linear-gradient(145deg,#ffffff,#fdfbff 58%,var(--tagbg));
+  color:var(--ink);border:1.5px solid rgba(212,160,23,.55);
+  box-shadow:0 16px 36px rgba(70,55,110,.10)}
+html[data-mode="light"] .hero::after,html[data-mode="light"] .spend-hero:after{
+  background:radial-gradient(circle,rgba(243,201,76,.28),transparent 68%)}
+html[data-mode="light"] .hero p,html[data-mode="light"] .spend-hero .sub2,
+html[data-mode="light"] .spend-hero .lbl,html[data-mode="light"] .spend-donut-center .cl{color:var(--muted)}
+html[data-mode="light"] .hero .chip{background:#fff;border-color:rgba(212,160,23,.6);color:var(--accentink)}
+html[data-mode="light"] .spend-legend span{color:var(--ink)}
+html[data-mode="light"] .spend-donut .track{stroke:#e7eaf1}
+html[data-mode="light"] .spend-donut{filter:drop-shadow(0 8px 16px rgba(70,85,110,.14))}
+html[data-mode="light"] .spend-donut-center .cb.neg{color:#dc2626}
+html[data-mode="light"] .spend-status{background:#e9f9ef;color:#15803d;border-color:rgba(21,128,61,.4)}
+html[data-mode="light"] .spend-status.neg{background:#fef0f0;color:#b91c1c;border-color:rgba(220,38,38,.4)}
+html[data-mode="light"] .spend-status.zero{background:#fff;color:var(--muted);border-color:var(--line)}
+/* Premium icons: white-silver tile, category colour only in the glyph */
+html[data-mode="light"] .mod .ic,html[data-mode="light"] .item .ic,html[data-mode="light"] .cat-row .ic{
+  background:linear-gradient(145deg,#ffffff,#eef1f7 62%,#e2e8f2);
+  border:1px solid #d8dfea;box-shadow:inset 0 1px 0 #fff,0 7px 16px rgba(70,85,110,.12)}
+html[data-mode="light"] .mod,html[data-mode="light"] .item,html[data-mode="light"] .set-row,
+html[data-mode="light"] .colour-card,html[data-mode="light"] .spend-stat{
+  background:rgba(255,255,255,.94);border-color:#ece7f6;
+  box-shadow:0 10px 26px rgba(70,55,110,.07)}
+/* Colour options: premium light orbs, white ring, gold select ring */
+.swatch .ball{border:3px solid #fff;box-shadow:inset -5px -9px 15px rgba(0,0,0,.18),
+  inset 6px 8px 12px rgba(255,255,255,.55),0 10px 22px rgba(70,55,110,.20),0 0 0 1px #e3ddf2}
+.ball-maroon{background:radial-gradient(circle at 32% 26%,#fda4af,#e11d48 58%,#881337)}
+.ball-green{background:radial-gradient(circle at 32% 26%,#6ee7b7,#059669 58%,#065f46)}
+.ball-violet{background:radial-gradient(circle at 32% 26%,#c4b5fd,#7c3aed 58%,#4c1d95)}
+.swatch.on .ball{outline:2.5px solid rgba(212,160,23,.9);outline-offset:3px}
+html[data-mode="light"] .mode-toggle{background:#fff}
+html[data-mode="light"] .bottomnav{background:rgba(255,255,255,.96)}
 </style>
 </head>
 <body>
@@ -3492,7 +3540,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=40").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=41").catch(()=>{}));
 }
 </script>
 </body>
