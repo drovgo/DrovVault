@@ -1878,10 +1878,28 @@ function aiSpeak(text){
     if(!clean) return;
     const u=new SpeechSynthesisUtterance(clean);
     const speakTa = /[\u0B80-\u0BFF]/.test(clean) || aiVoiceLang==="ta";
-    u.lang = speakTa ? "ta-IN" : "en-IN"; u.rate=0.96; u.pitch=1;
+    u.lang = speakTa ? "ta-IN" : "en-IN"; u.rate=0.96; u.pitch=0.92;
+    /* Male voice only, clear + neat (29 Dec 2026, Mohamed): best male
+       Tamil / English voice on the phone; female voices never picked. */
     const voices=speechSynthesis.getVoices()||[];
-    const v=voices.find(x=>x.lang&&x.lang.toLowerCase().startsWith(speakTa?"ta":"en"));
-    if(v) u.voice=v;
+    const maleNames=["valluvar","ravi","male","david","daniel","george","alex","fred","thomas","rishi","arjun","karthik","mohan","suresh","hemant","prabhat","christopher","eric","guy","ryan","brian","arthur","oliver","james"];
+    const femaleNames=["female","pallavi","heera","zira","samantha","karen","moira","fiona","veena","lekha","priya","ananya","aria","jenny","michelle","sonia","neerja","kavya","swara","tessa","serena","allison","ava","susan","catherine","zira"];
+    const score=v=>{
+      const n=(v.name||"").toLowerCase(), l=(v.lang||"").toLowerCase();
+      let sc=0;
+      if(speakTa){ if(l.startsWith("ta")) sc+=60; else if(l.startsWith("en-in")) sc+=8; }
+      else { if(l==="en-in") sc+=60; else if(l.startsWith("en")) sc+=35; }
+      maleNames.forEach((m,i)=>{ if(n.includes(m)) sc+=50-i; });
+      femaleNames.forEach(f=>{ if(n.includes(f)) sc-=200; });
+      if(n.includes("google")) sc+=6;
+      if(n.includes("microsoft")) sc+=5;
+      if(n.includes("natural")||n.includes("neural")||n.includes("premium")||n.includes("enhanced")) sc+=10;
+      if(v.localService) sc+=3;
+      return sc;
+    };
+    const pool=voices.filter(v=>v.lang&&(speakTa?v.lang.toLowerCase().startsWith("ta"):v.lang.toLowerCase().startsWith("en")));
+    const v=(pool.length?pool:voices).slice().sort((a,b)=>score(b)-score(a))[0];
+    if(v && score(v)>-100) u.voice=v;
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -3540,7 +3558,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=41").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=42").catch(()=>{}));
 }
 </script>
 </body>
