@@ -680,6 +680,49 @@ html[data-mode="light"] .ai-voice{background:var(--tagbg);border-color:rgba(212,
 html[data-mode="light"] .ai-quick button{background:#fff}
 .ai-voicelang{flex:0 0 auto;width:52px;border-radius:16px;font-size:12.5px;font-weight:900;background:var(--card);color:var(--accentink);
   border:2px solid rgba(212,160,23,.75);box-shadow:0 6px 15px rgba(46,18,59,.10)}
+
+/* ===== AI page: white premium minimal (29 Dec 2026, Mohamed) =====
+   Clean spacing, less colour, DrovVault's own identity (D mark, plum/gold
+   touch only). Dark mode stays dark but equally minimal. */
+.ai-screen{background:transparent}
+.ai-hero{background:transparent;border:0;box-shadow:none;border-radius:0;padding:10px 2px 4px;margin-bottom:6px;color:var(--ink)}
+.ai-hero:after{display:none}
+.ai-screen .ai-hero{padding:10px 2px 4px;margin-bottom:6px}
+.ai-orb{width:38px;height:38px;border-radius:12px;font-size:19px;font-weight:900;letter-spacing:-.02em;
+  color:#fff;background:linear-gradient(140deg,var(--btn1),var(--btn2));
+  border:1px solid rgba(212,160,23,.65);box-shadow:0 6px 16px rgba(46,18,59,.14)}
+.ai-screen .ai-orb{width:38px;height:38px;font-size:19px}
+.ai-hero h2{font-size:26px;font-weight:700;letter-spacing:-.025em;margin:14px 0 6px}
+.ai-screen .ai-hero h2{font-size:26px;margin:14px 0 6px}
+.ai-hero p{font-size:14.5px;line-height:1.6;font-weight:500;color:var(--muted);max-width:34ch}
+.ai-privacy{display:block;margin-top:12px;padding:0;background:none;border:0;border-radius:0;
+  font-size:12px;font-weight:600;color:var(--muted)}
+.ai-voice{margin:10px 8px 0 0;padding:7px 13px;background:transparent;color:var(--ink);
+  border:1px solid var(--line);font-size:12px;font-weight:700}
+.ai-voice.off{opacity:.5}
+.ai-quick{gap:8px;padding:10px 2px 14px}
+.ai-quick button{border:1px solid var(--line);background:transparent;color:var(--ink);
+  padding:9px 14px;font-weight:600;font-size:13px;box-shadow:none}
+.ai-chat{gap:18px;padding:4px 2px 16px}
+.ai-msg{font-size:15px;line-height:1.65;padding:2px 2px;border-radius:0;max-width:100%}
+.ai-msg.bot{background:transparent;border:0;box-shadow:none;color:var(--ink)}
+.ai-msg.me{align-self:flex-end;max-width:86%;padding:11px 15px;border-radius:20px;border-bottom-right-radius:6px;
+  background:var(--tagbg);color:var(--ink);border:0;box-shadow:none}
+.ai-open{border:1px solid var(--line);background:transparent;color:var(--accentink);font-weight:700;padding:8px 14px}
+.ai-composer{gap:6px;padding:7px;border-radius:999px;background:var(--card);
+  border:1px solid var(--line);box-shadow:0 10px 28px rgba(46,18,59,.10)}
+.ai-composer input{border:0!important;background:transparent!important;box-shadow:none!important;
+  font-size:15px;padding:10px 6px!important}
+.ai-composer input:focus{outline:none}
+.ai-mic,.ai-voicelang{width:44px;height:44px;border-radius:50%;border:0;background:transparent;box-shadow:none;font-size:18px}
+.ai-voicelang{font-size:12px}
+.ai-send{width:44px;height:44px;border-radius:50%;font-size:17px;border:0;
+  background:linear-gradient(140deg,var(--btn1),var(--btn2));box-shadow:0 6px 14px rgba(46,18,59,.18)}
+html[data-mode="light"] .ai-hero{background:transparent;border:0;box-shadow:none}
+html[data-mode="light"] .ai-orb{background:linear-gradient(140deg,var(--btn1),var(--btn2));border-color:rgba(212,160,23,.65)}
+html[data-mode="light"] .ai-privacy{background:none;border:0;color:var(--muted)}
+html[data-mode="light"] .ai-voice{background:transparent;border-color:var(--line);color:var(--ink)}
+html[data-mode="light"] .ai-quick button{background:transparent}
 </style>
 </head>
 <body>
@@ -1580,7 +1623,7 @@ function aiHTML(){
                    `Hi${firstName()?", "+esc(firstName()):""} 👋 I am your DrovVault AI.\nAsk about your Vault, Spend or Notes — I answer from the data on this phone.`);
   const msgs = aiChat.length ? aiChat : [{role:"bot", text:hello}];
   return `<section class="screen on ai-screen">
-    <div class="ai-hero"><div class="ai-orb">✨</div>
+    <div class="ai-hero"><div class="ai-orb" aria-hidden="true">D</div>
       <h2>${ct("Hey, AI Assistant ✨","Hey, AI Assistant ✨")}</h2>
       <p>${ct("உங்க data பத்தி கேளுங்க. செலவு கணக்கு, document எங்க இருக்கு, expiry, notes — உடனே பதில்.",
               "Ask about your data. Spending, where a document is, expiry, notes — instant answers.")}</p>
@@ -3270,7 +3313,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=35").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=36").catch(()=>{}));
 }
 </script>
 </body>
