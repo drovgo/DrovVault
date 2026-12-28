@@ -709,6 +709,7 @@ html[data-mode="light"] .ai-quick button{background:#fff}
 .ai-msg.me{align-self:flex-end;max-width:86%;padding:11px 15px;border-radius:20px;border-bottom-right-radius:6px;
   background:var(--tagbg);color:var(--ink);border:0;box-shadow:none}
 .ai-open{border:1px solid var(--line);background:transparent;color:var(--accentink);font-weight:700;padding:8px 14px}
+.ai-highlight{outline:3px solid rgba(212,160,23,.85)!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(212,160,23,.22)!important;transition:box-shadow .3s}
 .ai-composer{gap:6px;padding:7px;border-radius:999px;background:var(--card);
   border:1px solid var(--line);box-shadow:0 10px 28px rgba(46,18,59,.10)}
 .ai-composer input{border:0!important;background:transparent!important;box-shadow:none!important;
@@ -1335,7 +1336,7 @@ function noteHTML(n,i){
       ? `<div class="note-line"><span class="note-line-text">${esc(line)}</span><button type="button" class="copy-icon-btn" data-copynoteline="${i}:${li}" aria-label="${t("copyLine")}" title="${t("copyLine")}">${COPY_ICON}</button></div>`
       : `<div class="note-blank"></div>`).join("")}</div>` : "";
   const date=noteDateText(n);
-  return `<div class="note-box${noteDraft.editId&&n._id===noteDraft.editId?" editing":""}${n.pinned?" pinned":""}">
+  return `<div class="note-box${noteDraft.editId&&n._id===noteDraft.editId?" editing":""}${n.pinned?" pinned":""}" id="note-${i}">
     <div class="note-head"><h4>${esc(n.title)}</h4>
       ${orderToolsHTML("note",null,i,n,notes)}
       <button type="button" class="copy-icon-btn" data-copynote="${i}" aria-label="${t("copyNote")}" title="${t("copyNote")}">${COPY_ICON}</button></div>
@@ -1423,7 +1424,7 @@ function itemHTML(mod, it, i){
     const del = ph.key.startsWith("extra:") ? `<button class="photo-x" data-delextra="${mod}:${i}:${ph.key.split(":")[1]}" aria-label="Delete">×</button>` : "";
     return `<figure>${del}${inner}<figcaption>${esc(ph.label)}</figcaption></figure>`;
   }).join("")}</div>` : "";
-  return `<div class="item${it.pinned?" pinned":""}"><div class="row">
+  return `<div class="item${it.pinned?" pinned":""}" id="item-${mod}-${i}"><div class="row">
       <span class="ic ${cls}">${ICONS[mod]}</span>
       <span style="flex:1"><h4>${esc(it.name)}</h4>
       <div class="sub">${esc(it.sub||"")}</div>
@@ -1767,7 +1768,9 @@ const aiQuickQs = () => [
   ct("இந்த மாசம் செலவு எவ்வளவு?","How much did I spend this month?"),
   ct("இன்னைக்கு செலவு எவ்வளவு?","Today's expense?"),
   ct("எந்த category-ல அதிக செலவு?","Which category costs most?"),
-  ct("என் Aadhaar எங்க இருக்கு?","Where is my Aadhaar?"),
+  ct("என் Aadhaar open பண்ணி காட்டு","Open my Aadhaar"),
+  ct("என் note எடுத்து காட்டு","Show my note"),
+  ct("என் email login open பண்ணு","Open my email login"),
   ct("Expiry வர்றது எதாவது இருக்கா?","Anything expiring soon?"),
   ct("Vault-ல மொத்தம் எத்தனை items?","How many items in my Vault?"),
   ct("கடைசி note என்ன?","What is my latest note?"),
@@ -1962,6 +1965,7 @@ async function aiAsk(q){
   if(aiChat.length>60) aiChat=aiChat.slice(-60);
   render();
   const chat=$("#aiChat"); if(chat) chat.scrollTop=chat.scrollHeight;
+  if(ans.action) setTimeout(()=>aiDoAction(ans.action),450);
 }
 function bindAI(){
   const chat0=$("#aiChat"); if(chat0) chat0.scrollTop=chat0.scrollHeight;
@@ -2015,6 +2019,8 @@ function bindAI(){
   };
   document.querySelectorAll("[data-aiopen]").forEach(b=>b.onclick=()=>{
     const dest=b.dataset.aiopen;
+    if(dest.startsWith("item:")){ const [,mod,idx]=dest.split(":"); aiDoAction({kind:"item",mod,index:+idx}); return; }
+    if(dest.startsWith("note:")){ aiDoAction({kind:"note",index:+dest.split(":")[1]}); return; }
     if(["govt","cards","bills","logins","health"].includes(dest)) view={name:"module",mod:dest,query:"",filter:"all",typeFilter:"all"};
     else if(dest==="emergency") view={name:"emergency",fromLock:false};
     else view={name:dest,mod:null,query:"",filter:"all",typeFilter:"all"};
@@ -2026,27 +2032,72 @@ function aiSpendRows(month){ return spend.filter(e=>!month||String(e.date||"").s
 function aiSum(rows,type){ return rows.filter(e=>type==="income"?e.type==="income":e.type!=="income")
   .reduce((a,e)=>a+(+e.amount||0),0); }
 function aiFindItems(q){
-  const stop=["where","is","my","the","find","show","எங்க","இருக்கு","இருக்கா","என்","காட்டு","தேடு","document","item"];
-  const toks=q.split(/[^a-z0-9\u0B80-\u0BFF]+/).filter(w=>w.length>2&&!stop.includes(w));
+  const stop=["where","is","my","the","find","show","open","please","எங்க","இருக்கு","இருக்கா","என்","காட்டு","காட்டுங்க","தேடு","திற","திறங்க","எடுத்து","document","item","card","கார்டு","pannu","kaattu","thira","enna","என்ன"];
+  const syn={"ஆதார்":"aadhaar","aadhar":"aadhaar","ஆதார":"aadhaar","பான்":"pan","ரேஷன்":"ration","லைசென்ஸ்":"licence","license":"licence","பாஸ்போர்ட்":"passport","மெயில்":"email","இமெயில்":"email","gmail":"email","கடவுச்சொல்":"password","பாஸ்வேர்ட்":"password","மருந்து":"medicine","ரிப்போர்ட்":"report","ரத்தம்":"blood","பில்":"bill","வங்கி":"bank"};
+  let toks=q.split(/[^a-z0-9\u0B80-\u0BFF@.]+/).filter(w=>w.length>2&&!stop.includes(w));
+  toks=toks.map(w=>syn[w]||w);
   const hits=[];
   ["govt","cards","bills","logins","health"].forEach(mod=>{
-    (data[mod]||[]).forEach(it=>{
-      const hay=(it.name+" "+(it.sub||"")+" "+inferType(mod,it)+" "+(it.detail||"")).toLowerCase();
-      const score=toks.filter(w=>hay.includes(w)).length;
-      if(score) hits.push({mod,it,score});
+    (data[mod]||[]).forEach((it,i)=>{
+      const hay=(it.name+" "+(it.sub||"")+" "+inferType(mod,it)+" "+(it.type||"")+" "+(it.user||"")+" "+(mod==="logins"?"login username":"")+" "+(mod==="cards"?"credit debit card":"")+" "+(it.detail||"")).toLowerCase();
+      let score=toks.filter(w=>hay.includes(w)).length*2;
+      /* category hints */
+      if(toks.includes("email")&&mod==="logins"&&(/@/.test(it.user||"")||/mail|gmail/.test(hay))) score+=5;
+      if(toks.includes("aadhaar")&&mod==="govt"&&/aadhaar|aadhar/.test(hay)) score+=5;
+      if(toks.some(w=>["credit","debit"].includes(w))&&mod==="cards") score+=3;
+      if(score) hits.push({mod,it,index:i,score});
     });
   });
   return hits.sort((a,b)=>b.score-a.score).slice(0,4);
+}
+function aiWantsOpen(q){
+  return /open|show|காட்டு|காட்டுங்க|திற|எடுத்து|kaattu|thira|எங்க|where/.test(q);
+}
+function aiDoAction(action){
+  if(!action) return;
+  if(action.kind==="note"){
+    view={name:"notes",mod:null,query:"",filter:"all",typeFilter:"all"};
+    noteDraft.query="";
+    render();
+    setTimeout(()=>{ const el=$("#note-"+action.index);
+      if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("ai-highlight");
+        setTimeout(()=>el.classList.remove("ai-highlight"),4000); } },80);
+    return;
+  }
+  if(action.kind==="item"){
+    view={name:"module",mod:action.mod,query:"",filter:"all",typeFilter:"all"};
+    render();
+    setTimeout(()=>{ const el=$("#item-"+action.mod+"-"+action.index);
+      if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("ai-highlight");
+        setTimeout(()=>el.classList.remove("ai-highlight"),4000);
+        if(action.photo){ const img=el.querySelector("[data-viewphoto]");
+          if(img) setTimeout(()=>img.click(),650); } } },80);
+    return;
+  }
+  if(action.kind==="view"){
+    if(["govt","cards","bills","logins","health"].includes(action.dest))
+      view={name:"module",mod:action.dest,query:"",filter:"all",typeFilter:"all"};
+    else if(action.dest==="emergency") view={name:"emergency",fromLock:false};
+    else view={name:action.dest,mod:null,query:"",filter:"all",typeFilter:"all"};
+    render(); const sc=$("#screens .screen"); if(sc) sc.scrollTop=0;
+  }
 }
 function aiAnswer(raw){
   const q=String(raw||"").toLowerCase();
   const ym=spendTodayISO().slice(0,7), rows=aiSpendRows(ym);
   const inc=aiSum(rows,"income"), out=aiSum(rows,"expense");
   /* passwords / CVV: never in chat */
-  if(aiHas(q,"password","cvv","பாஸ்வேர்ட்","கடவுச்சொல்"))
+  if(aiHas(q,"password","cvv","பாஸ்வேர்ட்","கடவுச்சொல்")){
+    const wantMod=aiHas(q,"cvv")?"cards":"logins";
+    const hit=aiFindItems(q).find(h=>h.mod===wantMod) || (data[wantMod]&&data[wantMod].length===1?{mod:wantMod,it:data[wantMod][0],index:0}:null);
+    if(hit) return {role:"bot",text:ct(`## ${hit.it.name} திறக்கிறேன் 🔒\n\nPassword / CVV chat-ல காட்ட மாட்டேன் — item-ல **eye button** தொட்டு நீங்களே பாருங்க.`,
+        `## Opening ${hit.it.name} 🔒\n\nI never show passwords or CVV in chat — tap the **eye button** on the item to see it yourself.`),
+      open:`item:${hit.mod}:${hit.index}`,openLabel:ct("மறுபடி திறங்க →","Open again →"),
+      action:{kind:"item",mod:hit.mod,index:hit.index}};
     return {role:"bot",text:ct("பாதுகாப்புக்காக password / CVV chat-ல காட்ட மாட்டேன் 🔒\nVault → Encrypted Logins / Cards-ல eye button தொட்டு பாருங்க.",
       "For safety I never show passwords or CVV in chat 🔒\nOpen Vault → Encrypted Logins / Cards and tap the eye button."),
-      open:aiHas(q,"cvv")?"cards":"logins",openLabel:ct("Vault திறங்க →","Open Vault →")};
+      open:wantMod,openLabel:ct("Vault திறங்க →","Open Vault →")};
+  }
   /* spend intents */
   const catNames=[...new Set(spend.map(e=>e.category).filter(Boolean))];
   const catHit=catNames.find(c=>q.includes(String(c).toLowerCase())) ||
@@ -2078,6 +2129,15 @@ function aiAnswer(raw){
       `## ${spendMonthLabel(ym)} account\n\n- **Income:** ${inr(inc)}\n- **Expense:** ${inr(out)}\n- **Balance:** ${inc-out<0?"−":""}${inr(inc-out)}`),
       open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
   }
+  /* my email / mobile */
+  if(aiHas(q,"email","இமெயில்","மெயில்") && !aiWantsOpen(q)){
+    const em=(profile&&profile.email)||"";
+    const loginHit=aiFindItems(q).find(h=>h.mod==="logins");
+    if(em) return {role:"bot",text:ct(`## உங்க email\n\n**${em}**`+(loginHit?`\n\nLogin item-ம் இருக்கு: **${loginHit.it.name}**`:""),
+      `## Your email\n\n**${em}**`+(loginHit?`\n\nLogin item also saved: **${loginHit.it.name}**`:"")),
+      open:loginHit?`item:logins:${loginHit.index}`:"settings",
+      openLabel:loginHit?ct("Login திறங்க →","Open login →"):ct("Settings திறங்க →","Open Settings →")};
+  }
   /* expiry / due dates */
   if(aiHas(q,"expiry","expir","due","warranty","காலாவதி","முடிய")){
     const soon=[];
@@ -2093,11 +2153,17 @@ function aiAnswer(raw){
   /* notes */
   if(aiHas(q,"note","குறிப்பு","diary")){
     if(!notes.length) return {role:"bot",text:ct("இன்னும் note எதுவும் இல்ல.","No notes yet."),open:"notes",openLabel:ct("Notes திறங்க →","Open Notes →")};
-    const latest=orderedEntries(notes)[0][0];
-    const body=String(latest.body||"").slice(0,160);
-    return {role:"bot",text:ct(`## Notes\n\nமொத்தம் **${notes.length} notes**.\n\n**கடைசி note:** ${latest.title}${body?"\n\n"+body:""}`,
-      `## Notes\n\n**${notes.length} notes** in total.\n\n**Latest:** ${latest.title}${body?"\n\n"+body:""}`),
-      open:"notes",openLabel:ct("Notes திறங்க →","Open Notes →")};
+    const toks=q.split(/[^a-z0-9\u0B80-\u0BFF]+/).filter(w=>w.length>2&&!["note","notes","குறிப்பு","காட்டு","திற","open","show","என்","எடுத்து"].includes(w));
+    let best=null;
+    notes.forEach((n,i)=>{ const hay=(String(n.title||"")+" "+String(n.body||"")).toLowerCase();
+      const sc=toks.filter(w=>hay.includes(w)).length;
+      if(sc&&(!best||sc>best.sc)) best={n,i,sc}; });
+    const pick=best||(()=>{ const [n,i]=orderedEntries(notes)[0]; return {n,i}; })();
+    const body=String(pick.n.body||"").slice(0,1000);
+    return {role:"bot",text:ct(`## 📝 ${pick.n.title||"Note"}\n\n${body||"(உள்ளே எதுவும் எழுதல)"}\n\nNotes-ல திறக்கிறேன்…`,
+      `## 📝 ${pick.n.title||"Note"}\n\n${body||"(nothing written inside)"}\n\nOpening it in Notes…`),
+      open:"note:"+pick.i,openLabel:ct("Note மறுபடி திறங்க →","Open note again →"),
+      action:{kind:"note",index:pick.i}};
   }
   /* emergency */
   if(aiHas(q,"emergency","blood","அவசரம்","ரத்தம்")){
@@ -2152,13 +2218,18 @@ function aiAnswer(raw){
   /* find a document/item */
   const hits=aiFindItems(q);
   if(hits.length){
+    const top=hits[0];
     const lines=hits.map(({mod,it})=>{
       const where=L[lang].mod[mod][0];
       const extra=mod==="cards"&&cardLast4(it)?` •••• ${cardLast4(it)}`:"";
-      return `- **${it.name}**${extra} — ${where}`;
+      const user=mod==="logins"&&it.user?` — ${it.user}`:"";
+      return `- **${it.name}**${extra}${user} — ${where}`;
     });
-    return {role:"bot",text:ct("## கிடைச்சது\n\n","## Found it\n\n")+lines.join("\n"),
-      open:hits[0].mod,openLabel:ct("திறங்க →","Open →")};
+    const hasPhoto=allPhotos(top.it).length>0;
+    return {role:"bot",text:ct("## கிடைச்சது — திறக்கிறேன்\n\n","## Found it — opening\n\n")+lines.join("\n")+
+      (top.mod==="logins"?ct("\n\n🔒 Password item-ல **eye button** தொட்டா தான் தெரியும்.","\n\n🔒 Tap the **eye button** on the item to see the password."):""),
+      open:`item:${top.mod}:${top.index}`,openLabel:ct("மறுபடி திறங்க →","Open again →"),
+      action:{kind:"item",mod:top.mod,index:top.index,photo:hasPhoto&&aiWantsOpen(q)}};
   }
   if(/^(hi|hello|hey)\b/.test(q)||aiHas(q,"வணக்கம்","assalamu","ஹாய்"))
     return {role:"bot",text:ct(`Hi${firstName()?", "+firstName():""} 👋 நல்லா இருக்கீங்களா? என்ன தெரியணும்? செலவு, document, expiry, note — கேளுங்க.`,
@@ -3573,7 +3644,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=45").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=46").catch(()=>{}));
 }
 </script>
 </body>
