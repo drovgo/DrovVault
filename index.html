@@ -1854,7 +1854,7 @@ function aiRobotSVG(){
   </svg>`;
 }
 function aiHTML(){
-  const hello = ct(`## Hi${firstName()?", "+firstName():""} 👋\n\nநான் உங்க **DrovVault AI**. உங்க **Vault**, **Spend**, **Notes** பத்தி கேளுங்க — இந்த phone-ல இருக்க data-ல இருந்தே பதில் சொல்றேன்.\n\n- **செலவு கணக்கு** — இந்த மாசம் எவ்வளவு?\n- **Document** — Aadhaar எங்க இருக்கு?\n- **Expiry** — முடியப் போறது எதாவது இருக்கா?`,
+  const hello = ct(`## Hi${firstName()?", "+firstName():""} 👋\n\nநல்லா இருக்கீங்களா? நான் உங்க **DrovVault AI**. உங்க **Vault**, **Spend**, **Notes** பத்தி கேளுங்க — இந்த phone-ல இருக்க data-ல இருந்தே பதில் சொல்றேன்.\n\n- **செலவு கணக்கு** — இந்த மாசம் எவ்வளவு?\n- **Document** — Aadhaar எங்க இருக்கு?\n- **Expiry** — முடியப் போறது எதாவது இருக்கா?`,
                    `## Hi${firstName()?", "+firstName():""} 👋\n\nI am your **DrovVault AI**. Ask about your **Vault**, **Spend** or **Notes** — I answer from the data on this phone.\n\n- **Spending** — how much this month?\n- **Document** — where is my Aadhaar?\n- **Expiry** — anything expiring soon?`);
   const msgs = aiChat.length ? aiChat : [{role:"bot", text:hello}];
   return `<section class="screen on ai-screen">
@@ -1893,9 +1893,9 @@ function aiSpeak(text){
     if(!clean) return;
     const u=new SpeechSynthesisUtterance(clean);
     const speakTa = /[\u0B80-\u0BFF]/.test(clean) || aiVoiceLang==="ta";
-    u.lang = speakTa ? "ta-IN" : "en-IN"; u.rate=0.96; u.pitch=0.92;
-    /* Male voice only, clear + neat (29 Dec 2026, Mohamed): best male
-       Tamil / English voice on the phone; female voices never picked. */
+    u.lang = speakTa ? "ta-IN" : "en-IN"; u.rate=1.08; u.pitch=0.9; u.volume=1;
+    /* Male voice only, clear + neat, slightly fast (29 Dec 2026, Mohamed):
+       best male Tamil / English voice on the phone; female never picked. */
     const voices=speechSynthesis.getVoices()||[];
     const maleNames=["valluvar","ravi","male","david","daniel","george","alex","fred","thomas","rishi","arjun","karthik","mohan","suresh","hemant","prabhat","christopher","eric","guy","ryan","brian","arthur","oliver","james"];
     const femaleNames=["female","pallavi","heera","zira","samantha","karen","moira","fiona","veena","lekha","priya","ananya","aria","jenny","michelle","sonia","neerja","kavya","swara","tessa","serena","allison","ava","susan","catherine","zira"];
@@ -2161,8 +2161,8 @@ function aiAnswer(raw){
       open:hits[0].mod,openLabel:ct("திறங்க →","Open →")};
   }
   if(/^(hi|hello|hey)\b/.test(q)||aiHas(q,"வணக்கம்","assalamu","ஹாய்"))
-    return {role:"bot",text:ct(`Hi${firstName()?", "+firstName():""} 👋 என்ன தெரியணும்? செலவு, document, expiry, note — கேளுங்க.`,
-      `Hi${firstName()?", "+firstName():""} 👋 What would you like to know? Spending, a document, expiry, notes — just ask.`)};
+    return {role:"bot",text:ct(`Hi${firstName()?", "+firstName():""} 👋 நல்லா இருக்கீங்களா? என்ன தெரியணும்? செலவு, document, expiry, note — கேளுங்க.`,
+      `Hi${firstName()?", "+firstName():""} 👋 How are you? What would you like to know? Spending, a document, expiry, notes — just ask.`)};
   /* fallback: honest scope + suggestions */
   return {role:"bot",fallback:true,text:ct("அது என் data-ல கிடைக்கல. நான் உங்க **Vault / Spend / Notes**-ல இருக்கதுக்கு மட்டும் தான் பதில் சொல்வேன்.\n\n### Try பண்ணுங்க\n\n- “இந்த மாசம் செலவு எவ்வளவு?”\n- “Aadhaar எங்க இருக்கு?”\n- “இந்த app எப்படி use பண்ணுவது?”",
     "I could not find that in your data. I answer only from your **Vault / Spend / Notes**.\n\n### Try asking\n\n- “How much did I spend this month?”\n- “Where is my Aadhaar?”\n- “How do I use this app?”")};
@@ -3573,7 +3573,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=44").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=45").catch(()=>{}));
 }
 </script>
 </body>
