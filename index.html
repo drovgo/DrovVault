@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#2e123b">
 <script>/* App Colour: apply saved accent/mode before first paint (no flash) */
 (function(){try{var a=localStorage.getItem("dv_accent"),m=localStorage.getItem("dv_mode");
-if(["maroon","green","violet"].indexOf(a)<0)a="violet"; if(m!=="dark")m="light";
+if(a==="maroon")a="plum"; if(["plum","green","violet"].indexOf(a)<0)a="violet"; if(m!=="dark")m="light";
 var d=document.documentElement; d.dataset.accent=a; d.dataset.mode=m;
-var tc={violet:{light:"#2e123b",dark:"#170f24"},maroon:{light:"#42060f",dark:"#1c0409"},green:{light:"#052e22",dark:"#03150f"}};
+var tc={violet:{light:"#2e123b",dark:"#170f24"},plum:{light:"#571536",dark:"#2a0a1c"},green:{light:"#052e22",dark:"#03150f"}};
 var meta=document.querySelector('meta[name="theme-color"]'); if(meta)meta.setAttribute("content",tc[a][m]);
 }catch(e){document.documentElement.dataset.accent="violet";document.documentElement.dataset.mode="light";}})();
 </script>
@@ -376,7 +376,7 @@ button.logo{padding:0;cursor:pointer}
 .tag.pinned-tag{background:#fff3cf;color:#7c5500;border:1px solid rgba(212,160,23,.55)}
 .note-head .order-tools{margin-left:auto}
 
-/* ===== App Colour picker: Maroon / Green / Violet + Dark / Light (27 Dec 2026) =====
+/* ===== App Colour picker: Plum / Green / Violet + Dark / Light (27 Dec 2026) =====
    Default violet+light values below are the original palette, unchanged. */
 html[data-accent="violet"][data-mode="light"]{color-scheme:light;
   --bg:#f4f0fb;--card:#fff;--ink:#241433;--muted:#6f6480;--plum:#2e123b;--plum2:#4c1d95;--violet:#7c3aed;
@@ -387,15 +387,15 @@ html[data-accent="violet"][data-mode="light"]{color-scheme:light;
   --btn1:#1c0d26;--btn2:#4c1d95;--grad1:#2e123b;--grad2:#7c3aed;--warnbg:#fff8e6;--warnline:#f0d48a;
   --warnink:#8a6100;--bannerink:#7c5500;--pressbg:#fff8e6;--dangerbg:#fff5f5;--switchbg:#e9e2f5;
   --toastbg:#2e123b;--pinf:#2e123b}
-html[data-accent="maroon"][data-mode="light"]{color-scheme:light;
-  --bg:#f9eef0;--card:#fff;--ink:#331016;--muted:#7d5c63;--plum:#42060f;--plum2:#7f1d2d;--violet:#a61c3c;
-  --gold:#d4a017;--gold2:#f3c94c;--line:#f0d5da;--ok:#15803d;--bad:#b91c1c;--shadow:0 14px 34px rgba(66,6,15,.16);
-  --soft:#fff9fa;--tagbg:#fbe7ea;--tagink:#7f1d2d;--accentink:#42060f;--brandink:#2a040b;--brandgold:#a87b00;
-  --navbg:rgba(255,255,255,.94);--langline:#e5b8c0;--body1:#f7e3e6;--body2:#fdf6f6;--body3:#f3d3d9;
-  --phone1:#fffafa;--phone2:#f9e8ea;--hero1:#1c0409;--hero2:#42060f;--hero3:#881337;--heroink:#fbe7ea;
-  --btn1:#2a040b;--btn2:#7f1d2d;--grad1:#42060f;--grad2:#a61c3c;--warnbg:#fff8e6;--warnline:#f0d48a;
-  --warnink:#8a6100;--bannerink:#7c5500;--pressbg:#fff3e0;--dangerbg:#fff5f5;--switchbg:#f3dde1;
-  --toastbg:#42060f;--pinf:#42060f}
+html[data-accent="plum"][data-mode="light"]{color-scheme:light;
+  --bg:#ffffff;--card:#fff;--ink:#2a0f1e;--muted:#7a5c6b;--plum:#571536;--plum2:#7a1f4d;--violet:#8e2456;
+  --gold:#d4a017;--gold2:#f3c94c;--line:#eed3df;--ok:#15803d;--bad:#b91c1c;--shadow:0 14px 34px rgba(87,21,54,.16);
+  --soft:#ffffff;--tagbg:#fbeef5;--tagink:#7a1f4d;--accentink:#571536;--brandink:#2a0a1c;--brandgold:#a87b00;
+  --navbg:rgba(255,255,255,.94);--langline:#e3b7cb;--body1:#ffffff;--body2:#ffffff;--body3:#fbeef5;
+  --phone1:#ffffff;--phone2:#fdf7fa;--hero1:#2a0a1c;--hero2:#571536;--hero3:#8e2456;--heroink:#fbe7f1;
+  --btn1:#3d0f26;--btn2:#7a1f4d;--grad1:#571536;--grad2:#8e2456;--warnbg:#fff8e6;--warnline:#f0d48a;
+  --warnink:#8a6100;--bannerink:#7c5500;--pressbg:#fff3e0;--dangerbg:#fff5f5;--switchbg:#f3dde8;
+  --toastbg:#571536;--pinf:#571536}
 html[data-accent="green"][data-mode="light"]{color-scheme:light;
   --bg:#eaf6ef;--card:#fff;--ink:#0c2b20;--muted:#5d7569;--plum:#052e22;--plum2:#065f46;--violet:#059669;
   --gold:#d4a017;--gold2:#f3c94c;--line:#cfe9da;--ok:#15803d;--bad:#b91c1c;--shadow:0 14px 34px rgba(5,46,34,.16);
@@ -414,12 +414,12 @@ html[data-accent="violet"][data-mode="dark"]{color-scheme:dark;
   --btn1:#4c1d95;--btn2:#7c3aed;--grad1:#4c1d95;--grad2:#8b5cf6;--warnbg:#2e2408;--warnline:#6b5410;
   --warnink:#f3c94c;--bannerink:#f3c94c;--pressbg:#2e2408;--dangerbg:#331016;--switchbg:#3a2a57;
   --toastbg:#4c1d95;--pinf:#8b5cf6}
-html[data-accent="maroon"][data-mode="dark"]{color-scheme:dark;
-  --bg:#170508;--card:#2a0d13;--ink:#fdf0f2;--muted:#c9a3ab;--plum:#42060f;--plum2:#9f1239;--violet:#e11d48;
+html[data-accent="plum"][data-mode="dark"]{color-scheme:dark;
+  --bg:#170508;--card:#2a0d13;--ink:#fdf0f2;--muted:#c9a3ab;--plum:#571536;--plum2:#9f1239;--violet:#e11d48;
   --gold:#d4a017;--gold2:#f3c94c;--line:#4d1f28;--ok:#4ade80;--bad:#f87171;--shadow:0 14px 34px rgba(0,0,0,.5);
   --soft:#200a0f;--tagbg:#45121d;--tagink:#fecdd3;--accentink:#fda4af;--brandink:#fff1f2;--brandgold:#f3c94c;
   --navbg:rgba(32,10,15,.94);--langline:#4d1f28;--body1:#0f0306;--body2:#1c0409;--body3:#0a0204;
-  --phone1:#200a0f;--phone2:#170508;--hero1:#0f0306;--hero2:#42060f;--hero3:#881337;--heroink:#fbe7ea;
+  --phone1:#200a0f;--phone2:#170508;--hero1:#0f0306;--hero2:#571536;--hero3:#8e2456;--heroink:#fbe7f1;
   --btn1:#7f1d2d;--btn2:#be123c;--grad1:#7f1d2d;--grad2:#e11d48;--warnbg:#2e2408;--warnline:#6b5410;
   --warnink:#f3c94c;--bannerink:#f3c94c;--pressbg:#2e2408;--dangerbg:#331016;--switchbg:#4d1f28;
   --toastbg:#7f1d2d;--pinf:#e11d48}
@@ -507,7 +507,7 @@ html[data-mode="dark"] .tag.ok{background:#123a2c;color:#86efac}
   box-shadow:inset -6px -10px 16px rgba(0,0,0,.35),inset 6px 8px 12px rgba(255,255,255,.35),0 10px 20px rgba(0,0,0,.25)}
 .swatch:active .ball{transform:scale(.94)}
 .swatch.on .ball{outline:3px solid var(--gold);outline-offset:3px;transform:scale(1.06)}
-.ball-maroon{background:radial-gradient(circle at 32% 28%,#fb7185,#9f1239 55%,#42060f)}
+.ball-plum{background:radial-gradient(circle at 32% 28%,#e8a2c0,#8e2456 55%,#571536)}
 .ball-green{background:radial-gradient(circle at 32% 28%,#34d399,#047857 55%,#052e22)}
 .ball-violet{background:radial-gradient(circle at 32% 28%,#a78bfa,#6d28d9 55%,#2e123b)}
 .mode-toggle{display:flex;background:var(--soft);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-top:14px}
@@ -658,7 +658,7 @@ html[data-mode="dark"] .amt-in{color:#4ade80} html[data-mode="dark"] .amt-out{co
    Light mode: near-white page/cards, colour only as accent. Dark unchanged. */
 html[data-mode="light"]{--bg:#fdfcfe;--line:#ece5f7;--shadow:0 14px 34px rgba(46,18,59,.10)}
 html[data-mode="light"][data-accent="violet"]{--soft:#ffffff;--tagbg:#f6f1fd;--body1:#ffffff;--body2:#fdfbff;--body3:#f7f2fe;--phone1:#ffffff;--phone2:#fdfbff;--langline:#ddd0f2}
-html[data-mode="light"][data-accent="maroon"]{--soft:#ffffff;--tagbg:#fdf1f3;--body1:#ffffff;--body2:#fffdfd;--body3:#fbf2f4;--phone1:#ffffff;--phone2:#fffdfd;--langline:#eed3d9}
+html[data-mode="light"][data-accent="plum"]{--soft:#ffffff;--tagbg:#fdf1f3;--body1:#ffffff;--body2:#fffdfd;--body3:#fbf2f4;--phone1:#ffffff;--phone2:#fffdfd;--langline:#eed3d9}
 html[data-mode="light"][data-accent="green"]{--soft:#ffffff;--tagbg:#eef8f2;--body1:#ffffff;--body2:#fdfffe;--body3:#f1f9f4;--phone1:#ffffff;--phone2:#fdfffe;--langline:#cfe7d8}
 html,body{height:100%}
 body{min-height:100dvh}
@@ -858,7 +858,7 @@ html[data-mode="light"] .colour-card,html[data-mode="light"] .spend-stat{
 /* Colour options: premium light orbs, white ring, gold select ring */
 .swatch .ball{border:3px solid #fff;box-shadow:inset -5px -9px 15px rgba(0,0,0,.18),
   inset 6px 8px 12px rgba(255,255,255,.55),0 10px 22px rgba(70,55,110,.20),0 0 0 1px #e3ddf2}
-.ball-maroon{background:radial-gradient(circle at 32% 26%,#fda4af,#e11d48 58%,#881337)}
+.ball-plum{background:radial-gradient(circle at 32% 26%,#e8a2c0,#8e2456 58%,#571536)}
 .ball-green{background:radial-gradient(circle at 32% 26%,#6ee7b7,#059669 58%,#065f46)}
 .ball-violet{background:radial-gradient(circle at 32% 26%,#c4b5fd,#7c3aed 58%,#4c1d95)}
 .swatch.on .ball{outline:2.5px solid rgba(212,160,23,.9);outline-offset:3px}
@@ -891,7 +891,7 @@ html[data-mode="light"] .spend-donut-center .cb.neg{color:#7a1f4d}
   bottom:calc(80px + env(safe-area-inset-bottom));z-index:41;margin-top:0}
 
 /* ===== App Colour: Drov Plum + background art follows colour (29 Dec 2026)
-   Stars/dots/lines use the chosen accent (maroon/green/plum) + gold. */
+   Stars/dots/lines use the chosen accent (plum/green/violet) + gold. */
 html[data-accent] .phone{
   background:
     radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--gold2) 42%,transparent) 0 1.7px,transparent 2.6px),
@@ -928,7 +928,7 @@ html[data-accent="violet"][data-mode="dark"]{--bg:#38304a;--card:#463d5c;--ink:#
   --line:#655a82;--soft:#413756;--tagbg:#52466e;--tagink:#e9e2ff;--accentink:#e3d7ff;--brandink:#ffffff;
   --navbg:rgba(62,53,84,.96);--langline:#655a82;--body1:#332b45;--body2:#3d3452;--body3:#2f2740;
   --phone1:#3d3452;--phone2:#352d47;--heroink:#f0eaff;--switchbg:#655a82;--pressbg:#4c3f68}
-html[data-accent="maroon"][data-mode="dark"]{--bg:#463036;--card:#554047;--ink:#ffffff;--muted:#ecd9de;
+html[data-accent="plum"][data-mode="dark"]{--bg:#463036;--card:#554047;--ink:#ffffff;--muted:#ecd9de;
   --line:#7a5c64;--soft:#4e3a40;--tagbg:#63474f;--tagink:#ffe4e9;--accentink:#ffd7de;--brandink:#ffffff;
   --navbg:rgba(74,54,61,.96);--langline:#7a5c64;--body1:#3f2b31;--body2:#4a343b;--body3:#38262c;
   --phone1:#4a343b;--phone2:#413036;--heroink:#ffeef1;--switchbg:#7a5c64;--pressbg:#5c424a}
@@ -2360,8 +2360,8 @@ function aiAnswer(raw){
     return help("PIN தான் உங்க சாவி — அதை யார்கிட்டயும் சொல்லாதீங்க. Settings-ல Fingerprint / Face ID set பண்ணா PIN இல்லாமயும் திறக்கலாம்.\nPIN மறந்தா email OTP வழியா restore பண்ணி புது PIN வைக்கலாம்.",
       "Your PIN is your key — never share it. Set Fingerprint / Face ID in Settings to open without the PIN.\nIf you forget the PIN, restore with email OTP and set a new PIN.","settings",ct("Settings திறங்க →","Open Settings →"));
   if(aiHas(q,"colour","color","theme","dark","light mode","நிறம்","language","மொழி","tamil","தமிழ் மாத்த"))
-    return help("மேல இருக்க தமிழ் / EN தொட்டா language மாறும்.\nColour + Dark/Light: Settings → App Colour-ல Maroon / Green / Drov Plum choose பண்ணுங்க.\nMic voice தமிழ் default — composer-ல தமிழ்/EN button தொட்டு மாத்தலாம்.",
-      "Tap தமிழ் / EN at the top to change language.\nColour + Dark/Light: Settings → App Colour, choose Maroon / Green / Drov Plum.\nMic voice is Tamil by default — tap the தமிழ்/EN button in the composer to switch.","settings",ct("Settings திறங்க →","Open Settings →"));
+    return help("மேல இருக்க தமிழ் / EN தொட்டா language மாறும்.\nColour + Dark/Light: Settings → App Colour-ல Plum / Green / Violet choose பண்ணுங்க.\nMic voice தமிழ் default — composer-ல தமிழ்/EN button தொட்டு மாத்தலாம்.",
+      "Tap தமிழ் / EN at the top to change language.\nColour + Dark/Light: Settings → App Colour, choose Plum / Green / Violet.\nMic voice is Tamil by default — tap the தமிழ்/EN button in the composer to switch.","settings",ct("Settings திறங்க →","Open Settings →"));
   if(aiHas(q,"safe","privacy","பாதுகாப்பு","secure","data எங்க","where is my data"))
     return help("## உங்க data பாதுகாப்பு 🔒\n\n- Data **encrypted**.\n- **Password / CVV** நான் chat-ல காட்டவே மாட்டேன்.\n- Vault பதில் இந்த **phone data**-ல இருந்தே வரும்.\n- General AI **ON** இருந்தா general கேள்வி மட்டும் Gemini-க்கு போகும்.\n\n> Vault data, password, card எதுவும் வெளிய போகாது.",
       "## Your data is safe 🔒\n\n- Data is **encrypted**.\n- I never show **passwords or CVV** in chat.\n- Vault answers come from data on **this phone**.\n- With General AI **ON**, only the general question goes to Gemini.\n\n> No Vault data, passwords or cards are sent out.");
@@ -2496,9 +2496,9 @@ function render(){
       <div class="colour-card"><h4>🎨 ${ct("App Colour / நிறம்","App Colour")}</h4>
         <p>${ct("உங்களுக்கு பிடிச்ச நிறம் + Dark / Light தேர்ந்தெடுங்க","Pick your colour + Dark / Light")}</p>
         <div class="colour-row">
-          <button type="button" class="swatch ${document.documentElement.dataset.accent==="maroon"?"on":""}" data-accent-pick="maroon" aria-label="Maroon"><span class="ball ball-maroon">${document.documentElement.dataset.accent==="maroon"?"✓":""}</span>${ct("மெரூன்","Maroon")}</button>
+          <button type="button" class="swatch ${document.documentElement.dataset.accent==="plum"?"on":""}" data-accent-pick="plum" aria-label="Plum"><span class="ball ball-plum">${document.documentElement.dataset.accent==="plum"?"✓":""}</span>${ct("பிளம்","Plum")}</button>
           <button type="button" class="swatch ${document.documentElement.dataset.accent==="green"?"on":""}" data-accent-pick="green" aria-label="Green"><span class="ball ball-green">${document.documentElement.dataset.accent==="green"?"✓":""}</span>${ct("பச்சை","Green")}</button>
-          <button type="button" class="swatch ${document.documentElement.dataset.accent==="violet"?"on":""}" data-accent-pick="violet" aria-label="Drov Plum"><span class="ball ball-violet">${document.documentElement.dataset.accent==="violet"?"✓":""}</span>${ct("ட்ரோவ் பிளம்","Drov Plum")}</button>
+          <button type="button" class="swatch ${document.documentElement.dataset.accent==="violet"?"on":""}" data-accent-pick="violet" aria-label="Violet"><span class="ball ball-violet">${document.documentElement.dataset.accent==="violet"?"✓":""}</span>${ct("வயலட்","Violet")}</button>
         </div>
         <div class="mode-toggle" role="group" aria-label="Dark / Light">
           <button type="button" data-mode-pick="light" class="${document.documentElement.dataset.mode!=="dark"?"on":""}">☀️ Light</button>
@@ -2998,11 +2998,11 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal()
 const ct = (ta,en) => lang==="ta" ? ta : en;
 /* App Colour: accent + mode only; never touches auth/data/PIN. */
 function setAppColour(accent,mode){
-  if(["maroon","green","violet"].indexOf(accent)<0) accent="violet";
+  if(accent==="plum")accent="plum"; if(["plum","green","violet"].indexOf(accent)<0) accent="violet";
   if(mode!=="dark") mode="light";
   const d=document.documentElement; d.dataset.accent=accent; d.dataset.mode=mode;
   store.set("dv_accent",accent); store.set("dv_mode",mode);
-  const tc={violet:{light:"#2e123b",dark:"#170f24"},maroon:{light:"#42060f",dark:"#1c0409"},green:{light:"#052e22",dark:"#03150f"}};
+  const tc={violet:{light:"#2e123b",dark:"#170f24"},plum:{light:"#571536",dark:"#2a0a1c"},green:{light:"#052e22",dark:"#03150f"}};
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute("content",tc[accent][mode]);
   render();
@@ -3809,7 +3809,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=54").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=55").catch(()=>{}));
 }
 </script>
 </body>
