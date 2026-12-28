@@ -1,7 +1,7 @@
 {
   "name": "DrovVault — Your life, your safety",
   "short_name": "DrovVault",
-  "description": "Private offline-first personal & family life-vault. Demo prototype, no real data.",
+  "description": "Private personal & family life-vault. Documents, spending and notes, encrypted cloud save.",
   "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
