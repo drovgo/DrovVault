@@ -873,6 +873,7 @@ html[data-mode="light"] .spend-legend .dot-out{background:#f48fa3}
 html[data-mode="light"] .amt-in{color:#1e9e62}
 html[data-mode="light"] .amt-out{color:#dd5f74}
 html[data-mode="light"] .chart-fill{background:linear-gradient(90deg,#f0cd6b,#f48fa3)}
+html[data-mode="light"] .spend-type button.on-inc{background:linear-gradient(135deg,#45c98a,#2ea873);border-color:rgba(212,160,23,.55)}
 html[data-mode="light"] .spend-type button.on-exp{background:linear-gradient(135deg,#f48fa3,#e56b84);border-color:rgba(212,160,23,.55)}
 html[data-mode="light"] .spend-stat.in{border-color:rgba(69,201,138,.5)}
 html[data-mode="light"] .spend-stat.out{border-color:rgba(244,143,163,.55)}
@@ -3572,7 +3573,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=43").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=44").catch(()=>{}));
 }
 </script>
 </body>
