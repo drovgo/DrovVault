@@ -618,6 +618,13 @@ html[data-mode="dark"] .amt-in{color:#4ade80} html[data-mode="dark"] .amt-out{co
 .ai-composer input{flex:1;min-width:0;margin:0!important;border-radius:16px!important}
 .ai-send{flex:0 0 auto;width:52px;border:0;border-radius:16px;color:#fff;font-size:21px;font-weight:900;
   background:linear-gradient(135deg,var(--btn1),var(--btn2));border:1.5px solid rgba(212,160,23,.8)}
+.ai-mic{flex:0 0 auto;width:52px;border-radius:16px;font-size:21px;background:var(--card);color:var(--ink);
+  border:2px solid rgba(212,160,23,.75);box-shadow:0 6px 15px rgba(46,18,59,.10)}
+.ai-mic.listening{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border-color:#fca5a5;animation:aiPulse 1s ease-in-out infinite}
+@keyframes aiPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(220,38,38,0)}}
+.ai-voice{position:relative;z-index:1;margin-left:8px;padding:7px 12px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.15);border:1.5px solid rgba(243,201,76,.65);color:#fff;font-size:12px;font-weight:900}
+.ai-voice.off{opacity:.55}
 .bottomnav button{font-size:11px;padding:8px 1px}
 </style>
 </head>
@@ -913,6 +920,8 @@ let spendDraft = {type:"expense", amount:"", category:"Food", note:"", date:spen
 let noteDraft = {title:"", body:"", editId:null, query:""};
 let aiChat = []; /* session only: chat itself is never saved or sent anywhere */
 let aiDraft = "";
+let aiVoiceOn = store.get("dv_ai_voice") !== "off"; /* spoken answers, toggle in AI hero */
+let aiRec = null, aiListening = false;
 let EMG = {name:"", blood:"", allergies:"", insurance:"", c1:["",""], c2:["",""]};
 try{ const savedEmg=JSON.parse(store.get("dv_emg")||"null"); if(savedEmg) EMG={...EMG,...savedEmg}; }catch(e){}
 
@@ -1496,22 +1505,38 @@ function aiHTML(){
       <h2>${ct("Hey, AI Assistant ✨","Hey, AI Assistant ✨")}</h2>
       <p>${ct("உங்க data பத்தி கேளுங்க. செலவு கணக்கு, document எங்க இருக்கு, expiry, notes — உடனே பதில்.",
               "Ask about your data. Spending, where a document is, expiry, notes — instant answers.")}</p>
-      <span class="ai-privacy">🔒 ${ct("இந்த phone-லயே பதில் • வெளிய எதுவும் போகாது","Answered on this phone • nothing leaves it")}</span>
+      <span class="ai-privacy">🔒 ${ct("Data இந்த phone-லயே • Mic browser voice service use பண்ணலாம்","Data stays on this phone • Mic may use the browser voice service")}</span>
+      <button type="button" class="ai-voice ${aiVoiceOn?"":"off"}" id="aiVoiceBtn" aria-label="${ct("பதில் சத்தமா சொல்லு on/off","Spoken answer on/off")}">${aiVoiceOn?"🔊":"🔇"} ${ct("பதில் குரல்","Voice reply")}</button>
     </div>
     <div class="ai-quick">${aiQuickQs().map(q=>`<button type="button" data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     <div class="ai-chat" id="aiChat">${msgs.map(m=>
       `<div class="ai-msg ${m.role==="me"?"me":"bot"}">${esc(m.text)}${m.open?`<button type="button" class="ai-open" data-aiopen="${esc(m.open)}">${esc(m.openLabel||ct("திறங்க →","Open →"))}</button>`:""}</div>`).join("")}
     </div>
     <div class="ai-composer">
-      <input type="text" id="aiInput" placeholder="${ct("கேள்வி கேளுங்க… உதா: இந்த மாசம் செலவு?","Ask… e.g. this month expense?")}" value="${esc(aiDraft)}" autocomplete="off">
+      <button type="button" class="ai-mic" id="aiMic" aria-label="${ct("Mic-ல பேசுங்க","Speak with mic")}" title="${ct("Mic-ல பேசுங்க","Speak with mic")}">🎤</button>
+      <input type="text" id="aiInput" placeholder="${ct("🎤 பேசுங்க, இல்ல type பண்ணுங்க…","🎤 Speak, or type…")}" value="${esc(aiDraft)}" autocomplete="off">
       <button type="button" class="ai-send" id="aiSend" aria-label="${ct("அனுப்புங்க","Send")}">➤</button>
     </div>
   </section>`;
 }
+function aiSpeak(text){
+  if(!aiVoiceOn || !("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const clean=String(text||"").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF•·→]/gu," ").replace(/\s+/g," ").trim();
+    if(!clean) return;
+    const u=new SpeechSynthesisUtterance(clean);
+    u.lang = lang==="ta" ? "ta-IN" : "en-IN"; u.rate=0.96; u.pitch=1;
+    const voices=speechSynthesis.getVoices()||[];
+    const v=voices.find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang==="ta"?"ta":"en"));
+    if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
 function aiAsk(q){
   q=String(q||"").trim(); if(!q) return;
   aiChat.push({role:"me",text:q});
-  aiChat.push(aiAnswer(q));
+  const ans=aiAnswer(q); aiChat.push(ans); aiSpeak(ans.text);
   if(aiChat.length>60) aiChat=aiChat.slice(-60);
   aiDraft=""; render();
   const sc=$("#screens .screen"); if(sc) sc.scrollTop=sc.scrollHeight;
@@ -1522,6 +1547,37 @@ function bindAI(){
   if(inp){ inp.addEventListener("input",e=>{ aiDraft=e.target.value; });
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); aiAsk(inp.value); } }); }
   if(send) send.onclick=()=>aiAsk(inp?inp.value:"");
+  const vBtn=$("#aiVoiceBtn");
+  if(vBtn) vBtn.onclick=()=>{ aiVoiceOn=!aiVoiceOn; store.set("dv_ai_voice",aiVoiceOn?"on":"off");
+    if(!aiVoiceOn && "speechSynthesis" in window) speechSynthesis.cancel();
+    vBtn.classList.toggle("off",!aiVoiceOn);
+    vBtn.innerHTML=(aiVoiceOn?"🔊 ":"🔇 ")+ct("பதில் குரல்","Voice reply");
+    toast(aiVoiceOn?ct("🔊 பதில் குரல் ON","🔊 Voice reply ON"):ct("🔇 பதில் குரல் OFF","🔇 Voice reply OFF")); };
+  const mic=$("#aiMic");
+  if(mic) mic.onclick=()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){ toast(ct("இந்த browser-ல mic voice இல்ல — type பண்ணுங்க ⌨️","Mic voice not supported in this browser — please type ⌨️")); if(inp) inp.focus(); return; }
+    if(aiListening && aiRec){ try{aiRec.stop();}catch(e){} return; }
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+    const rec=new SR(); aiRec=rec;
+    rec.lang = lang==="ta" ? "ta-IN" : "en-IN";
+    rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+    let finalText="";
+    rec.onstart=()=>{ aiListening=true; mic.classList.add("listening"); mic.textContent="⏹";
+      if(inp) inp.placeholder=ct("🎤 கேக்குறேன்… பேசுங்க","🎤 Listening… speak now"); };
+    rec.onresult=e=>{ let interim="";
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal) finalText+=e.results[i][0].transcript;
+        else interim+=e.results[i][0].transcript; }
+      if(inp) inp.value=(finalText||interim).trim(); aiDraft=inp?inp.value:""; };
+    rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed")
+        toast(ct("Mic permission இல்ல — browser settings-ல allow பண்ணுங்க, இல்ல type பண்ணுங்க","Mic permission denied — allow it in browser settings, or type"));
+      else if(e.error==="no-speech") toast(ct("சத்தம் கேக்கல — மறுபடி mic தொட்டு பேசுங்க","No speech heard — tap mic and speak again")); };
+    rec.onend=()=>{ aiListening=false; aiRec=null; mic.classList.remove("listening"); mic.textContent="🎤";
+      const said=(finalText||(inp?inp.value:"")).trim();
+      if(said) aiAsk(said); };
+    try{ rec.start(); }catch(e){ toast(ct("Mic start ஆகல — type பண்ணுங்க ⌨️","Mic could not start — please type ⌨️")); }
+  };
   document.querySelectorAll("[data-aiopen]").forEach(b=>b.onclick=()=>{
     const dest=b.dataset.aiopen;
     if(["govt","cards","bills","logins","health"].includes(dest)) view={name:"module",mod:dest,query:"",filter:"all",typeFilter:"all"};
@@ -3047,7 +3103,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=30").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=31").catch(()=>{}));
 }
 </script>
 </body>
