@@ -941,6 +941,39 @@ html[data-mode="dark"] .ai-composer{background:var(--card);border-color:var(--li
 html[data-mode="dark"] .ai-composer input{color:var(--ink)}
 html[data-mode="dark"] .mod,html[data-mode="dark"] .item,html[data-mode="dark"] .set-row,
 html[data-mode="dark"] .colour-card,html[data-mode="dark"] .spend-stat{background:var(--card)}
+
+/* ===== Tiny dots premium background, all pages (29 Dec 2026, Mohamed):
+   white/light base + tiny light dots/stars everywhere, accent + gold. */
+html[data-mode="light"] .phone{
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--violet) 16%,transparent) 1.1px,transparent 1.6px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 30%,transparent) 1px,transparent 1.5px),
+    radial-gradient(circle at 86% 12%,color-mix(in srgb,var(--gold2) 45%,transparent) 0 1.8px,transparent 2.8px),
+    radial-gradient(circle at 14% 72%,color-mix(in srgb,var(--violet) 32%,transparent) 0 1.6px,transparent 2.6px),
+    linear-gradient(180deg,#ffffff,#fdfcff 55%,var(--phone2));
+  background-size:22px 22px,34px 34px,230px 230px,260px 260px,auto;
+  background-position:0 0,11px 17px,0 0,0 0,0 0;
+}
+html[data-mode="dark"] .phone{
+  background:
+    radial-gradient(circle,rgba(255,255,255,.13) 1.1px,transparent 1.6px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 26%,transparent) 1px,transparent 1.5px),
+    linear-gradient(180deg,var(--phone1),var(--phone2));
+  background-size:22px 22px,34px 34px,auto;
+  background-position:0 0,11px 17px,0 0;
+}
+.sheet,.crop-box{
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--violet) 12%,transparent) 1px,transparent 1.5px),
+    linear-gradient(180deg,#ffffff,#fdfcff);
+  background-size:22px 22px,auto;
+}
+html[data-mode="dark"] .sheet,html[data-mode="dark"] .crop-box{
+  background:
+    radial-gradient(circle,rgba(255,255,255,.11) 1px,transparent 1.5px),
+    linear-gradient(180deg,var(--card),var(--soft));
+  background-size:22px 22px,auto;color:var(--ink);
+}
 </style>
 </head>
 <body>
@@ -3705,7 +3738,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=51").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=52").catch(()=>{}));
 }
 </script>
 </body>
