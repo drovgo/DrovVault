@@ -863,6 +863,20 @@ html[data-mode="light"] .colour-card,html[data-mode="light"] .spend-stat{
 .swatch.on .ball{outline:2.5px solid rgba(212,160,23,.9);outline-offset:3px}
 html[data-mode="light"] .mode-toggle{background:#fff}
 html[data-mode="light"] .bottomnav{background:rgba(255,255,255,.96)}
+
+/* Spend colours light premium, donut kept (29 Dec 2026, Mohamed):
+   soft mint income + soft rose expense, nothing dark/striking. */
+html[data-mode="light"] .spend-donut .seg-in{stroke:#45c98a}
+html[data-mode="light"] .spend-donut .seg-out{stroke:#f48fa3}
+html[data-mode="light"] .spend-legend .dot-in{background:#45c98a}
+html[data-mode="light"] .spend-legend .dot-out{background:#f48fa3}
+html[data-mode="light"] .amt-in{color:#1e9e62}
+html[data-mode="light"] .amt-out{color:#dd5f74}
+html[data-mode="light"] .chart-fill{background:linear-gradient(90deg,#f0cd6b,#f48fa3)}
+html[data-mode="light"] .spend-type button.on-exp{background:linear-gradient(135deg,#f48fa3,#e56b84);border-color:rgba(212,160,23,.55)}
+html[data-mode="light"] .spend-stat.in{border-color:rgba(69,201,138,.5)}
+html[data-mode="light"] .spend-stat.out{border-color:rgba(244,143,163,.55)}
+html[data-mode="light"] .spend-donut-center .cb.neg{color:#dd5f74}
 </style>
 </head>
 <body>
@@ -3558,7 +3572,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=42").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=43").catch(()=>{}));
 }
 </script>
 </body>
