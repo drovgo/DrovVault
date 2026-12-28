@@ -604,7 +604,12 @@ html[data-mode="dark"] .amt-in{color:#4ade80} html[data-mode="dark"] .amt-out{co
 .ai-quick::-webkit-scrollbar{display:none}
 .ai-quick button{flex:0 0 auto;border:2px solid rgba(212,160,23,.6);background:var(--tagbg);color:var(--accentink);
   border-radius:999px;padding:10px 14px;font-weight:900;font-size:13px;box-shadow:0 5px 13px rgba(46,18,59,.08)}
-.ai-chat{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.screen.on.ai-screen{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.ai-screen .ai-hero{flex:0 0 auto;padding:15px 17px;margin-bottom:10px}
+.ai-screen .ai-orb{width:42px;height:42px;font-size:21px;border-radius:14px}
+.ai-screen .ai-hero h2{margin:8px 0 3px;font-size:20px}
+.ai-screen .ai-quick{flex:0 0 auto}
+.ai-chat{display:flex;flex-direction:column;gap:10px;margin-bottom:0;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 12px}
 .ai-msg{max-width:88%;padding:13px 15px;border-radius:20px;font-size:14.5px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
 .ai-msg.me{align-self:flex-end;color:#fff;border-bottom-right-radius:7px;
   background:linear-gradient(135deg,var(--btn1),var(--btn2));border:1.5px solid rgba(212,160,23,.7);box-shadow:0 8px 18px rgba(46,18,59,.16)}
@@ -613,7 +618,7 @@ html[data-mode="dark"] .amt-in{color:#4ade80} html[data-mode="dark"] .amt-out{co
 .ai-msg.bot b{color:var(--accentink)}
 .ai-open{display:block;margin-top:11px;border:2px solid rgba(212,160,23,.75);background:var(--tagbg);color:var(--accentink);
   border-radius:999px;padding:9px 14px;font-weight:900;font-size:13px}
-.ai-composer{position:sticky;bottom:86px;z-index:5;display:flex;gap:9px;padding:10px;border-radius:22px;
+.ai-composer{position:relative;flex:0 0 auto;margin-top:10px;z-index:5;display:flex;gap:9px;padding:10px;border-radius:22px;
   background:var(--navbg);backdrop-filter:blur(12px);border:2px solid rgba(212,160,23,.55);box-shadow:0 14px 30px rgba(46,18,59,.18)}
 .ai-composer input{flex:1;min-width:0;margin:0!important;border-radius:16px!important}
 .ai-send{flex:0 0 auto;width:52px;border:0;border-radius:16px;color:#fff;font-size:21px;font-weight:900;
@@ -1500,7 +1505,7 @@ function aiHTML(){
   const hello = ct(`Hi${firstName()?", "+esc(firstName()):""} 👋 நான் உங்க DrovVault AI.\nஉங்க Vault, Spend, Notes பத்தி கேளுங்க — இந்த phone-ல இருக்க data-ல இருந்தே பதில் சொல்றேன்.`,
                    `Hi${firstName()?", "+esc(firstName()):""} 👋 I am your DrovVault AI.\nAsk about your Vault, Spend or Notes — I answer from the data on this phone.`);
   const msgs = aiChat.length ? aiChat : [{role:"bot", text:hello}];
-  return `<section class="screen on">
+  return `<section class="screen on ai-screen">
     <div class="ai-hero"><div class="ai-orb">✨</div>
       <h2>${ct("Hey, AI Assistant ✨","Hey, AI Assistant ✨")}</h2>
       <p>${ct("உங்க data பத்தி கேளுங்க. செலவு கணக்கு, document எங்க இருக்கு, expiry, notes — உடனே பதில்.",
@@ -1539,9 +1544,10 @@ function aiAsk(q){
   const ans=aiAnswer(q); aiChat.push(ans); aiSpeak(ans.text);
   if(aiChat.length>60) aiChat=aiChat.slice(-60);
   aiDraft=""; render();
-  const sc=$("#screens .screen"); if(sc) sc.scrollTop=sc.scrollHeight;
+  const chat=$("#aiChat"); if(chat) chat.scrollTop=chat.scrollHeight;
 }
 function bindAI(){
+  const chat0=$("#aiChat"); if(chat0) chat0.scrollTop=chat0.scrollHeight;
   document.querySelectorAll("[data-aiq]").forEach(b=>b.onclick=()=>aiAsk(b.dataset.aiq));
   const inp=$("#aiInput"), send=$("#aiSend");
   if(inp){ inp.addEventListener("input",e=>{ aiDraft=e.target.value; });
@@ -3103,7 +3109,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=31").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=32").catch(()=>{}));
 }
 </script>
 </body>
