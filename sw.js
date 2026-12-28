@@ -1,6 +1,6 @@
 /* DrovVault service worker — offline app shell only.
    App shell only; vault data syncs encrypted. */
-const CACHE = "drovvault-v55";
+const CACHE = "drovvault-v56";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.svg?v=1", "./sync.js"];
 self.addEventListener("install", (e) => {
   // Cache each asset separately so one missing file (e.g. a PNG icon
@@ -11,12 +11,26 @@ self.addEventListener("install", (e) => {
       .then(() => self.skipWaiting())
   );
 });
+self.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
+});
 self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    const old = keys.filter((k) => k !== CACHE);
+    await Promise.all(old.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    /* Force update (29 Dec 2026): if this activation replaced an older
+       cached copy, refresh open pages once so old UI (old colour
+       options) never stays on the phone. First install has no old
+       cache, so it never reloads a page being typed in. */
+    if (old.length) {
+      const wins = await self.clients.matchAll({ type: "window" });
+      await Promise.all(wins.map((c) => {
+        try { return c.navigate(c.url); } catch (err) { return null; }
+      }));
+    }
+  })());
 });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;

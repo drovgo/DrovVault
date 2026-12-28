@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#2e123b">
 <script>/* App Colour: apply saved accent/mode before first paint (no flash) */
 (function(){try{var a=localStorage.getItem("dv_accent"),m=localStorage.getItem("dv_mode");
-if(a==="maroon")a="plum"; if(["plum","green","violet"].indexOf(a)<0)a="violet"; if(m!=="dark")m="light";
+if(a&&a.charAt(0)==="m"){a="plum";try{localStorage.setItem("dv_accent","plum");}catch(e){}} /* old saved colour migrates to Plum */
+if(["plum","green","violet"].indexOf(a)<0)a="violet"; if(m!=="dark")m="light";
 var d=document.documentElement; d.dataset.accent=a; d.dataset.mode=m;
 var tc={violet:{light:"#2e123b",dark:"#170f24"},plum:{light:"#571536",dark:"#2a0a1c"},green:{light:"#052e22",dark:"#03150f"}};
 var meta=document.querySelector('meta[name="theme-color"]'); if(meta)meta.setAttribute("content",tc[a][m]);
@@ -1045,6 +1046,36 @@ img,svg{max-width:100%}
   .ai-hero .ai-privacy,.ai-hero .ai-voice{display:none}
   .ai-quick{padding-bottom:6px}
 }
+
+/* ===== Mic premium wave (29 Dec 2026, Mohamed): sound-wave bars + rings
+   while listening, inside the composer so its height/position above the
+   taskbar never changes. Stops on end/error (JS removes .listening). */
+.ai-wave{display:none;flex:0 0 auto;align-items:center;gap:3px;height:26px;padding:0 2px}
+.ai-composer.listening .ai-wave{display:flex}
+.ai-wave i{display:block;width:3.5px;height:22px;border-radius:99px;transform-origin:center;
+  background:linear-gradient(180deg,var(--gold2,#f3c94c),var(--violet,#7c3aed) 55%,var(--plum2,#4c1d95));
+  animation:aiWave 0.9s ease-in-out infinite}
+.ai-wave i:nth-child(1){animation-delay:0s}.ai-wave i:nth-child(2){animation-delay:.12s}
+.ai-wave i:nth-child(3){animation-delay:.24s}.ai-wave i:nth-child(4){animation-delay:.36s}
+.ai-wave i:nth-child(5){animation-delay:.48s}
+@keyframes aiWave{0%,100%{transform:scaleY(.28)}35%{transform:scaleY(1)}65%{transform:scaleY(.5)}}
+.ai-composer.listening{border-color:rgba(212,160,23,.95);
+  box-shadow:0 14px 34px rgba(46,18,59,.18),0 0 0 3px rgba(212,160,23,.22)}
+.ai-mic{position:relative}
+.ai-mic.listening{background:linear-gradient(135deg,var(--plum2,#4c1d95),var(--violet,#7c3aed));
+  color:#fff;border-color:rgba(212,160,23,.9);animation:none}
+.ai-mic.listening::before,.ai-mic.listening::after{content:"";position:absolute;inset:0;
+  border-radius:50%;border:2px solid rgba(212,160,23,.75);pointer-events:none;
+  animation:aiRing 1.5s ease-out infinite}
+.ai-mic.listening::after{animation-delay:.75s;border-color:color-mix(in srgb,var(--violet,#7c3aed) 65%,transparent)}
+@keyframes aiRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.65);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .ai-wave i,.ai-mic.listening::before,.ai-mic.listening::after{animation:none!important}
+  .ai-mic.listening::before,.ai-mic.listening::after{opacity:.45;transform:scale(1.18)}
+  .ai-wave i{transform:scaleY(.55)}
+  .ai-wave i:nth-child(2),.ai-wave i:nth-child(4){transform:scaleY(.85)}
+  .ai-wave i:nth-child(3){transform:scaleY(1)}
+}
 </style>
 </head>
 <body>
@@ -1930,17 +1961,17 @@ function bindSpend(){
    unlocked by the user. Nothing is sent to any server. Passwords and CVV are
    never shown in chat; card numbers stay masked. */
 const aiQuickQs = () => [
-  ct("இந்த app எப்படி use பண்ணுவது?","How do I use this app?"),
-  ct("இந்த மாசம் செலவு எவ்வளவு?","How much did I spend this month?"),
-  ct("இன்னைக்கு செலவு எவ்வளவு?","Today's expense?"),
-  ct("எந்த category-ல அதிக செலவு?","Which category costs most?"),
-  ct("என் Aadhaar open பண்ணி காட்டு","Open my Aadhaar"),
-  ct("என் note எடுத்து காட்டு","Show my note"),
-  ct("என் email login open பண்ணு","Open my email login"),
-  ct("Expiry வர்றது எதாவது இருக்கா?","Anything expiring soon?"),
-  ct("Vault-ல மொத்தம் எத்தனை items?","How many items in my Vault?"),
-  ct("கடைசி note என்ன?","What is my latest note?"),
-  ct("என் blood group என்ன?","What is my blood group?")
+  ct("இது என்ன மாதிரி செயலி? முழுசா விளக்குங்க","What kind of app is this? Explain fully"),
+  ct("இந்த மாதம் செலவு எவ்வளவு?","How much did I spend this month?"),
+  ct("இன்று செலவு எவ்வளவு?","Today's expense?"),
+  ct("எந்தப் பிரிவில் அதிக செலவு?","Which category costs most?"),
+  ct("என் Aadhaar திறந்து காட்டுங்க","Open my Aadhaar"),
+  ct("என் குறிப்பை எடுத்துக் காட்டுங்க","Show my note"),
+  ct("என் மின்னஞ்சல் உள்நுழைவைத் திறங்க","Open my email login"),
+  ct("காலாவதி நெருங்குவது ஏதாவது இருக்கா?","Anything expiring soon?"),
+  ct("பெட்டகத்தில் மொத்தம் எத்தனை பொருட்கள்?","How many items in my Vault?"),
+  ct("கடைசிக் குறிப்பு என்ன?","What is my latest note?"),
+  ct("என் இரத்த வகை என்ன?","What is my blood group?")
 ];
 /* Safe markdown for bot answers only (29 Dec 2026, Mohamed: headline,
    step-by-step, gap, bold, links — like big AI apps).
@@ -2023,15 +2054,15 @@ function aiRobotSVG(){
   </svg>`;
 }
 function aiHTML(){
-  const hello = ct(`## Hi${firstName()?", "+firstName():""} 👋\n\nநல்லா இருக்கீங்களா? நான் உங்க **DrovVault AI**. உங்க **Vault**, **Spend**, **Notes** பத்தி கேளுங்க — இந்த phone-ல இருக்க data-ல இருந்தே பதில் சொல்றேன்.\n\n- **செலவு கணக்கு** — இந்த மாசம் எவ்வளவு?\n- **Document** — Aadhaar எங்க இருக்கு?\n- **Expiry** — முடியப் போறது எதாவது இருக்கா?`,
+  const hello = ct(`## Hi${firstName()?", "+firstName():""} 👋\n\nநல்லா இருக்கீங்களா? நான் உங்க **DrovVault AI**. உங்க **Vault**, **Spend**, **Notes** பற்றிக் கேளுங்க — இந்தத் தொலைபேசியில் உள்ள தகவலில் இருந்தே பதில் சொல்கிறேன்.\n\n- **செலவுக் கணக்கு** — இந்த மாதம் எவ்வளவு?\n- **ஆவணம்** — Aadhaar எங்கே இருக்கிறது?\n- **காலாவதி** — முடியப் போவது ஏதாவது இருக்கிறதா?`,
                    `## Hi${firstName()?", "+firstName():""} 👋\n\nI am your **DrovVault AI**. Ask about your **Vault**, **Spend** or **Notes** — I answer from the data on this phone.\n\n- **Spending** — how much this month?\n- **Document** — where is my Aadhaar?\n- **Expiry** — anything expiring soon?`);
   const msgs = aiChat.length ? aiChat : [{role:"bot", text:hello}];
   return `<section class="screen on ai-screen">
     <div class="ai-hero"><div class="ai-hero-top"><div class="ai-orb" aria-hidden="true">${aiRobotSVG()}</div>
       <div><h2>${firstName()?ct("Hey "+esc(firstName())+",","Hey "+esc(firstName())+","):ct("Hi,","Hi,")} ${ct("This is Drov AI Assistant","This is Drov AI Assistant")}</h2>
-      <p>${ct("செலவு, document, expiry, notes — கேளுங்க, உடனே பதில்.",
+      <p>${ct("செலவு, ஆவணம், காலாவதி, குறிப்பு — கேளுங்க, உடனே பதில்.",
               "Spending, documents, expiry, notes — ask, instant answers.")}</p></div></div>
-      <span class="ai-privacy">🔒 ${aiGeneralOn?ct("Vault data phone-லயே • General கேள்வி மட்டும் Gemini-க்கு போகும்","Vault data stays on phone • Only general questions go to Gemini"):ct("Data இந்த phone-லயே • Mic browser voice service use பண்ணலாம்","Data stays on this phone • Mic may use the browser voice service")}</span>
+      <span class="ai-privacy">🔒 ${aiGeneralOn?ct("பெட்டகத் தகவல் தொலைபேசியிலேயே • பொதுக் கேள்வி மட்டும் Gemini-க்குப் போகும்","Vault data stays on phone • Only general questions go to Gemini"):ct("தகவல் இந்தத் தொலைபேசியிலேயே • ஒலிவாங்கி உலாவியின் குரல் சேவையைப் பயன்படுத்தலாம்","Data stays on this phone • Mic may use the browser voice service")}</span>
       <button type="button" class="ai-voice ${aiGeneralOn?"":"off"}" id="aiGeneralBtn" aria-label="${ct("General AI on/off","General AI on/off")}">${aiGeneralOn?"✨":"○"} ${ct("General AI","General AI")} ${aiGeneralOn?"ON":"OFF"}</button>
       <button type="button" class="ai-voice ${aiVoiceOn?"":"off"}" id="aiVoiceBtn" aria-label="${ct("பதில் சத்தமா சொல்லு on/off","Spoken answer on/off")}">${aiVoiceOn?"🔊":"🔇"} ${ct("பதில் குரல்","Voice reply")}</button>
     </div>
@@ -2043,7 +2074,8 @@ function aiHTML(){
     </div>
     <div class="ai-composer">
       <span class="ai-composer-robot" aria-hidden="true">${aiRobotSVG()}</span>
-      <button type="button" class="ai-mic" id="aiMic" aria-label="${ct("Mic-ல பேசுங்க","Speak with mic")}" title="${ct("Mic-ல பேசுங்க","Speak with mic")}">🎤</button>
+      <button type="button" class="ai-mic" id="aiMic" aria-label="${ct("ஒலிவாங்கியில் பேசுங்க","Speak with mic")}" title="${ct("ஒலிவாங்கியில் பேசுங்க","Speak with mic")}">🎤</button>
+      <span class="ai-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <input type="text" id="aiInput" placeholder="Ask anything" value="${esc(aiDraft)}" autocomplete="off">
       <button type="button" class="ai-send" id="aiSend" aria-label="${ct("அனுப்புங்க","Send")}">➤</button>
     </div>
@@ -2090,6 +2122,13 @@ function aiSensitive(q){
   const x=String(q||"").toLowerCase();
   return /password|cvv|otp|aadhaar number|card number|பாஸ்வேர்ட்|கடவுச்சொல்/.test(x) || /(?:\d[ -]?){12,}/.test(x);
 }
+/* Tamil asked in Tanglish still gets a Tamil-script answer (29 Dec 2026). */
+function aiLooksTamil(q){
+  const x=String(q||"").toLowerCase();
+  if(/[\u0B80-\u0BFF]/.test(x)) return true;
+  return /\b(enna|eppadi|epdi|sollu|sollunga|velai|seiyum|seiyudhu|indha|idhu|idhu enna|theriyum|theriyala|puriyala|vilakkam|vilakku|evvalavu|evlo|enga|irukku|irukka|kaattu|thira|pannu|pannunga|venum|appadi|ippo|iniki|innaiku|maasam|selavu|varavu|kurippu|aavaram|aavanam|application)\b/.test(x)
+      && /\b(enna|eppadi|epdi|sollu|sollunga|velai|indha|idhu|theriyala|puriyala|vilakkam|vilakku|evvalavu|evlo|kaattu|thira|selavu|kurippu)\b/.test(x);
+}
 async function aiGeneralAsk(q){
   if(!cloud.session) throw new Error("no-session");
   await cloudClient(); /* refreshes the user token if needed */
@@ -2097,14 +2136,14 @@ async function aiGeneralAsk(q){
   const res=await fetch(cfg.supabaseUrl+"/functions/v1/gemini-general",{method:"POST",
     headers:{"Content-Type":"application/json","apikey":cfg.supabaseAnonKey,
       "Authorization":"Bearer "+cloud.session.access_token},
-    body:JSON.stringify({question:q.slice(0,1200),lang:lang==="ta"?"ta":"en"})});
+    body:JSON.stringify({question:q.slice(0,1200),lang:(lang==="ta"||aiLooksTamil(q))?"ta":"en"})});
   let body=null; try{ body=await res.json(); }catch(e){}
   if(!res.ok || !body || !body.answer) throw new Error((body&&body.error)||("http-"+res.status));
   return String(body.answer).slice(0,4000);
 }
 async function aiAsk(q){
   q=String(q||"").trim(); if(!q || aiBusy) return;
-  if(/[\u0B80-\u0BFF]/.test(q) && lang!=="ta"){ lang="ta"; store.set("dv_lang","ta"); }
+  if(aiLooksTamil(q) && lang!=="ta"){ lang="ta"; store.set("dv_lang","ta"); }
   aiChat.push({role:"me",text:q});
   let ans=aiAnswer(q);
   aiDraft="";
@@ -2118,8 +2157,8 @@ async function aiAsk(q){
     }catch(e){
       const m=String(e&&e.message||e);
       ans={role:"bot",text:(m==="no-session"
-        ? ct("General AI-க்கு cloud login வேணும் — Settings-ல email add பண்ணுங்க. Vault கேள்விக்கு இப்பவும் பதில் சொல்வேன்.","General AI needs cloud login — add your email in Settings. I can still answer Vault questions now.")
-        : ct("General AI இப்ப கிடைக்கல (free limit / setup). Vault, Spend, Notes கேள்விக்கு இப்பவும் பதில் சொல்வேன்.","General AI is not available right now (free limit / setup). I can still answer Vault, Spend and Notes questions now."))};
+        ? ct("பொது AI-க்கு மேகக் கணக்கில் உள்நுழைய வேண்டும் — Settings-இல் மின்னஞ்சலைச் சேருங்க. பெட்டகக் கேள்விகளுக்கு இப்போதும் பதில் சொல்வேன்.","General AI needs cloud login — add your email in Settings. I can still answer Vault questions now.")
+        : ct("பொது AI இப்போது கிடைக்கவில்லை (இலவச வரம்பு அல்லது அமைப்பு). Vault, Spend, Notes கேள்விகளுக்கு இப்போதும் பதில் சொல்வேன்.","General AI is not available right now (free limit / setup). I can still answer Vault, Spend and Notes questions now."))};
     }
     aiBusy=false;
     aiChat[aiChat.length-1]=ans;
@@ -2147,8 +2186,8 @@ function bindAI(){
     toast(aiVoiceOn?ct("🔊 பதில் குரல் ON","🔊 Voice reply ON"):ct("🔇 பதில் குரல் OFF","🔇 Voice reply OFF")); };
   const gBtn=$("#aiGeneralBtn");
   if(gBtn) gBtn.onclick=()=>{ aiGeneralOn=!aiGeneralOn; store.set("dv_ai_general",aiGeneralOn?"on":"off"); render();
-    toast(aiGeneralOn?ct("✨ General AI ON — general கேள்வி மட்டும் Gemini-க்கு போகும்","✨ General AI ON — only general questions go to Gemini")
-                      :ct("○ General AI OFF — எல்லாம் இந்த phone-லயே","○ General AI OFF — everything stays on this phone")); };
+    toast(aiGeneralOn?ct("✨ பொது AI இயக்கத்தில் — பொதுக் கேள்வி மட்டும் Gemini-க்குப் போகும்","✨ General AI ON — only general questions go to Gemini")
+                      :ct("○ பொது AI நிறுத்தத்தில் — எல்லாம் இந்தத் தொலைபேசியிலேயே","○ General AI OFF — everything stays on this phone")); };
   const vlBtn=$("#aiVoiceLang");
   if(vlBtn) vlBtn.onclick=()=>{ aiVoiceLang = aiVoiceLang==="ta" ? "en" : "ta";
     store.set("dv_ai_voicelang",aiVoiceLang); render();
@@ -2156,15 +2195,24 @@ function bindAI(){
   const mic=$("#aiMic");
   if(mic) mic.onclick=()=>{
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){ toast(ct("இந்த browser-ல mic voice இல்ல — type பண்ணுங்க ⌨️","Mic voice not supported in this browser — please type ⌨️")); if(inp) inp.focus(); return; }
-    if(aiListening && aiRec){ try{aiRec.stop();}catch(e){} return; }
+    if(!SR){ toast(ct("இந்த உலாவியில் ஒலிவாங்கிக் குரல் இல்லை — தட்டச்சு செய்யுங்க ⌨️","Mic voice not supported in this browser — please type ⌨️")); if(inp) inp.focus(); return; }
+    if(aiListening && aiRec){ try{aiRec.stop();}catch(e){}
+      mic.classList.remove("listening"); mic.textContent="🎤";
+      const c=mic.closest(".ai-composer"); if(c) c.classList.remove("listening");
+      if(inp) inp.placeholder="Ask anything"; return; }
     if("speechSynthesis" in window) speechSynthesis.cancel();
     const rec=new SR(); aiRec=rec;
     rec.lang = aiVoiceLang==="ta" ? "ta-IN" : "en-IN";
     rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=3;
-    let finalText="";
-    rec.onstart=()=>{ aiListening=true; mic.classList.add("listening"); mic.textContent="⏹";
-      if(inp) inp.placeholder=aiVoiceLang==="ta"?"கேக்குறேன்… பேசுங்க":"Listening… speak now"; };
+    let finalText="", recFailed=false;
+    const composer=mic.closest(".ai-composer");
+    const micVisual=(on)=>{
+      mic.classList.toggle("listening",on);
+      if(composer) composer.classList.toggle("listening",on);
+      mic.textContent=on?"⏹":"🎤";
+      if(inp) inp.placeholder=on?(aiVoiceLang==="ta"?"கேக்குறேன்… பேசுங்க":"Listening… speak now"):"Ask anything";
+    };
+    rec.onstart=()=>{ aiListening=true; micVisual(true); };
     rec.onresult=e=>{ let interim="";
       for(let i=e.resultIndex;i<e.results.length;i++){
         const alts=[...e.results[i]];
@@ -2172,15 +2220,16 @@ function bindAI(){
         if(e.results[i].isFinal) finalText+=best.transcript;
         else interim+=best.transcript; }
       if(inp) inp.value=(finalText||interim).trim(); aiDraft=inp?inp.value:""; };
-    rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed")
-        toast(ct("Mic permission இல்ல — browser settings-ல allow பண்ணுங்க, இல்ல type பண்ணுங்க","Mic permission denied — allow it in browser settings, or type"));
-      else if(e.error==="no-speech") toast(ct("சத்தம் கேக்கல — மறுபடி mic தொட்டு பேசுங்க","No speech heard — tap mic and speak again"));
-      else if(e.error==="language-not-supported") toast(ct("இந்த phone-ல தமிழ் voice இல்ல — EN voice try பண்ணுங்க, இல்ல type பண்ணுங்க","Tamil voice not supported on this phone — try EN voice, or type")); };
-    rec.onend=()=>{ aiListening=false; aiRec=null; mic.classList.remove("listening"); mic.textContent="🎤";
+    rec.onerror=e=>{ recFailed=true; aiListening=false; micVisual(false);
+      if(e.error==="not-allowed"||e.error==="service-not-allowed")
+        toast(ct("ஒலிவாங்கி அனுமதி இல்லை — உலாவி அமைப்பில் அனுமதியுங்க, அல்லது தட்டச்சு செய்யுங்க","Mic permission denied — allow it in browser settings, or type"));
+      else if(e.error==="no-speech") toast(ct("சத்தம் கேட்கவில்லை — மீண்டும் ஒலிவாங்கியைத் தொட்டுப் பேசுங்க","No speech heard — tap mic and speak again"));
+      else if(e.error==="language-not-supported") toast(ct("இந்தத் தொலைபேசியில் தமிழ்க் குரல் இல்லை — தட்டச்சு செய்யுங்க","Tamil voice not supported on this phone — please type")); };
+    rec.onend=()=>{ aiListening=false; aiRec=null; micVisual(false);
       const said=(finalText||(inp?inp.value:"")).trim();
-      if(said) aiAsk(said); };
+      if(said && !recFailed) aiAsk(said); };
     if(aiVoiceLang==="ta" && lang!=="ta"){ lang="ta"; store.set("dv_lang","ta"); }
-    try{ rec.start(); }catch(e){ toast(ct("Mic start ஆகல — type பண்ணுங்க ⌨️","Mic could not start — please type ⌨️")); }
+    try{ rec.start(); }catch(e){ aiListening=false; micVisual(false); toast(ct("ஒலிவாங்கி தொடங்கவில்லை — தட்டச்சு செய்யுங்க ⌨️","Mic could not start — please type ⌨️")); }
   };
   document.querySelectorAll("[data-aiopen]").forEach(b=>b.onclick=()=>{
     const dest=b.dataset.aiopen;
@@ -2193,12 +2242,115 @@ function bindAI(){
   });
 }
 const aiHas=(q,...words)=>words.some(w=>q.includes(w));
+/* ===== DrovVault knowledge (29 Dec 2026): the AI must know every settled
+   decision and explain it in Tamil script when Tamil is asked — broad
+   questions like "இது என்ன மாதிரி வேலை / அப்ளிகேஷன்" get the full
+   explanation here, locally, never a vague fallback. ===== */
+function aiExplainApp(){
+  const name = firstName() ? ", "+firstName() : "";
+  return {role:"bot",open:"home",openLabel:ct("பெட்டகத்தைத் திறங்க →","Open Vault →"),
+    text:ct(
+"## Hi"+name+" 👋 DrovVault என்றால் என்ன?\n\n"+
+"இது உங்க **தனிப்பட்ட வாழ்க்கைப் பெட்டகம்**. ஆவணம், அட்டை, கடவுச்சொல், உடல்நலத் தகவல், அவசரத் தகவல், தினசரி வரவு–செலவு, குறிப்பு — எல்லாம் **ஒரே பாதுகாப்பான இடத்தில்**, தேவைப்படும் நேரத்தில் உடனே கிடைக்கும். வெள்ளை / வெளிர் பின்னணியில் சிறு புள்ளி–நட்சத்திர அலங்காரத்துடன் தெளிவான உயர்தரத் தோற்றம்.\n\n"+
+"### உள்ளே என்னென்ன இருக்கிறது?\n\n"+
+"1. **Govt Proofs** — Aadhaar, PAN, Ration Card, Licence, RC, Passport.\n"+
+"2. **Cards** — வங்கி அட்டைகள்; எண் மறைத்துக் கடைசி 4 இலக்கம் மட்டும் தெரியும்.\n"+
+"3. **Bills & Warranties** — ரசீது புகைப்படம், தொகை, காலாவதி நினைவூட்டல்.\n"+
+"4. **Encrypted Logins** — கடவுச்சொற்கள் மறையாக்கத்தில்; OTP ஒருபோதும் சேமிக்கப்படாது.\n"+
+"5. **Health** — இரத்த வகை, மருத்துவ அறிக்கை, மருந்து விவரம்.\n"+
+"6. **Emergency Card** — பெட்டகத்தைத் திறக்காமலே அவசரத் தகவல் மட்டும் தெரியும்; வேறு எதுவும் தெரியாது.\n"+
+"7. **Daily Spend** — தினசரி வரவு–செலவு. வட்ட வரைபடத்தில் **செலவு plum நிறம், வரவு பச்சை நிறம்**, நடுவில் மீதித் தொகை. பிரிவுகளை **Customize**-இல் சேர்க்கலாம், வேண்டாததை மறைக்கலாம்.\n"+
+"8. **Notes** — குறிப்புகள் எழுதலாம், தேடலாம், முக்கியமானதை மேலே நிறுத்தலாம்.\n"+
+"9. **AI** — நான் தான். ஒரே ஒலிவாங்கி, தமிழில் (ta-IN) பேசலாம்; பதில் ஆண் குரலில் சற்று வேகமாக வரும்.\n\n"+
+"### எப்படிப் பயன்படுத்துவது?\n\n"+
+"1. **Vault**-இல் **+ Add new** தொட்டு ஆவணம் / அட்டை / புகைப்படம் சேருங்க.\n"+
+"2. **Spend**-இல் தினசரி வரவு–செலவைப் போடுங்க.\n"+
+"3. **Notes**-இல் குறிப்பு எழுதுங்க.\n"+
+"4. **AI**-இடம் தமிழிலேயே கேளுங்க — “Aadhaar திறந்து காட்டுங்க”, “குறிப்பைக் காட்டுங்க”, “மின்னஞ்சல் உள்நுழைவைத் திறங்க” என்றால் நானே திறந்து காட்டுவேன்.\n\n"+
+"### பாதுகாப்பும் முக்கிய உண்மையும்\n\n"+
+"- **கடவுச்சொல் / CVV** அரட்டையில் ஒருபோதும் காட்ட மாட்டேன் — பொருளில் உள்ள கண் பொத்தானைத் தொட்டு நீங்களே பாருங்க.\n"+
+"- பெட்டகம், செலவு, குறிப்பு பதில்கள் **இந்தத் தொலைபேசியிலேயே** கணக்கிடப்படும். பொதுக் கேள்வி மட்டும், General AI இயக்கத்தில் இருந்தால், Gemini-க்குப் போகும்; பெட்டகத் தகவல் வெளியே போகாது.\n"+
+"- இந்த அரட்டை **இந்த அமர்வுக்கு மட்டும்** — வெளியேறினால் அழிந்துவிடும், எங்கும் சேமிக்கப்படாது.\n"+
+"- மீட்பு: அதே **மின்னஞ்சல் + மின்னஞ்சல் OTP + அதே 6 இலக்க PIN**. கைபேசி எண் மட்டும் போதாது. மேக ஒத்திசைவு மறையாக்கத்துடன் நடக்கும்.\n"+
+"- **App Colour:** Settings-இல் **Plum / Green / Violet**, **Light / Dark**. வெள்ளை / வெளிர் பின்னணி முதன்மை; நிற உணர்வு சுமார் 50–60% அளவு மட்டுமே.\n\n"+
+"> ⚠️ உண்மையாகச் சொல்கிறேன்: வேறு தொலைபேசியில் மீட்பு **இன்னும் சோதித்து உறுதி செய்யப்படவில்லை**. மாதிரித் தகவலில் அந்தச் சோதனை முடியும் வரை செயலியை நீக்காதீங்க, தகவலை அழிக்காதீங்க, புது உண்மையான Aadhaar / அட்டைப் புகைப்படம் சேர்க்காதீங்க.",
+"## Hi"+name+" 👋 What is DrovVault?\n\n"+
+"It is your **personal life-vault**: documents, cards, passwords, health details, emergency info, daily income–expense and notes in **one safe place**, ready the moment you need them — clear and premium on a white / light background with tiny dot–star art.\n\n"+
+"### What is inside?\n\n"+
+"1. **Govt Proofs** — Aadhaar, PAN, Ration Card, Licence, RC, Passport.\n"+
+"2. **Cards** — bank cards; the number stays masked, only the last 4 digits show.\n"+
+"3. **Bills & Warranties** — bill photo, amount, expiry reminder.\n"+
+"4. **Encrypted Logins** — passwords encrypted; OTPs are never stored.\n"+
+"5. **Health** — blood group, medical reports, medicine details.\n"+
+"6. **Emergency Card** — emergency info only, visible without unlocking; nothing else shows.\n"+
+"7. **Daily Spend** — daily income–expense. In the donut chart **expense is plum, income is green**, balance in the centre. Add or hide categories in **Customize**.\n"+
+"8. **Notes** — write, search and pin notes.\n"+
+"9. **AI** — that is me. One mic, speak in Tamil (ta-IN); answers come in a male voice, slightly fast.\n\n"+
+"### How to use it\n\n"+
+"1. In **Vault**, tap **+ Add new** and add a document / card / photo.\n"+
+"2. In **Spend**, add daily income–expense.\n"+
+"3. In **Notes**, write notes.\n"+
+"4. Ask **AI** — “Open my Aadhaar”, “Show my note”, “Open my email login” and I open it for you.\n\n"+
+"### Safety, and one honest truth\n\n"+
+"- I **never show passwords or CVV in chat** — tap the eye button on the item yourself.\n"+
+"- Vault, Spend and Notes answers are worked out **on this phone**. Only a general question goes to Gemini, and only with General AI ON; Vault data never leaves.\n"+
+"- This chat is **session-only** — it is deleted when you leave and is saved nowhere.\n"+
+"- Restore needs the same **email + email OTP + the same 6-digit PIN**. Mobile number alone is not enough. Cloud sync is encrypted.\n"+
+"- **App Colour:** **Plum / Green / Violet** with **Light / Dark** in Settings. White / light stays primary; colour feel is only about 50–60%.\n\n"+
+"> ⚠️ Honestly: restore on another phone is **not proven yet**. Until that dummy-data test passes, do not uninstall the app, do not clear its data, and do not add new real Aadhaar / card photos.")};
+}
+function aiKnowledgeAnswer(q){
+  const help=(ta,en,open,openLabel)=>({role:"bot",text:ct(ta,en),open,openLabel:openLabel||ct("திறங்க →","Open →")});
+  const specificOpen = aiWantsOpen(q) && aiHas(q,"aadhaar","ஆதார்","note","குறிப்ப","email","மின்னஞ்சல்","card","அட்டை");
+  /* broad: what is this / what work / what application — full explanation */
+  if(!specificOpen && (
+      aiHas(q,"இது என்ன","இந்தச் செயலி","இந்த செயலி","செயலி என்ன","அப்ளிகேஷன்","என்ன மாதிரி","என்ன வேலை","எதற்கு","எதுக்கு","விளக்க","முழுசா சொல்","முழுமையா சொல்","என்னென்ன இருக்கு","என்னென்ன உள்ளது","பயன் என்ன","இந்த app என்ன","app என்ன","drovvault என்ன") ||
+      /\b(what is this|what does this app|what kind of app|explain this app|tell me about this app|app purpose|what is drovvault|enna velai|idhu enna|indha app enna|enna application|application enna|use enna|edhukku|velai seiyum|eppadi velai)\b/.test(q)))
+    return aiExplainApp();
+  /* Gemini / General AI + privacy of the question */
+  if(aiHas(q,"gemini","general ai","பொது ai") && aiHas(q,"என்ன","எப்படி","what","how","போகும்","privacy","பாதுகாப்பு","enna","eppadi"))
+    return help("## பொது AI (Gemini)\n\n- பெட்டகம், செலவு, குறிப்பு பதில்கள் **இந்தத் தொலைபேசியிலேயே** வரும்.\n- General AI **இயக்கத்தில்** இருந்தால், பொதுக் கேள்வியின் **சொற்கள் மட்டும்** Gemini-க்குப் போகும்.\n- பெட்டகத் தகவல், கடவுச்சொல், அட்டை, Aadhaar எதுவும் வெளியே போகாது.\n- மேலே உள்ள **General AI** பொத்தானில் எப்போது வேண்டுமானாலும் நிறுத்தலாம்; அப்போது எல்லாம் தொலைபேசியிலேயே இருக்கும்.",
+      "## General AI (Gemini)\n\n- Vault, Spend and Notes answers come from **this phone**.\n- With General AI **ON**, only the **words of a general question** go to Gemini.\n- No Vault data, passwords, cards or Aadhaar ever leave.\n- Switch it off any time with the **General AI** button above; then everything stays on the phone.");
+  /* chat is session-only */
+  if(aiHas(q,"chat","அரட்டை","உரையாடல்") && aiHas(q,"delete","அழி","save","சேமி","history","வரலாறு","இருக்குமா","போயிடுமா","நீங்குமா"))
+    return help("## இந்த அரட்டை\n\nஇது **இந்த அமர்வுக்கு மட்டும்**. செயலியை விட்டு வெளியேறினால் அரட்டை **அழிந்துவிடும்** — எங்கும் சேமிக்கப்படாது, யாருக்கும் அனுப்பப்படாது.",
+      "## This chat\n\nIt is **session-only**. When you leave the app the chat is **deleted** — saved nowhere, sent to no one.");
+  /* Daily Spend explained: donut colours + category customize */
+  if(aiHas(q,"spend","செலவு","வரவு","donut","வட்ட","category","பிரிவு","customize") &&
+     aiHas(q,"எப்படி","how","customize","மாற்ற","சேர்","hide","மறை","நிறம்","colour","color","donut","வட்ட","என்ன","enna","eppadi") &&
+     !aiHas(q,"எவ்வளவு","how much","அதிக","most","top"))
+    return help("## Daily Spend\n\n1. **Spend** திறந்து தொகை + பிரிவு போட்டு **Save entry** தொடுங்க.\n2. வட்ட வரைபடம்: **செலவு plum நிறம், வரவு பச்சை நிறம்**, நடுவில் மீதித் தொகை.\n3. **Customize**-இல் உங்க பிரிவைச் சேர்க்கலாம், வேண்டாத அடிப்படைப் பிரிவை மறைக்கலாம்.\n\n“இந்த மாதம் செலவு எவ்வளவு?” என்று கேட்டால் கணக்கையும் சொல்வேன்.",
+      "## Daily Spend\n\n1. Open **Spend**, enter amount + category, tap **Save entry**.\n2. Donut chart: **expense is plum, income is green**, balance in the centre.\n3. In **Customize**, add your own categories and hide basic ones you do not need.\n\nAsk “How much did I spend this month?” and I will give the account too.",
+      "spend",ct("Spend திறங்க →","Open Spend →"));
+  /* module list */
+  if(aiHas(q,"module","பகுதிகள்","என்னென்ன") || (aiHas(q,"vault","பெட்டக") && aiHas(q,"என்ன இருக்கு","என்ன உள்ளது","what is inside")))
+    return help("## பெட்டகத்தின் பகுதிகள்\n\n1. **Govt Proofs** — Aadhaar, PAN, Ration Card, Licence, RC, Passport\n2. **Cards** — வங்கி அட்டைகள், எண் மறைத்து\n3. **Bills & Warranties** — ரசீது, காலாவதி நினைவூட்டல்\n4. **Encrypted Logins** — கடவுச்சொற்கள் மறையாக்கத்தில், OTP சேமிக்காது\n5. **Health** — இரத்த வகை, அறிக்கை, மருந்து\n6. **Emergency Card** — திறக்காமலே அவசரத் தகவல் மட்டும்\n\nஅதோடு **Daily Spend**, **Notes**, **AI**-யும் உண்டு.",
+      "## Vault modules\n\n1. **Govt Proofs** — Aadhaar, PAN, Ration Card, Licence, RC, Passport\n2. **Cards** — bank cards, number masked\n3. **Bills & Warranties** — receipts, expiry reminders\n4. **Encrypted Logins** — passwords encrypted, OTPs never stored\n5. **Health** — blood group, reports, medicine\n6. **Emergency Card** — emergency info only, without unlocking\n\nPlus **Daily Spend**, **Notes** and **AI**.",
+      "home",ct("பெட்டகத்தைத் திறங்க →","Open Vault →"));
+  /* Emergency explained (not the blood-group lookup) */
+  if(aiHas(q,"emergency","அவசர") && aiHas(q,"என்ன","எப்படி","what","how","விளக்க") && !aiHas(q,"blood","இரத்த","contact","எண்"))
+    return help("## Emergency Card\n\nபெட்டகத்தைத் திறக்காமலே, பூட்டுத் திரையில் இருந்து **ஒரே தொடுதலில்** அவசரத் தகவல் மட்டும் தெரியும் — இரத்த வகை, ஒவ்வாமை, அவசரத் தொடர்பு. வேறு எந்தத் தகவலும் தெரியாது.",
+      "## Emergency Card\n\nFrom the lock screen, **one tap** shows emergency info only — blood group, allergies, emergency contacts — without unlocking the Vault. Nothing else is visible.",
+      "emergency",ct("Emergency Card →","Emergency Card →"));
+  /* Notes explained (not a note lookup) */
+  if(aiHas(q,"notes","குறிப்புகள்") && aiHas(q,"என்ன","எப்படி","what","how") && !aiHas(q,"காட்டு","திற","open","show","கடைசி","latest"))
+    return help("## Notes\n\nகுறிப்புகள் எழுதலாம், தேடலாம், முக்கியமானதை மேலே நிறுத்தலாம், திருத்தலாம். “கடைசிக் குறிப்பு என்ன?” என்று கேட்டால் நானே எடுத்துக் காட்டுவேன்.",
+      "## Notes\n\nWrite, search, pin and edit notes. Ask “What is my latest note?” and I will bring it up.",
+      "notes",ct("Notes திறங்க →","Open Notes →"));
+  /* App Colour */
+  if(aiHas(q,"app colour","நிறம்","colour","color","theme","dark mode","light mode","plum","violet") && !aiHas(q,"spend","donut","வட்ட"))
+    return help("## App Colour\n\n**Settings → App Colour**-இல் **Plum / Green / Violet** தேர்ந்தெடுங்க, **Light / Dark**-உம் உண்டு. தேர்வு இந்தத் தொலைபேசியில் சேமிக்கப்படும்.\n\nவெள்ளை / வெளிர் பின்னணி தான் முதன்மை; நிற உணர்வு சுமார் **50–60%** அளவு மட்டுமே — தலைப்பு, பொத்தான், சிறு புள்ளி–நட்சத்திர அலங்காரத்தில்.",
+      "## App Colour\n\nIn **Settings → App Colour**, choose **Plum / Green / Violet**, plus **Light / Dark**. Your choice is saved on this phone.\n\nWhite / light stays primary; the colour feel is only about **50–60%** — headings, buttons and the tiny dot–star art.",
+      "settings",ct("Settings திறங்க →","Open Settings →"));
+  return null;
+}
+
 function aiSpendRows(month){ return spend.filter(e=>!month||String(e.date||"").slice(0,7)===month); }
 function aiSum(rows,type){ return rows.filter(e=>type==="income"?e.type==="income":e.type!=="income")
   .reduce((a,e)=>a+(+e.amount||0),0); }
 function aiFindItems(q){
   const stop=["where","is","my","the","find","show","open","please","எங்க","இருக்கு","இருக்கா","என்","காட்டு","காட்டுங்க","தேடு","திற","திறங்க","எடுத்து","document","item","card","கார்டு","pannu","kaattu","thira","enna","என்ன"];
-  const syn={"ஆதார்":"aadhaar","aadhar":"aadhaar","ஆதார":"aadhaar","பான்":"pan","ரேஷன்":"ration","லைசென்ஸ்":"licence","license":"licence","பாஸ்போர்ட்":"passport","மெயில்":"email","இமெயில்":"email","gmail":"email","கடவுச்சொல்":"password","பாஸ்வேர்ட்":"password","மருந்து":"medicine","ரிப்போர்ட்":"report","ரத்தம்":"blood","பில்":"bill","வங்கி":"bank"};
+  const syn={"ஆதார்":"aadhaar","aadhar":"aadhaar","ஆதார":"aadhaar","பான்":"pan","ரேஷன்":"ration","லைசென்ஸ்":"licence","license":"licence","பாஸ்போர்ட்":"passport","மெயில்":"email","இமெயில்":"email","மின்னஞ்சல்":"email","மின்னஞ்சலை":"email","gmail":"email","உள்நுழைவு":"login","உள்நுழைவை":"login","இரத்த":"blood","குறிப்பு":"note","கடவுச்சொல்":"password","பாஸ்வேர்ட்":"password","மருந்து":"medicine","ரிப்போர்ட்":"report","ரத்தம்":"blood","பில்":"bill","வங்கி":"bank"};
   let toks=q.split(/[^a-z0-9\u0B80-\u0BFF@.]+/).filter(w=>w.length>2&&!stop.includes(w));
   toks=toks.map(w=>syn[w]||w);
   const hits=[];
@@ -2255,14 +2407,15 @@ function aiAnswer(raw){
   if(aiHas(q,"password","cvv","பாஸ்வேர்ட்","கடவுச்சொல்")){
     const wantMod=aiHas(q,"cvv")?"cards":"logins";
     const hit=aiFindItems(q).find(h=>h.mod===wantMod) || (data[wantMod]&&data[wantMod].length===1?{mod:wantMod,it:data[wantMod][0],index:0}:null);
-    if(hit) return {role:"bot",text:ct(`## ${hit.it.name} திறக்கிறேன் 🔒\n\nPassword / CVV chat-ல காட்ட மாட்டேன் — item-ல **eye button** தொட்டு நீங்களே பாருங்க.`,
+    if(hit) return {role:"bot",text:ct(`## ${hit.it.name} திறக்கிறேன் 🔒\n\nகடவுச்சொல் / CVV அரட்டையில் காட்ட மாட்டேன் — பொருளில் உள்ள **கண் பொத்தானைத் தொட்டு** நீங்களே பாருங்க.`,
         `## Opening ${hit.it.name} 🔒\n\nI never show passwords or CVV in chat — tap the **eye button** on the item to see it yourself.`),
-      open:`item:${hit.mod}:${hit.index}`,openLabel:ct("மறுபடி திறங்க →","Open again →"),
+      open:`item:${hit.mod}:${hit.index}`,openLabel:ct("மீண்டும் திறங்க →","Open again →"),
       action:{kind:"item",mod:hit.mod,index:hit.index}};
-    return {role:"bot",text:ct("பாதுகாப்புக்காக password / CVV chat-ல காட்ட மாட்டேன் 🔒\nVault → Encrypted Logins / Cards-ல eye button தொட்டு பாருங்க.",
+    return {role:"bot",text:ct("பாதுகாப்புக்காகக் கடவுச்சொல் / CVV அரட்டையில் காட்ட மாட்டேன் 🔒\nVault → Encrypted Logins / Cards-இல் கண் பொத்தானைத் தொட்டுப் பாருங்க.",
       "For safety I never show passwords or CVV in chat 🔒\nOpen Vault → Encrypted Logins / Cards and tap the eye button."),
-      open:wantMod,openLabel:ct("Vault திறங்க →","Open Vault →")};
+      open:wantMod,openLabel:ct("பெட்டகத்தைத் திறங்க →","Open Vault →")};
   }
+  const known=aiKnowledgeAnswer(q); if(known) return known;
   /* spend intents */
   const catNames=[...new Set(spend.map(e=>e.category).filter(Boolean))];
   const catHit=catNames.find(c=>q.includes(String(c).toLowerCase())) ||
@@ -2275,17 +2428,17 @@ function aiAnswer(raw){
       `${spendMonthLabel(ym)} — ${catHit}: ${inr(total)} (${cr.length} entries)`),
       open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
   }
-  if(aiHas(q,"category","அதிக செலவு","most","top","எங்க செலவு")){
+  if(aiHas(q,"category","அதிக செலவு","most","top","எங்க செலவு","பிரிவில் அதிக","எந்தப் பிரிவு")){
     const by={}; rows.filter(e=>e.type!=="income").forEach(e=>{by[e.category]=(by[e.category]||0)+(+e.amount||0);});
     const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
-    if(!top.length) return {role:"bot",text:ct("இந்த மாசம் இன்னும் செலவு entry இல்ல.","No expense entries this month yet."),open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
-    return {role:"bot",text:ct("## இந்த மாசம் அதிக செலவு\n\n","## Top spending this month\n\n")+
+    if(!top.length) return {role:"bot",text:ct("இந்த மாதம் இன்னும் செலவுப் பதிவு இல்லை.","No expense entries this month yet."),open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
+    return {role:"bot",text:ct("## இந்த மாதம் அதிக செலவு\n\n","## Top spending this month\n\n")+
       top.map(([c,v],i)=>`${i+1}. **${c}** — ${inr(v)}`).join("\n"),
       open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
   }
-  if(aiHas(q,"இன்னைக்கு","today")){
+  if(aiHas(q,"இன்னைக்கு","இன்று","today")){
     const tRows=spend.filter(e=>e.date===spendTodayISO());
-    return {role:"bot",text:ct(`## இன்னைக்கு கணக்கு\n\n- **செலவு:** ${inr(aiSum(tRows,"expense"))}\n- **வரவு:** ${inr(aiSum(tRows,"income"))}\n- **Entries:** ${tRows.length}`,
+    return {role:"bot",text:ct(`## இன்றைய கணக்கு\n\n- **செலவு:** ${inr(aiSum(tRows,"expense"))}\n- **வரவு:** ${inr(aiSum(tRows,"income"))}\n- **பதிவுகள்:** ${tRows.length}`,
       `## Today's account\n\n- **Expense:** ${inr(aiSum(tRows,"expense"))}\n- **Income:** ${inr(aiSum(tRows,"income"))}\n- **Entries:** ${tRows.length}`),
       open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
   }
@@ -2295,29 +2448,29 @@ function aiAnswer(raw){
       open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →")};
   }
   /* my email / mobile */
-  if(aiHas(q,"email","இமெயில்","மெயில்") && !aiWantsOpen(q)){
+  if(aiHas(q,"email","இமெயில்","மெயில்","மின்னஞ்சல்") && !aiWantsOpen(q)){
     const em=(profile&&profile.email)||"";
     const loginHit=aiFindItems(q).find(h=>h.mod==="logins");
-    if(em) return {role:"bot",text:ct(`## உங்க email\n\n**${em}**`+(loginHit?`\n\nLogin item-ம் இருக்கு: **${loginHit.it.name}**`:""),
+    if(em) return {role:"bot",text:ct(`## உங்க மின்னஞ்சல்\n\n**${em}**`+(loginHit?`\n\nஉள்நுழைவுப் பொருளும் இருக்கிறது: **${loginHit.it.name}**`:""),
       `## Your email\n\n**${em}**`+(loginHit?`\n\nLogin item also saved: **${loginHit.it.name}**`:"")),
       open:loginHit?`item:logins:${loginHit.index}`:"settings",
-      openLabel:loginHit?ct("Login திறங்க →","Open login →"):ct("Settings திறங்க →","Open Settings →")};
+      openLabel:loginHit?ct("உள்நுழைவைத் திறங்க →","Open login →"):ct("Settings திறங்க →","Open Settings →")};
   }
   /* expiry / due dates */
-  if(aiHas(q,"expiry","expir","due","warranty","காலாவதி","முடிய")){
+  if(aiHas(q,"expiry","expir","due","warranty","காலாவதி","முடிய","நெருங்க")){
     const soon=[];
     ["govt","cards","bills","logins","health"].forEach(mod=>(data[mod]||[]).forEach(it=>{
       if(it.date) soon.push({mod,it,date:it.date}); }));
     soon.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-    if(!soon.length) return {role:"bot",text:ct("Expiry date போட்ட item எதுவும் இல்ல. Bill / card add பண்ணும்போது date போட்டா இங்க காட்டுவேன்.",
+    if(!soon.length) return {role:"bot",text:ct("காலாவதித் தேதி போட்ட பொருள் எதுவும் இல்லை. ரசீது / அட்டை சேர்க்கும்போது தேதி போட்டால் இங்கே காட்டுவேன்.",
       "No items with an expiry date yet. Add a date on a bill or card and I will track it here.")};
-    return {role:"bot",text:ct("## Date இருக்க items\n\nமுதல்ல முடியறது மேல:\n\n","## Dated items\n\nSoonest first:\n\n")+
+    return {role:"bot",text:ct("## தேதி உள்ள பொருட்கள்\n\nமுதலில் முடிவது மேலே:\n\n","## Dated items\n\nSoonest first:\n\n")+
       soon.slice(0,5).map(x=>`- **${x.it.name}** — ${x.date}`).join("\n"),
       open:soon[0].mod,openLabel:ct("திறங்க →","Open →")};
   }
   /* notes */
-  if(aiHas(q,"note","குறிப்பு","diary")){
-    if(!notes.length) return {role:"bot",text:ct("இன்னும் note எதுவும் இல்ல.","No notes yet."),open:"notes",openLabel:ct("Notes திறங்க →","Open Notes →")};
+  if(aiHas(q,"note","குறிப்ப","diary")){
+    if(!notes.length) return {role:"bot",text:ct("இன்னும் குறிப்பு எதுவும் இல்லை.","No notes yet."),open:"notes",openLabel:ct("Notes திறங்க →","Open Notes →")};
     const toks=q.split(/[^a-z0-9\u0B80-\u0BFF]+/).filter(w=>w.length>2&&!["note","notes","குறிப்பு","காட்டு","திற","open","show","என்","எடுத்து"].includes(w));
     let best=null;
     notes.forEach((n,i)=>{ const hay=(String(n.title||"")+" "+String(n.body||"")).toLowerCase();
@@ -2325,60 +2478,64 @@ function aiAnswer(raw){
       if(sc&&(!best||sc>best.sc)) best={n,i,sc}; });
     const pick=best||(()=>{ const [n,i]=orderedEntries(notes)[0]; return {n,i}; })();
     const body=String(pick.n.body||"").slice(0,1000);
-    return {role:"bot",text:ct(`## 📝 ${pick.n.title||"Note"}\n\n${body||"(உள்ளே எதுவும் எழுதல)"}\n\nNotes-ல திறக்கிறேன்…`,
+    return {role:"bot",text:ct(`## 📝 ${pick.n.title||"Note"}\n\n${body||"(உள்ளே எதுவும் எழுதவில்லை)"}\n\nNotes-இல் திறக்கிறேன்…`,
       `## 📝 ${pick.n.title||"Note"}\n\n${body||"(nothing written inside)"}\n\nOpening it in Notes…`),
-      open:"note:"+pick.i,openLabel:ct("Note மறுபடி திறங்க →","Open note again →"),
+      open:"note:"+pick.i,openLabel:ct("குறிப்பை மீண்டும் திறங்க →","Open note again →"),
       action:{kind:"note",index:pick.i}};
   }
   /* emergency */
-  if(aiHas(q,"emergency","blood","அவசரம்","ரத்தம்")){
+  if(aiHas(q,"emergency","blood","அவசரம்","ரத்தம்","இரத்த")){
     const hb=(data.health||[]).find(it=>/blood/i.test((it.type||"")+" "+(it.name||"")));
     const blood=EMG.blood||(hb&&(hb.detail||hb.sub))||"—";
-    return {role:"bot",text:ct(`## Emergency\n\n- **Blood group:** ${blood}${EMG.c1&&EMG.c1[0]?"\n- **Contact:** "+EMG.c1[0]:""}`,
+    return {role:"bot",text:ct(`## அவசரத் தகவல்\n\n- **இரத்த வகை:** ${blood}${EMG.c1&&EMG.c1[0]?"\n- **தொடர்பு:** "+EMG.c1[0]:""}`,
       `## Emergency\n\n- **Blood group:** ${blood}${EMG.c1&&EMG.c1[0]?"\n- **Contact:** "+EMG.c1[0]:""}`),
       open:"emergency",openLabel:ct("Emergency Card →","Emergency Card →")};
   }
   /* vault counts */
   if(aiHas(q,"மொத்தம்","how many","count","items","vault-ல","vault la")){
     const total=["govt","cards","bills","logins","health"].reduce((a,m)=>a+(data[m]||[]).length,0);
-    return {role:"bot",text:ct(`## Vault-ல மொத்தம் ${total} items\n\n- **Govt Proofs:** ${data.govt.length}\n- **Cards:** ${data.cards.length}\n- **Bills & Warranties:** ${data.bills.length}\n- **Encrypted Logins:** ${data.logins.length}\n- **Health:** ${data.health.length}\n- **Notes:** ${notes.length}\n- **Spend entries:** ${spend.length}`,
+    return {role:"bot",text:ct(`## பெட்டகத்தில் மொத்தம் ${total} பொருட்கள்\n\n- **Govt Proofs:** ${data.govt.length}\n- **Cards:** ${data.cards.length}\n- **Bills & Warranties:** ${data.bills.length}\n- **Encrypted Logins:** ${data.logins.length}\n- **Health:** ${data.health.length}\n- **Notes:** ${notes.length}\n- **Spend பதிவுகள்:** ${spend.length}`,
       `## ${total} items in your Vault\n\n- **Govt Proofs:** ${data.govt.length}\n- **Cards:** ${data.cards.length}\n- **Bills & Warranties:** ${data.bills.length}\n- **Encrypted Logins:** ${data.logins.length}\n- **Health:** ${data.health.length}\n- **Notes:** ${notes.length}\n- **Spend entries:** ${spend.length}`),
-      open:"home",openLabel:ct("Vault திறங்க →","Open Vault →")};
+      open:"home",openLabel:ct("பெட்டகத்தைத் திறங்க →","Open Vault →")};
   }
   /* general app help (local knowledge, no API needed) */
   const help=(ta,en,open,openLabel)=>({role:"bot",text:ct(ta,en),open,openLabel:openLabel||ct("திறங்க →","Open →")});
-  if(aiHas(q,"எப்படி use","how do i use","how to use","use பண்ணுவது","use pannuvathu","eppadi use","என்ன பண்ணலாம்","what can you do","help","உதவி","இந்த app","this app","drovvault என்ன","what is drovvault"))
-    return help("## DrovVault use பண்றது easy\n\n1. **Vault** — Aadhaar, card, bill, login, health photo/details save பண்ணுங்க.\n2. **Spend** — daily வரவு/செலவு போடுங்க, chart-ல பாருங்க.\n3. **Notes** — குறிப்பு எழுதுங்க.\n4. **AI** — என்கிட்ட தமிழ்லயே கேளுங்க, mic தொட்டு பேசலாம்.\n\n**Settings**-ல colour, language, cloud sync இருக்கு.",
-      "## Using DrovVault is easy\n\n1. **Vault** — save Aadhaar, cards, bills, logins, health photos/details.\n2. **Spend** — add daily income/expense, see the chart.\n3. **Notes** — write notes.\n4. **AI** — ask me by mic or typing.\n\n**Settings** has colour, language and cloud sync.","home",ct("Vault திறங்க →","Open Vault →"));
-  if(aiHas(q,"add பண்ண","add pann","எப்படி add","how to add","document add","card add","photo add","சேர்க்க"))
-    return help("## Document / card add பண்றது\n\n1. **Vault** திறங்க.\n2. கீழ **+ Add new** தொடுங்க.\n3. Category choose பண்ணுங்க — **Govt / Cards / Bills / Logins / Health**.\n4. Photo camera/gallery-ல இருந்து போடுங்க.\n5. **Save** தொடுங்க.\n\n**Spend-க்கு:** Spend tab-ல amount + category + **Save entry**.",
-      "## Add a document / card\n\n1. Open **Vault**.\n2. Tap **+ Add new** at the bottom.\n3. Choose a category — **Govt / Cards / Bills / Logins / Health**.\n4. Add a photo from camera/gallery.\n5. Tap **Save**.\n\n**For Spend:** Spend tab, amount + category + **Save entry**.","home",ct("Vault திறங்க →","Open Vault →"));
-  if(aiHas(q,"restore","backup","cloud","sync","phone மாற","new phone","uninstall","திரும்ப வருமா"))
-    return help("## Restore / Cloud save\n\nCloud save **ON** இருந்தா, புது phone-ல:\n\n1. அதே **email** போடுங்க.\n2. **Email OTP** போடுங்க.\n3. அதே **6-digit PIN** போடுங்க.\n\nData திரும்ப வரும். **Settings**-ல Cloud save status பாருங்க.\n\n> Email இல்லனா data இந்த phone-ல மட்டும் தான் இருக்கும் — email add பண்றது நல்லது.",
-      "## Restore / Cloud save\n\nWith Cloud save **ON**, on a new phone:\n\n1. Enter the same **email**.\n2. Enter the **email OTP**.\n3. Enter the same **6-digit PIN**.\n\nYour data returns. Check Cloud save status in **Settings**.\n\n> Without email, data stays only on this phone — adding email is safer.","settings",ct("Settings திறங்க →","Open Settings →"));
-  if(aiHas(q,"pin மறந்த","forgot pin","pin forgot","fingerprint","face id","lock"))
-    return help("PIN தான் உங்க சாவி — அதை யார்கிட்டயும் சொல்லாதீங்க. Settings-ல Fingerprint / Face ID set பண்ணா PIN இல்லாமயும் திறக்கலாம்.\nPIN மறந்தா email OTP வழியா restore பண்ணி புது PIN வைக்கலாம்.",
-      "Your PIN is your key — never share it. Set Fingerprint / Face ID in Settings to open without the PIN.\nIf you forget the PIN, restore with email OTP and set a new PIN.","settings",ct("Settings திறங்க →","Open Settings →"));
-  if(aiHas(q,"colour","color","theme","dark","light mode","நிறம்","language","மொழி","tamil","தமிழ் மாத்த"))
-    return help("மேல இருக்க தமிழ் / EN தொட்டா language மாறும்.\nColour + Dark/Light: Settings → App Colour-ல Plum / Green / Violet choose பண்ணுங்க.\nMic voice தமிழ் default — composer-ல தமிழ்/EN button தொட்டு மாத்தலாம்.",
-      "Tap தமிழ் / EN at the top to change language.\nColour + Dark/Light: Settings → App Colour, choose Plum / Green / Violet.\nMic voice is Tamil by default — tap the தமிழ்/EN button in the composer to switch.","settings",ct("Settings திறங்க →","Open Settings →"));
-  if(aiHas(q,"safe","privacy","பாதுகாப்பு","secure","data எங்க","where is my data"))
-    return help("## உங்க data பாதுகாப்பு 🔒\n\n- Data **encrypted**.\n- **Password / CVV** நான் chat-ல காட்டவே மாட்டேன்.\n- Vault பதில் இந்த **phone data**-ல இருந்தே வரும்.\n- General AI **ON** இருந்தா general கேள்வி மட்டும் Gemini-க்கு போகும்.\n\n> Vault data, password, card எதுவும் வெளிய போகாது.",
-      "## Your data is safe 🔒\n\n- Data is **encrypted**.\n- I never show **passwords or CVV** in chat.\n- Vault answers come from data on **this phone**.\n- With General AI **ON**, only the general question goes to Gemini.\n\n> No Vault data, passwords or cards are sent out.");
-  if(aiHas(q,"install","home screen","icon","app மாதிரி"))
-    return help("Browser menu (⋮) → Install app / Add to Home screen தொடுங்க. அப்புறம் home screen icon தொட்டே app மாதிரி திறக்கலாம்.",
-      "Browser menu (⋮) → Install app / Add to Home screen. Then open it from the home-screen icon like an app.");
+  if(aiHas(q,"எப்படி use","how do i use","how to use","use பண்ணுவது","use pannuvathu","eppadi use","என்ன பண்ணலாம்","what can you do","help","உதவி","this app","பயன்படுத்துவது","எப்படிப் பயன்படுத்த"))
+    return aiExplainApp();
+  if(aiHas(q,"add பண்ண","add pann","எப்படி add","how to add","document add","card add","photo add","சேர்க்க","சேர்ப்பது"))
+    return help("## ஆவணம் / அட்டை சேர்ப்பது\n\n1. **Vault** திறங்க.\n2. கீழே **+ Add new** தொடுங்க.\n3. பகுதியைத் தேர்ந்தெடுங்க — **Govt / Cards / Bills / Logins / Health**.\n4. புகைப்படத்தைப் படக்கருவி / படத்தொகுப்பில் இருந்து போடுங்க.\n5. **Save** தொடுங்க.\n\n**செலவுக்கு:** Spend பகுதியில் தொகை + பிரிவு + **Save entry**.",
+      "## Add a document / card\n\n1. Open **Vault**.\n2. Tap **+ Add new** at the bottom.\n3. Choose a category — **Govt / Cards / Bills / Logins / Health**.\n4. Add a photo from camera/gallery.\n5. Tap **Save**.\n\n**For Spend:** Spend tab, amount + category + **Save entry**.",
+      "home",ct("பெட்டகத்தைத் திறங்க →","Open Vault →"));
+  if(aiHas(q,"restore","backup","cloud","sync","phone மாற","new phone","uninstall","திரும்ப வருமா","மீட்பு","மீட்க","வேறு தொலைபேசி","புது தொலைபேசி","clear data","அழித்தால்","ஒத்திசைவு"))
+    return help("## மீட்பு / மேகச் சேமிப்பு\n\nமேகச் சேமிப்பு இயக்கத்தில் இருந்தால், புதுத் தொலைபேசியில்:\n\n1. அதே **மின்னஞ்சலைப்** போடுங்க.\n2. **மின்னஞ்சல் OTP** போடுங்க.\n3. அதே **6 இலக்க PIN** போடுங்க.\n\nகைபேசி எண் மட்டும் போதாது. மேக ஒத்திசைவு **மறையாக்கத்துடன்** நடக்கும். **Settings**-இல் மேகச் சேமிப்பு நிலையைப் பாருங்க.\n\n> ⚠️ உண்மையாகச் சொல்கிறேன்: வேறு தொலைபேசியில் மீட்பு **இன்னும் சோதித்து உறுதி செய்யப்படவில்லை**. மாதிரித் தகவலில் அந்தச் சோதனை முடியும் வரை செயலியை நீக்காதீங்க, தகவலை அழிக்காதீங்க, புது உண்மையான Aadhaar / அட்டைப் புகைப்படம் சேர்க்காதீங்க. மின்னஞ்சல் இல்லையென்றால் தகவல் இந்தத் தொலைபேசியில் மட்டும் தான் இருக்கும்.",
+      "## Restore / Cloud save\n\nWith Cloud save ON, on a new phone:\n\n1. Enter the same **email**.\n2. Enter the **email OTP**.\n3. Enter the same **6-digit PIN**.\n\nMobile number alone is not enough. Cloud sync is **encrypted**. Check Cloud save status in **Settings**.\n\n> ⚠️ Honestly: restore on another phone is **not proven yet**. Until that dummy-data test passes, do not uninstall the app, do not clear its data, and do not add new real Aadhaar / card photos. Without email, data stays only on this phone.",
+      "settings",ct("Settings திறங்க →","Open Settings →"));
+  if(aiHas(q,"pin மறந்த","forgot pin","pin forgot","fingerprint","face id","lock","pin என்ன","கைரேகை"))
+    return help("## PIN\n\nPIN தான் உங்க சாவி — யாரிடமும் சொல்லாதீங்க. **Settings**-இல் Fingerprint / Face ID அமைத்தால் PIN இல்லாமலும் திறக்கலாம்.\n\nமீட்புக்கு அதே **மின்னஞ்சல் + மின்னஞ்சல் OTP + அதே 6 இலக்க PIN** வேண்டும்; PIN மறந்தால் தகவல் திறக்காமல் போகலாம், அதனால் PIN-ஐ நினைவில் வையுங்க.",
+      "## PIN\n\nYour PIN is your key — never share it. Set Fingerprint / Face ID in **Settings** to open without the PIN.\n\nRestore needs the same **email + email OTP + the same 6-digit PIN**; if the PIN is forgotten the data may not open, so keep it in mind.",
+      "settings",ct("Settings திறங்க →","Open Settings →"));
+  if(aiHas(q,"language","மொழி","tamil","தமிழ் மாத்த","english மாத்த"))
+    return help("மேலே உள்ள **தமிழ் / EN** தொட்டால் மொழி மாறும். புதிதாக வருபவர்களுக்கு English முதலில் வரும்; தமிழைத் தேர்ந்தெடுத்தால் அதே தொடரும்.\n\nநிறம் வேண்டுமானால்: **Settings → App Colour**-இல் **Plum / Green / Violet**, **Light / Dark**.",
+      "Tap **தமிழ் / EN** at the top to change language. Fresh users start in English; a saved Tamil choice stays.\n\nFor colour: **Settings → App Colour**, **Plum / Green / Violet** with **Light / Dark**.",
+      "settings",ct("Settings திறங்க →","Open Settings →"));
+  if(aiHas(q,"safe","privacy","பாதுகாப்பு","secure","data எங்க","where is my data","தகவல் எங்கே"))
+    return help("## உங்க தகவல் பாதுகாப்பு 🔒\n\n- தகவல் **மறையாக்கத்தில்** இருக்கும்; மேக ஒத்திசைவும் மறையாக்கத்துடன் தான்.\n- **கடவுச்சொல் / CVV** அரட்டையில் ஒருபோதும் காட்ட மாட்டேன்.\n- பெட்டகப் பதில்கள் இந்த **தொலைபேசித் தகவலில்** இருந்தே வரும்.\n- General AI இயக்கத்தில் இருந்தால் பொதுக் கேள்வியின் சொற்கள் மட்டும் Gemini-க்குப் போகும்.\n- இந்த அரட்டை இந்த அமர்வுக்கு மட்டும்; வெளியேறினால் அழிந்துவிடும்.\n\n> பெட்டகத் தகவல், கடவுச்சொல், அட்டை எதுவும் வெளியே போகாது.",
+      "## Your data is safe 🔒\n\n- Data is **encrypted**, and cloud sync is encrypted too.\n- I never show **passwords or CVV** in chat.\n- Vault answers come from data on **this phone**.\n- With General AI ON, only the words of a general question go to Gemini.\n- This chat is session-only; it is deleted when you leave.\n\n> No Vault data, passwords or cards are sent out.");
+  if(aiHas(q,"install","home screen","icon","app மாதிரி","நிறுவ"))
+    return help("உலாவிப் பட்டியல் (⋮) → **Install app / Add to Home screen** தொடுங்க. பிறகு முகப்புத் திரைச் சின்னத்தைத் தொட்டே செயலி போலத் திறக்கலாம்.",
+      "Browser menu (⋮) → **Install app / Add to Home screen**. Then open it from the home-screen icon like an app.");
   if(aiHas(q,"delete","நீக்க","remove"))
-    return help("Item / note / spend entry-ல Delete button இருக்கும், தொட்டா confirm கேட்டு நீக்கும்.\nCategory வேண்டாம்னா Spend → Customize-ல Hide பண்ணலாம்.",
-      "Every item / note / spend entry has a Delete button with confirmation.\nTo hide a category, use Spend → Customize → Hide.","spend",ct("Spend திறங்க →","Open Spend →"));
-  if(aiHas(q,"mic","voice","பேச","speak","குரல்"))
-    return help("கீழ 🎤 mic தொட்டு தமிழ்ல பேசுங்க — தமிழ் voice தான் default. பதிலும் குரல்ல வரும் (மேல 🔊 toggle).\nEnglish-ல பேசணும்னா composer-ல தமிழ் button தொட்டு EN ஆக்குங்க.",
-      "Tap 🎤 and speak — Tamil voice is the default, and answers can be spoken too (🔊 toggle above).\nFor English, tap the தமிழ் button in the composer to switch to EN.");
-  if(aiHas(q,"thank","நன்றி","super","நல்லா இருக்கு","good"))
-    return help("நன்றி! 😊 வேற ஏதாவது தெரியணும்னா கேளுங்க — செலவு, document, expiry, app help எதுவா இருந்தாலும்.",
+    return help("ஒவ்வொரு பொருள் / குறிப்பு / செலவுப் பதிவிலும் **Delete** பொத்தான் இருக்கும்; தொட்டால் உறுதி கேட்டு நீக்கும்.\n\nபிரிவு வேண்டாமென்றால் **Spend → Customize**-இல் மறைக்கலாம்.",
+      "Every item / note / spend entry has a **Delete** button with confirmation.\n\nTo hide a category, use **Spend → Customize → Hide**.",
+      "spend",ct("Spend திறங்க →","Open Spend →"));
+  if(aiHas(q,"mic","voice","பேச","speak","குரல்","ஒலிவாங்கி","robot","ரோபோ"))
+    return help("## ஒலிவாங்கியும் குரலும் 🎤\n\nகீழே உள்ள **ஒரே ஒலிவாங்கியைத்** தொட்டுத் தமிழில் பேசுங்க — தமிழ் (ta-IN) தான் முதன்மை. பதிலும் **ஆண் குரலில், சற்று வேகமாக** வரும்; மேலே உள்ள 🔊 பொத்தானில் குரலை நிறுத்தலாம், இயக்கலாம்.",
+      "## Mic and voice 🎤\n\nTap the **one mic** below and speak in Tamil — Tamil (ta-IN) is the default. Answers come in a **male voice, slightly fast**; use the 🔊 button above to switch the voice off or on.");
+  if(aiHas(q,"thank","நன்றி","super","நல்லா இருக்கு","good","நன்றாக"))
+    return help("நன்றி! 😊 வேறு ஏதாவது தெரிய வேண்டுமானால் கேளுங்க — செலவு, ஆவணம், காலாவதி, செயலி உதவி எதுவாக இருந்தாலும்.",
       "Thank you! 😊 Ask me anything else — spending, documents, expiry, or app help.");
-  if(aiHas(q,"date","இன்னைக்கு தேதி","today date","time","மணி"))
-    return help("இன்னைக்கு: "+new Date().toLocaleDateString("ta-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),
+  if(aiHas(q,"date","இன்னைக்கு தேதி","இன்றைய தேதி","today date","time","மணி"))
+    return help("இன்று: "+new Date().toLocaleDateString("ta-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),
       "Today: "+new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
   /* find a document/item */
   const hits=aiFindItems(q);
@@ -2391,17 +2548,18 @@ function aiAnswer(raw){
       return `- **${it.name}**${extra}${user} — ${where}`;
     });
     const hasPhoto=allPhotos(top.it).length>0;
-    return {role:"bot",text:ct("## கிடைச்சது — திறக்கிறேன்\n\n","## Found it — opening\n\n")+lines.join("\n")+
-      (top.mod==="logins"?ct("\n\n🔒 Password item-ல **eye button** தொட்டா தான் தெரியும்.","\n\n🔒 Tap the **eye button** on the item to see the password."):""),
-      open:`item:${top.mod}:${top.index}`,openLabel:ct("மறுபடி திறங்க →","Open again →"),
+    return {role:"bot",text:ct("## கிடைத்தது — திறக்கிறேன்\n\n","## Found it — opening\n\n")+lines.join("\n")+
+      (top.mod==="logins"?ct("\n\n🔒 கடவுச்சொல் பொருளில் உள்ள **கண் பொத்தானைத் தொட்டால்** தான் தெரியும்.","\n\n🔒 Tap the **eye button** on the item to see the password."):""),
+      open:`item:${top.mod}:${top.index}`,openLabel:ct("மீண்டும் திறங்க →","Open again →"),
       action:{kind:"item",mod:top.mod,index:top.index,photo:hasPhoto&&aiWantsOpen(q)}};
   }
   if(/^(hi|hello|hey)\b/.test(q)||aiHas(q,"வணக்கம்","assalamu","ஹாய்"))
-    return {role:"bot",text:ct(`Hi${firstName()?", "+firstName():""} 👋 நல்லா இருக்கீங்களா? என்ன தெரியணும்? செலவு, document, expiry, note — கேளுங்க.`,
+    return {role:"bot",text:ct(`Hi${firstName()?", "+firstName():""} 👋 நல்லா இருக்கீங்களா? என்ன தெரிய வேண்டும்? செலவு, ஆவணம், காலாவதி, குறிப்பு — கேளுங்க.`,
       `Hi${firstName()?", "+firstName():""} 👋 How are you? What would you like to know? Spending, a document, expiry, notes — just ask.`)};
-  /* fallback: honest scope + suggestions */
-  return {role:"bot",fallback:true,text:ct("அது என் data-ல கிடைக்கல. நான் உங்க **Vault / Spend / Notes**-ல இருக்கதுக்கு மட்டும் தான் பதில் சொல்வேன்.\n\n### Try பண்ணுங்க\n\n- “இந்த மாசம் செலவு எவ்வளவு?”\n- “Aadhaar எங்க இருக்கு?”\n- “இந்த app எப்படி use பண்ணுவது?”",
-    "I could not find that in your data. I answer only from your **Vault / Spend / Notes**.\n\n### Try asking\n\n- “How much did I spend this month?”\n- “Where is my Aadhaar?”\n- “How do I use this app?”")};
+  /* fallback: honest scope + suggestions (general questions go to Gemini
+     from aiAsk when General AI is ON; this text is the local fallback) */
+  return {role:"bot",fallback:true,text:ct("அது என் தகவலில் கிடைக்கவில்லை. நான் உங்க **Vault / Spend / Notes** பற்றியும் இந்தச் செயலி பற்றியும் பதில் சொல்வேன்.\n\n### இப்படிக் கேட்டுப் பாருங்க\n\n- “இது என்ன மாதிரி செயலி? முழுசா விளக்குங்க”\n- “இந்த மாதம் செலவு எவ்வளவு?”\n- “Aadhaar எங்கே இருக்கிறது?”",
+    "I could not find that in your data. I answer about your **Vault / Spend / Notes** and about this app.\n\n### Try asking\n\n- “What kind of app is this? Explain fully”\n- “How much did I spend this month?”\n- “Where is my Aadhaar?”")};
 }
 
 function render(){
@@ -2998,7 +3156,8 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal()
 const ct = (ta,en) => lang==="ta" ? ta : en;
 /* App Colour: accent + mode only; never touches auth/data/PIN. */
 function setAppColour(accent,mode){
-  if(accent==="plum")accent="plum"; if(["plum","green","violet"].indexOf(accent)<0) accent="violet";
+  if(accent&&accent.charAt(0)==="m")accent="plum"; /* old saved colour migrates to Plum */
+  if(["plum","green","violet"].indexOf(accent)<0) accent="violet";
   if(mode!=="dark") mode="light";
   const d=document.documentElement; d.dataset.accent=accent; d.dataset.mode=mode;
   store.set("dv_accent",accent); store.set("dv_mode",mode);
@@ -3809,7 +3968,24 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=55").catch(()=>{}));
+  /* Force update (29 Dec 2026): check for a new worker on every load and
+     reload exactly once when it takes control, so an old cached copy
+     (old colour options) never stays on the phone. The session guard +
+     had-controller check make a reload loop impossible. */
+  const hadController = !!navigator.serviceWorker.controller;
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(!hadController || swReloaded) return;
+    try{ if(sessionStorage.getItem("dv_sw_reload_v56")) return;
+         sessionStorage.setItem("dv_sw_reload_v56","1"); }catch(e){}
+    swReloaded = true;
+    location.reload();
+  });
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js?v=56").then(reg=>{
+      if(reg) reg.update().catch(()=>{});
+    }).catch(()=>{});
+  });
 }
 </script>
 </body>
