@@ -695,7 +695,7 @@ ta:{
   chip1:"🔐 Encrypted", chip2:"☁️ Cloud save ON", chip3:"🚫 விளம்பரம் இல்ல",
   searchPh:"தேடுங்க… Aadhaar, card, bill",
   reminderT:"நினைவூட்டல்:", reminderB:"Expiry date போட்டா, நேரத்துக்கு நினைவூட்டும்.",
-  modules:"உங்க Vault", modulesSub:"5 முக்கிய பிரிவு",
+  modules:"உங்க Vault", modulesSub:"6 முக்கிய பிரிவு",
   items:"பொருட்கள்", add:"＋ புதுசு சேருங்க", back:"பின்னாடி",
   copy:"📋 Copy", copied:"Copy ஆயிடுச்சு ✓", share:"↗ Share", maskedShare:"🙈 Masked Share",
   view:"👁 பாருங்க", hide:"மறைங்க", del:"🗑 நீக்குங்க", deleted:"நீக்கிட்டோம்",
@@ -765,6 +765,7 @@ ta:{
     cards:["Cards","Credit / Debit card — CVV மறைச்சு, பாதுகாப்பா"],
     bills:["Bills & Warranties","Bill photo, விலை, warranty expiry reminder"],
     logins:["Encrypted Logins","Password எல்லாம் encryption-ல, OTP ஒருபோதும் இல்ல"],
+    health:["Health","மருந்து நேரம், BP / Sugar, Doctor visit, Report, Blood Group"],
     emergency:["Emergency Card","Lock screen-ல இருந்தே, 1-tap-ல தெரியும்"]
   }
 },
@@ -779,7 +780,7 @@ en:{
   chip1:"🔐 Encrypted", chip2:"☁️ Cloud save ON", chip3:"🚫 No ads",
   searchPh:"Search… Aadhaar, card, bill",
   reminderT:"Reminder:", reminderB:"Add expiry dates and DrovVault will remind you in time.",
-  modules:"Your Vault", modulesSub:"5 core modules",
+  modules:"Your Vault", modulesSub:"6 core modules",
   items:"items", add:"＋ Add new", back:"Back",
   copy:"📋 Copy", copied:"Copied ✓", share:"↗ Share", maskedShare:"🙈 Masked Share",
   view:"👁 View", hide:"Hide", del:"🗑 Delete", deleted:"Deleted",
@@ -849,6 +850,7 @@ en:{
     cards:["Cards","Credit / Debit cards — CVV masked, always safe"],
     bills:["Bills & Warranties","Bill photo, amount, warranty expiry reminder"],
     logins:["Encrypted Logins","Passwords encrypted, OTPs never stored"],
+    health:["Health","Medicine time, BP / Sugar, Doctor visit, Reports, Blood Group"],
     emergency:["Emergency Card","1-tap from lock screen, no unlock needed"]
   }
 }};
@@ -871,6 +873,7 @@ const ICONS = {
   cards:'<svg class="icn" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6 15h4"/></svg>',
   bills:'<svg class="icn" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>',
   logins:'<svg class="icn" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.6"/></svg>',
+  health:'<svg class="icn" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 12C19.5 16.4 12 21 12 21z"/><path d="M4 12h4l2-3 3 6 2-3h5"/></svg>',
   emergency:'<svg class="icn" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 12C19.5 16.4 12 21 12 21z"/><path d="M12 9v6M9 12h6"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>',
   vault:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="12" cy="12" r="3.4"/><path d="M12 8.6v-1M12 16.4v-1M8.6 12h-1M16.4 12h-1"/></svg>',
@@ -884,13 +887,15 @@ const MODS = [
   {id:"cards", cls:"c-teal"},
   {id:"bills", cls:"c-amber"},
   {id:"logins", cls:"c-pink"},
-  {id:"emergency", cls:"c-red", wide:true}
+  {id:"health", cls:"c-green"},
+  {id:"emergency", cls:"c-red"}
 ];
 const TYPE_PRESETS = {
   govt:["Aadhaar Card","PAN Card","Ration Card","Driving Licence","Vehicle RC","Passport","Voter ID","Birth Certificate","Other"],
   cards:["Credit Card","Debit Card","Prepaid Card","ATM Card","Other Card"],
   bills:["Electricity Bill","Water Bill","Phone Bill","Shop Bill","Warranty Card","Insurance","Other Bill"],
-  logins:["Gmail","Bank App","Shopping","Social Media","Work Login","Other Login"]
+  logins:["Gmail","Bank App","Shopping","Social Media","Work Login","Other Login"],
+  health:["Medicine","BP Record","Sugar Record","Doctor Visit","Medical Report","Blood Group","Other Health"]
 };
 function inferType(mod,it){
   if(it.type) return it.type;
@@ -898,7 +903,7 @@ function inferType(mod,it){
   const hit=(TYPE_PRESETS[mod]||[]).find(tp=>n.includes(tp.toLowerCase().replace(" card",""))||n.includes(tp.toLowerCase()));
   return hit || (TYPE_PRESETS[mod]||["Other"]).slice(-1)[0];
 }
-let data = { govt:[], cards:[], bills:[], logins:[], emergency:[] };
+let data = { govt:[], cards:[], bills:[], logins:[], health:[], emergency:[] };
 let notes = [];
 let spend = [];
 let spendCats = {custom:[], hidden:[], _v:0};
@@ -944,7 +949,7 @@ function saveState(){ clearTimeout(saveTimer);
   if(typeof scheduleCloudPush==="function") scheduleCloudPush(); }
 
 /* ================= state / helpers ================= */
-let view = {name:"home", mod:null, query:"", filter:"all", typeFilter:"all"};
+let view = {name:"ai", mod:null, query:"", filter:"all", typeFilter:"all"};
 let pin = "", idleTimer = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1479,7 +1484,8 @@ const aiQuickQs = () => [
   ct("என் Aadhaar எங்க இருக்கு?","Where is my Aadhaar?"),
   ct("Expiry வர்றது எதாவது இருக்கா?","Anything expiring soon?"),
   ct("Vault-ல மொத்தம் எத்தனை items?","How many items in my Vault?"),
-  ct("கடைசி note என்ன?","What is my latest note?")
+  ct("கடைசி note என்ன?","What is my latest note?"),
+  ct("என் blood group என்ன?","What is my blood group?")
 ];
 function aiHTML(){
   const hello = ct(`Hi${firstName()?", "+esc(firstName()):""} 👋 நான் உங்க DrovVault AI.\nஉங்க Vault, Spend, Notes பத்தி கேளுங்க — இந்த phone-ல இருக்க data-ல இருந்தே பதில் சொல்றேன்.`,
@@ -1487,7 +1493,7 @@ function aiHTML(){
   const msgs = aiChat.length ? aiChat : [{role:"bot", text:hello}];
   return `<section class="screen on">
     <div class="ai-hero"><div class="ai-orb">✨</div>
-      <h2>${ct("AI Assistant","AI Assistant")}</h2>
+      <h2>${ct("Hey, AI Assistant ✨","Hey, AI Assistant ✨")}</h2>
       <p>${ct("உங்க data பத்தி கேளுங்க. செலவு கணக்கு, document எங்க இருக்கு, expiry, notes — உடனே பதில்.",
               "Ask about your data. Spending, where a document is, expiry, notes — instant answers.")}</p>
       <span class="ai-privacy">🔒 ${ct("இந்த phone-லயே பதில் • வெளிய எதுவும் போகாது","Answered on this phone • nothing leaves it")}</span>
@@ -1518,7 +1524,7 @@ function bindAI(){
   if(send) send.onclick=()=>aiAsk(inp?inp.value:"");
   document.querySelectorAll("[data-aiopen]").forEach(b=>b.onclick=()=>{
     const dest=b.dataset.aiopen;
-    if(["govt","cards","bills","logins"].includes(dest)) view={name:"module",mod:dest,query:"",filter:"all",typeFilter:"all"};
+    if(["govt","cards","bills","logins","health"].includes(dest)) view={name:"module",mod:dest,query:"",filter:"all",typeFilter:"all"};
     else if(dest==="emergency") view={name:"emergency",fromLock:false};
     else view={name:dest,mod:null,query:"",filter:"all",typeFilter:"all"};
     render(); const sc=$("#screens .screen"); if(sc) sc.scrollTop=0;
@@ -1532,7 +1538,7 @@ function aiFindItems(q){
   const stop=["where","is","my","the","find","show","எங்க","இருக்கு","இருக்கா","என்","காட்டு","தேடு","document","item"];
   const toks=q.split(/[^a-z0-9\u0B80-\u0BFF]+/).filter(w=>w.length>2&&!stop.includes(w));
   const hits=[];
-  ["govt","cards","bills","logins"].forEach(mod=>{
+  ["govt","cards","bills","logins","health"].forEach(mod=>{
     (data[mod]||[]).forEach(it=>{
       const hay=(it.name+" "+(it.sub||"")+" "+inferType(mod,it)+" "+(it.detail||"")).toLowerCase();
       const score=toks.filter(w=>hay.includes(w)).length;
@@ -1584,7 +1590,7 @@ function aiAnswer(raw){
   /* expiry / due dates */
   if(aiHas(q,"expiry","expir","due","warranty","காலாவதி","முடிய")){
     const soon=[];
-    ["govt","cards","bills","logins"].forEach(mod=>(data[mod]||[]).forEach(it=>{
+    ["govt","cards","bills","logins","health"].forEach(mod=>(data[mod]||[]).forEach(it=>{
       if(it.date) soon.push({mod,it,date:it.date}); }));
     soon.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     if(!soon.length) return {role:"bot",text:ct("Expiry date போட்ட item எதுவும் இல்ல. Bill / card add பண்ணும்போது date போட்டா இங்க காட்டுவேன்.",
@@ -1604,16 +1610,18 @@ function aiAnswer(raw){
   }
   /* emergency */
   if(aiHas(q,"emergency","blood","அவசரம்","ரத்தம்")){
-    return {role:"bot",text:ct(`Emergency Card: blood group ${EMG.blood||"—"}${EMG.c1&&EMG.c1[0]?", contact: "+EMG.c1[0]:""}`,
-      `Emergency Card: blood group ${EMG.blood||"—"}${EMG.c1&&EMG.c1[0]?", contact: "+EMG.c1[0]:""}`),
+    const hb=(data.health||[]).find(it=>/blood/i.test((it.type||"")+" "+(it.name||"")));
+    const blood=EMG.blood||(hb&&(hb.detail||hb.sub))||"—";
+    return {role:"bot",text:ct(`Blood group: ${blood}${EMG.c1&&EMG.c1[0]?", contact: "+EMG.c1[0]:""}`,
+      `Blood group: ${blood}${EMG.c1&&EMG.c1[0]?", contact: "+EMG.c1[0]:""}`),
       open:"emergency",openLabel:ct("Emergency Card →","Emergency Card →")};
   }
   /* vault counts */
   if(aiHas(q,"மொத்தம்","how many","count","items","vault-ல","vault la")){
-    const total=["govt","cards","bills","logins"].reduce((a,m)=>a+(data[m]||[]).length,0);
-    return {role:"bot",text:ct(`Vault-ல மொத்தம் ${total} items:\nGovt Proofs: ${data.govt.length} • Cards: ${data.cards.length}\nBills: ${data.bills.length} • Logins: ${data.logins.length}\nNotes: ${notes.length} • Spend entries: ${spend.length}`,
-      `${total} items in your Vault:\nGovt Proofs: ${data.govt.length} • Cards: ${data.cards.length}\nBills: ${data.bills.length} • Logins: ${data.logins.length}\nNotes: ${notes.length} • Spend entries: ${spend.length}`),
-      open:"home",openLabel:ct("Home திறங்க →","Open Home →")};
+    const total=["govt","cards","bills","logins","health"].reduce((a,m)=>a+(data[m]||[]).length,0);
+    return {role:"bot",text:ct(`Vault-ல மொத்தம் ${total} items:\nGovt Proofs: ${data.govt.length} • Cards: ${data.cards.length}\nBills: ${data.bills.length} • Logins: ${data.logins.length} • Health: ${data.health.length}\nNotes: ${notes.length} • Spend entries: ${spend.length}`,
+      `${total} items in your Vault:\nGovt Proofs: ${data.govt.length} • Cards: ${data.cards.length}\nBills: ${data.bills.length} • Logins: ${data.logins.length} • Health: ${data.health.length}\nNotes: ${notes.length} • Spend entries: ${spend.length}`),
+      open:"home",openLabel:ct("Vault திறங்க →","Open Vault →")};
   }
   /* find a document/item */
   const hits=aiFindItems(q);
@@ -1643,9 +1651,9 @@ function render(){
   $("#emgOpenBtn").textContent = t("emgOpen");
   $("#brandSub").textContent = t("brandSub");
   if($("#lockScreen").classList.contains("on")) renderAuth();
-  const nav = [["home",t("home")],["ai",t("ai")],["spend",t("spend")],["notes",t("notes")],["settings",t("settings")]];
-  $("#bottomNav").innerHTML = nav.map(([id,label]) =>
-    `<button data-nav="${id}" class="${(view.name===id||(id==="home"&&view.name==="module"))?"on":""}">${ICONS[id]}${label}</button>`).join("");
+  const nav = [["ai",t("ai"),"ai"],["home",t("vault"),"vault"],["spend",t("spend"),"spend"],["notes",t("notes"),"notes"],["settings",t("settings"),"settings"]];
+  $("#bottomNav").innerHTML = nav.map(([id,label,icon]) =>
+    `<button data-nav="${id}" class="${(view.name===id||(id==="home"&&(view.name==="module"||view.name==="emergency")))?"on":""}">${ICONS[icon]}${label}</button>`).join("");
 
   let html = "";
   if(view.name==="emergency"){
@@ -1655,11 +1663,11 @@ function render(){
     let results = "";
     const filterChips = `<div class="chiprow">` +
       [["all",t("filterAll")],["govt",L[lang].mod.govt[0]],["cards",L[lang].mod.cards[0]],
-       ["bills",L[lang].mod.bills[0]],["logins",L[lang].mod.logins[0]]]
+       ["bills",L[lang].mod.bills[0]],["logins",L[lang].mod.logins[0]],["health",L[lang].mod.health[0]]]
       .map(([id,label])=>`<button class="fchip ${view.filter===id?"on":""}" data-filter="${id}">${label}</button>`).join("") + `</div>`;
     if(q || view.filter!=="all"){
       const hits = [];
-      ["govt","cards","bills","logins"].forEach(mod=>{
+      ["govt","cards","bills","logins","health"].forEach(mod=>{
         if(view.filter!=="all" && view.filter!==mod) return;
         orderedEntries(data[mod]).forEach(([it,i])=>{
           const hay=(it.name+" "+(it.sub||"")+" "+inferType(mod,it)+" "+(it.detail||"")+" "+(it.date||"")).toLowerCase();
@@ -1818,7 +1826,7 @@ function render(){
   if(da) da.onclick = async () => {
     if(!confirm(t("confirmDelete"))) return;
     try{ if(cloud.session){ const c=await cloudClient(); await c.deleteAll(cloud.session.user_id); } }catch(e){}
-    data={govt:[],cards:[],bills:[],logins:[],emergency:[]}; notes=[]; spend=[]; spendCats={custom:[],hidden:[],_v:0}; EMG={name:"",blood:"",allergies:"",insurance:"",c1:["",""],c2:["",""]};
+    data={govt:[],cards:[],bills:[],logins:[],health:[],emergency:[]}; notes=[]; spend=[]; spendCats={custom:[],hidden:[],_v:0}; EMG={name:"",blood:"",allergies:"",insurance:"",c1:["",""],c2:["",""]};
     profile=null; cloud={session:null,dek:null,lastSync:0};
     ["dv_profile","dv_pin_hash","dv_pin_salt","dv_webauthn","dv_cloud_session","dv_dek_pin","dv_tombstones","dv_cloud_profile","dv_cloud_prompt","dv_emg"].forEach(k=>store.remove(k));
     idb.clear(); toast(t("deletedAll")); showLock();
@@ -2035,7 +2043,7 @@ function openAdd(mod, editIndex){
       cvv:g("addCvv"),helpline:g("addHelpline"),pass:g("addPass")};
     Object.keys(v).forEach(k=>{ if(v[k]!==null) extraDraft[k]=v[k]; });
   }
-  const opts = ["govt","cards","bills","logins"].map(m=>
+  const opts = ["govt","cards","bills","logins","health"].map(m=>
     `<option value="${m}" ${m===mod?"selected":""}>${L[lang].mod[m][0]}</option>`).join("");
   const initDetail = editing ? (editing.detail ?? (mod==="logins" ? (editing.user||"") :
     mod==="govt" ? (editing.copy||"") : mod==="cards" ? String(editing.num||"").replace(/\D/g,"").slice(-4) :
@@ -2312,7 +2320,7 @@ function cloudErrText(e){
 }
 function newId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
 function ensureIds(){
-  ["govt","cards","bills","logins"].forEach(mod=>data[mod].forEach(it=>{ if(!it._id) it._id=newId(); }));
+  ["govt","cards","bills","logins","health"].forEach(mod=>data[mod].forEach(it=>{ if(!it._id) it._id=newId(); }));
   notes.forEach(n=>{ if(!n._id) n._id=newId(); });
   spend.forEach(e=>{ if(!e._id) e._id=newId(); });
 }
@@ -2325,7 +2333,7 @@ function addTombstone(clientId){
 function collectEntries(){
   ensureIds();
   const out=[{client_id:"meta:profile", obj:{kind:"meta", profile:profile||{}, emg:EMG, spendCats}, ref:null}];
-  ["govt","cards","bills","logins"].forEach(mod=>data[mod].forEach(it=>
+  ["govt","cards","bills","logins","health"].forEach(mod=>data[mod].forEach(it=>
     out.push({client_id:"item:"+it._id, obj:{kind:"item", mod, item:it}, ref:it})));
   notes.forEach(n=>out.push({client_id:"note:"+n._id, obj:{kind:"note", note:n}, ref:n}));
   spend.forEach(e=>out.push({client_id:"spend:"+e._id, obj:{kind:"spend", entry:e}, ref:e}));
@@ -2374,7 +2382,7 @@ async function cloudPullMerge(){
     if(row.deleted){
       if(local && local.ref && row.version >= localV){
         if(obj.kind==="deleted" || true){
-          ["govt","cards","bills","logins"].forEach(mod=>{
+          ["govt","cards","bills","logins","health"].forEach(mod=>{
             const i=data[mod].findIndex(x=>"item:"+x._id===row.client_id);
             if(i>=0){ data[mod].splice(i,1); changed++; } });
           const ni=notes.findIndex(x=>"note:"+x._id===row.client_id);
@@ -2451,7 +2459,7 @@ function isDemoItem(it){
 }
 function removeDemoSeed(){
   let changed=false;
-  ["govt","cards","bills","logins"].forEach(mod=>{
+  ["govt","cards","bills","logins","health"].forEach(mod=>{
     const before=data[mod].length;
     data[mod]=data[mod].filter(it=>!isDemoItem(it));
     if(data[mod].length!==before) changed=true;
@@ -2953,7 +2961,7 @@ function unlock(){
   pin=""; drawPin();
   $("#lockScreen").classList.remove("on");
   const app=$("#app"); app.style.display="flex";
-  view={name:"home",mod:null,query:"",filter:"all",typeFilter:"all"}; render();
+  view={name:"ai",mod:null,query:"",filter:"all",typeFilter:"all"}; render();
   if(profile && !cloud.session){
     const today=new Date().toDateString();
     if(store.get("dv_cloud_prompt")!==today){
@@ -3031,7 +3039,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 (async()=>{
   await idb.open();
   const saved=await idb.get("state");
-  if(saved && saved.data){ data=saved.data; notes=saved.notes||[]; spend=saved.spend||[]; if(saved.spendCats) spendCats={custom:saved.spendCats.custom||[],hidden:saved.spendCats.hidden||[],_v:saved.spendCats._v||0}; removeDemoSeed(); }
+  if(saved && saved.data){ data={govt:[],cards:[],bills:[],logins:[],health:[],emergency:[],...saved.data}; ["govt","cards","bills","logins","health","emergency"].forEach(m=>{ if(!Array.isArray(data[m])) data[m]=[]; }); notes=saved.notes||[]; spend=saved.spend||[]; if(saved.spendCats) spendCats={custom:saved.spendCats.custom||[],hidden:saved.spendCats.hidden||[],_v:saved.spendCats._v||0}; removeDemoSeed(); }
   else saveState();
   handleMagicLinkReturn();
   render(); drawPin(); renderAuth();
@@ -3039,7 +3047,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=29").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=30").catch(()=>{}));
 }
 </script>
 </body>
