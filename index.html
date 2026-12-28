@@ -1796,7 +1796,7 @@ function aiHTML(){
   const msgs = aiChat.length ? aiChat : [{role:"bot", text:hello}];
   return `<section class="screen on ai-screen">
     <div class="ai-hero"><div class="ai-hero-top"><div class="ai-orb" aria-hidden="true">${aiRobotSVG()}</div>
-      <div><h2>${ct("Hey, AI Assistant","Hey, AI Assistant")}</h2>
+      <div><h2>${firstName()?ct("Hey "+esc(firstName())+",","Hey "+esc(firstName())+","):ct("Hi,","Hi,")} ${ct("This is Drov AI Assistant","This is Drov AI Assistant")}</h2>
       <p>${ct("செலவு, document, expiry, notes — கேளுங்க, உடனே பதில்.",
               "Spending, documents, expiry, notes — ask, instant answers.")}</p></div></div>
       <span class="ai-privacy">🔒 ${aiGeneralOn?ct("Vault data phone-லயே • General கேள்வி மட்டும் Gemini-க்கு போகும்","Vault data stays on phone • Only general questions go to Gemini"):ct("Data இந்த phone-லயே • Mic browser voice service use பண்ணலாம்","Data stays on this phone • Mic may use the browser voice service")}</span>
@@ -3492,7 +3492,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=39").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=40").catch(()=>{}));
 }
 </script>
 </body>
