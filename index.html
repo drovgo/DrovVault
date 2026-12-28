@@ -922,6 +922,25 @@ html[data-mode="light"] .phone{
 .ball-violet{background:
   radial-gradient(circle at 72% 22%,rgba(243,201,76,.95) 0 3px,transparent 5px),
   radial-gradient(circle at 30% 24%,#a78bfa,#5b21b6 42%,#2e123b 78%,#170f24)}
+
+/* ===== Dark mode only 50-60% dark, readable (29 Dec 2026, Mohamed) ===== */
+html[data-accent="violet"][data-mode="dark"]{--bg:#38304a;--card:#463d5c;--ink:#ffffff;--muted:#ddd6ee;
+  --line:#655a82;--soft:#413756;--tagbg:#52466e;--tagink:#e9e2ff;--accentink:#e3d7ff;--brandink:#ffffff;
+  --navbg:rgba(62,53,84,.96);--langline:#655a82;--body1:#332b45;--body2:#3d3452;--body3:#2f2740;
+  --phone1:#3d3452;--phone2:#352d47;--heroink:#f0eaff;--switchbg:#655a82;--pressbg:#4c3f68}
+html[data-accent="maroon"][data-mode="dark"]{--bg:#463036;--card:#554047;--ink:#ffffff;--muted:#ecd9de;
+  --line:#7a5c64;--soft:#4e3a40;--tagbg:#63474f;--tagink:#ffe4e9;--accentink:#ffd7de;--brandink:#ffffff;
+  --navbg:rgba(74,54,61,.96);--langline:#7a5c64;--body1:#3f2b31;--body2:#4a343b;--body3:#38262c;
+  --phone1:#4a343b;--phone2:#413036;--heroink:#ffeef1;--switchbg:#7a5c64;--pressbg:#5c424a}
+html[data-accent="green"][data-mode="dark"]{--bg:#2e423b;--card:#3b5249;--ink:#ffffff;--muted:#d3e8dd;
+  --line:#5c7a6d;--soft:#354c43;--tagbg:#466558;--tagink:#dcf7e9;--accentink:#c9f2dc;--brandink:#ffffff;
+  --navbg:rgba(52,76,67,.96);--langline:#5c7a6d;--body1:#283b34;--body2:#31473e;--body3:#24352f;
+  --phone1:#31473e;--phone2:#2b4038;--heroink:#eafff3;--switchbg:#5c7a6d;--pressbg:#415e51}
+html[data-mode="dark"] .bottomnav{background:var(--navbg)}
+html[data-mode="dark"] .ai-composer{background:var(--card);border-color:var(--line)}
+html[data-mode="dark"] .ai-composer input{color:var(--ink)}
+html[data-mode="dark"] .mod,html[data-mode="dark"] .item,html[data-mode="dark"] .set-row,
+html[data-mode="dark"] .colour-card,html[data-mode="dark"] .spend-stat{background:var(--card)}
 </style>
 </head>
 <body>
@@ -3686,7 +3705,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=49").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=50").catch(()=>{}));
 }
 </script>
 </body>
