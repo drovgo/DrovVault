@@ -1877,9 +1877,8 @@ function aiHTML(){
     </div>
     <div class="ai-composer">
       <span class="ai-composer-robot" aria-hidden="true">${aiRobotSVG()}</span>
-      <button type="button" class="ai-voicelang" id="aiVoiceLang" aria-label="${ct("Voice மொழி தமிழ் / English","Voice language Tamil / English")}" title="${ct("Voice மொழி","Voice language")}">${aiVoiceLang==="ta"?"தமிழ்":"EN"}</button>
       <button type="button" class="ai-mic" id="aiMic" aria-label="${ct("Mic-ல பேசுங்க","Speak with mic")}" title="${ct("Mic-ல பேசுங்க","Speak with mic")}">🎤</button>
-      <input type="text" id="aiInput" placeholder="${aiVoiceLang==="ta"?"🎤 தமிழ்ல பேசுங்க…":"🎤 Speak in English…"}" value="${esc(aiDraft)}" autocomplete="off">
+      <input type="text" id="aiInput" placeholder="Ask anything" value="${esc(aiDraft)}" autocomplete="off">
       <button type="button" class="ai-send" id="aiSend" aria-label="${ct("அனுப்புங்க","Send")}">➤</button>
     </div>
   </section>`;
@@ -1999,7 +1998,7 @@ function bindAI(){
     rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=3;
     let finalText="";
     rec.onstart=()=>{ aiListening=true; mic.classList.add("listening"); mic.textContent="⏹";
-      if(inp) inp.placeholder=aiVoiceLang==="ta"?"🎤 கேக்குறேன்… தமிழ்ல பேசுங்க":"🎤 Listening… speak now"; };
+      if(inp) inp.placeholder=aiVoiceLang==="ta"?"கேக்குறேன்… பேசுங்க":"Listening… speak now"; };
     rec.onresult=e=>{ let interim="";
       for(let i=e.resultIndex;i<e.results.length;i++){
         const alts=[...e.results[i]];
@@ -3644,7 +3643,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=46").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=47").catch(()=>{}));
 }
 </script>
 </body>
