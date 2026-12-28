@@ -1069,6 +1069,17 @@ img,svg{max-width:100%}
   animation:aiRing 1.5s ease-out infinite}
 .ai-mic.listening::after{animation-delay:.75s;border-color:color-mix(in srgb,var(--violet,#7c3aed) 65%,transparent)}
 @keyframes aiRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.65);opacity:0}}
+/* Premium stop (29 Dec 2026): glass disc + white/gold rounded square,
+   no emoji square. Wave beside it stays as Mohamed liked. */
+.ai-stop{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,238,194,.9));
+  border:1.5px solid rgba(243,201,76,.95);
+  box-shadow:0 5px 14px rgba(28,13,38,.35),inset 0 1px 0 #fff,inset 0 -3px 7px rgba(212,160,23,.35);
+  animation:aiStopIn .28s cubic-bezier(.2,.9,.3,1.35)}
+.ai-stop::before{content:"";width:11px;height:11px;border-radius:3.5px;
+  background:linear-gradient(145deg,var(--plum2,#2e123b),var(--violet,#7c3aed));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 5px rgba(28,13,38,.35)}
+@keyframes aiStopIn{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){
   .ai-wave i,.ai-mic.listening::before,.ai-mic.listening::after{animation:none!important}
   .ai-mic.listening::before,.ai-mic.listening::after{opacity:.45;transform:scale(1.18)}
@@ -2210,7 +2221,8 @@ function bindAI(){
     const micVisual=(on)=>{
       mic.classList.toggle("listening",on);
       if(composer) composer.classList.toggle("listening",on);
-      mic.textContent=on?"⏹":"🎤";
+      mic.innerHTML=on?'<span class="ai-stop" aria-hidden="true"></span>':"🎤";
+      mic.setAttribute("aria-label",on?ct("கேட்பதை நிறுத்துங்க","Stop listening"):ct("ஒலிவாங்கியில் பேசுங்க","Speak with mic"));
       if(inp) inp.placeholder=on?(aiVoiceLang==="ta"?"கேக்குறேன்… பேசுங்க":"Listening… speak now"):"Ask anything";
     };
     rec.onstart=()=>{ aiListening=true; micVisual(true); };
@@ -4235,7 +4247,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     location.reload();
   });
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("sw.js?v=57").then(reg=>{
+    navigator.serviceWorker.register("sw.js?v=58").then(reg=>{
       if(reg) reg.update().catch(()=>{});
     }).catch(()=>{});
   });
