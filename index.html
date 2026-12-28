@@ -974,6 +974,77 @@ html[data-mode="dark"] .sheet,html[data-mode="dark"] .crop-box{
     linear-gradient(180deg,var(--card),var(--soft));
   background-size:22px 22px,auto;color:var(--ink);
 }
+
+/* ===== Screen-cut / alignment audit + typing touchup (29 Dec 2026) =====
+   Later overrides had dropped safe-area insets; fixed taskbar (~86px+safe)
+   overlapped composer at 80px and toast sat on composer. 360px guards. */
+html,body{overflow-x:hidden}
+img,svg{max-width:100%}
+.topbar{padding:calc(12px + env(safe-area-inset-top)) 14px 8px}
+.screen{overflow-x:hidden;padding:6px 13px calc(100px + env(safe-area-inset-bottom))}
+.screen.on.ai-screen{padding-bottom:calc(172px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1 1 0;min-width:0}
+.bottomnav button span,.bottomnav button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-composer{bottom:calc(92px + env(safe-area-inset-bottom));align-items:center}
+.toast{bottom:calc(158px + env(safe-area-inset-bottom));width:max-content;max-width:min(92vw,404px);overflow-wrap:anywhere}
+.brand{min-width:0;overflow:hidden}
+.brand h1{overflow:hidden;text-overflow:ellipsis}
+.top-actions{gap:6px}
+.search input{min-width:0}
+.back-row>div{min-width:0;flex:1}
+.back-row h2,.back-row p,.item h4,.set-row h4,.set-row p,.mod p,.hero h2,.hero p,
+.spend-card h3,.colour-card h4,.colour-card p,.legal{overflow-wrap:anywhere}
+.item .row>div,.set-row>span:first-child{min-width:0;flex:1 1 auto}
+.set-row>.btn,.set-row>b,.set-row .lang-toggle{flex:0 0 auto}
+.set-row .btn{white-space:normal;text-align:center}
+.grid,.spend-grid,.spend-type,.photo-pair,.photo-grid,.photo-choose,.card-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.extra-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+.emg dl{grid-template-columns:minmax(0,auto) minmax(0,1fr)}
+.emg dd,.emg dt{overflow-wrap:anywhere}
+.chiprow,.ai-quick{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-padding-inline:4px}
+.chip,.fchip,.ai-quick button{max-width:88vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spend-hero-text{min-width:0}
+.spend-legend span{min-width:0}
+.spend-legend b{overflow-wrap:anywhere;text-align:right}
+.spend-row .amt{overflow-wrap:anywhere;text-align:right}
+.chart-top span:first-child{min-width:0;overflow-wrap:anywhere}
+.cat-row .ops{flex:0 1 auto;min-width:0}
+.colour-row{gap:8px}
+.swatch{min-width:0}
+.mode-toggle button{min-width:0;overflow-wrap:anywhere}
+/* conversation / typing polish */
+.ai-row{max-width:100%}
+.ai-msg.me{line-height:1.6;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.ai-msg.bot{user-select:text;-webkit-user-select:text}
+.ai-typing{padding:6px 2px;min-height:30px}
+.ai-composer input{min-height:44px;text-overflow:ellipsis}
+.ai-composer input::placeholder{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-composer:focus-within{border-color:rgba(212,160,23,.9);box-shadow:0 12px 30px rgba(46,18,59,.14),0 0 0 3px rgba(212,160,23,.20)}
+.ai-mic,.ai-voicelang,.ai-send{display:grid;place-items:center;flex:0 0 auto}
+.ai-send:active,.ai-mic:active,.ai-voicelang:active{transform:scale(.94)}
+.ai-md th,.ai-md td{overflow-wrap:anywhere;min-width:0}
+@media(max-width:380px){
+  .topbar{gap:7px;padding-left:11px;padding-right:11px}
+  .logo{width:40px;height:40px;border-radius:13px}
+  .brand h1{font-size:21px}.brand p{font-size:11px}
+  .topbar .lang-toggle button{padding:7px 8px;font-size:12.5px;min-height:36px}
+  .icon-btn{width:36px;height:36px;border-radius:12px;font-size:16px}
+  .screen{padding-left:11px;padding-right:11px}
+  .spend-hero{padding:15px}.spend-hero-inner{gap:10px}
+  .spend-donut,.spend-donut svg{width:108px;height:108px}
+  .spend-balance{font-size:27px}.spend-legend span{font-size:12px;gap:6px}
+  .set-row{gap:10px;padding:13px}.set-row .btn{padding:8px 10px;font-size:12.5px}
+  .ai-composer{width:calc(100% - 20px);gap:4px;padding:6px}
+  .ai-composer .ai-voicelang{width:38px}.ai-composer .ai-mic{width:38px}
+  .ai-send{width:42px;height:42px}
+  .bottomnav{padding-left:6px;padding-right:6px;gap:2px}
+  .bottomnav button{font-size:10.5px}
+  .mod{padding:14px 12px}.hero{padding:16px}
+}
+@media(max-height:640px){
+  .ai-hero .ai-privacy,.ai-hero .ai-voice{display:none}
+  .ai-quick{padding-bottom:6px}
+}
 </style>
 </head>
 <body>
