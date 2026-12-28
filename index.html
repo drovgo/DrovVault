@@ -777,6 +777,44 @@ html[data-mode="light"] .ai-orb{background:linear-gradient(145deg,#ffffff,#eef1f
 .ai-composer .ai-voicelang{width:42px}
 .ai-composer .ai-mic{width:40px}
 @media(max-width:370px){.ai-composer-robot{display:none}}
+
+/* ===== AI composer always visible + compact hero + typing (29 Dec 2026) =====
+   Composer sits above taskbar, never scrolls away; only chat scrolls. */
+#screens{min-height:0}
+.screen.on.ai-screen{height:100%;min-height:0;overflow:hidden;
+  padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.ai-hero{flex:0 0 auto}
+.ai-hero-top{display:flex;align-items:center;gap:13px}
+.ai-hero-top .ai-orb{flex:0 0 auto;width:50px;height:50px;border-radius:16px}
+.ai-hero-top .ai-orb .ai-robot{width:40px;height:40px}
+.ai-hero-top h2{margin:0;font-size:23px}
+.ai-hero-top p{margin-top:2px;font-size:13px;line-height:1.45;max-width:none}
+.ai-hero .ai-privacy{margin-top:9px;font-size:11.5px}
+.ai-hero .ai-voice{margin-top:8px;padding:6px 11px;font-size:11.5px}
+.ai-quick{flex:0 0 auto;padding:8px 2px 10px}
+.ai-chat{flex:1 1 auto;min-height:0;overflow-y:auto;gap:20px}
+.ai-composer{flex:0 0 auto;margin-top:8px}
+/* Premium typing: robot thinking dots + answer blocks rise in fast */
+.ai-typing{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--muted)}
+.ai-typing i{width:7px;height:7px;border-radius:50%;background:#9fb0c6;display:inline-block;
+  animation:aiDot 1s ease-in-out infinite}
+.ai-typing i:nth-child(2){animation-delay:.15s}.ai-typing i:nth-child(3){animation-delay:.3s}
+@keyframes aiDot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-4px);opacity:1}}
+.ai-md{font-size:16px;line-height:1.78}
+.ai-md p{margin:0 0 14px}
+.ai-md li{margin:0 0 10px}
+.ai-msg.bot .ai-md>*{animation:aiRise .38s ease both}
+.ai-msg.bot .ai-md>*:nth-child(2){animation-delay:.05s}
+.ai-msg.bot .ai-md>*:nth-child(3){animation-delay:.1s}
+.ai-msg.bot .ai-md>*:nth-child(4){animation-delay:.15s}
+.ai-msg.bot .ai-md>*:nth-child(5){animation-delay:.2s}
+.ai-msg.bot .ai-md>*:nth-child(n+6){animation-delay:.25s}
+@keyframes aiRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-height:700px){
+  .ai-hero-top .ai-orb{width:42px;height:42px}.ai-hero-top .ai-orb .ai-robot{width:34px;height:34px}
+  .ai-hero-top h2{font-size:20px}.ai-hero-top p{display:none}
+  .ai-hero .ai-privacy{display:none}
+}
 </style>
 </head>
 <body>
@@ -1757,10 +1795,10 @@ function aiHTML(){
                    `## Hi${firstName()?", "+firstName():""} 👋\n\nI am your **DrovVault AI**. Ask about your **Vault**, **Spend** or **Notes** — I answer from the data on this phone.\n\n- **Spending** — how much this month?\n- **Document** — where is my Aadhaar?\n- **Expiry** — anything expiring soon?`);
   const msgs = aiChat.length ? aiChat : [{role:"bot", text:hello}];
   return `<section class="screen on ai-screen">
-    <div class="ai-hero"><div class="ai-orb" aria-hidden="true">${aiRobotSVG()}</div>
-      <h2>${ct("Hey, AI Assistant","Hey, AI Assistant")}</h2>
-      <p>${ct("உங்க data பத்தி கேளுங்க. செலவு கணக்கு, document எங்க இருக்கு, expiry, notes — உடனே பதில்.",
-              "Ask about your data. Spending, where a document is, expiry, notes — instant answers.")}</p>
+    <div class="ai-hero"><div class="ai-hero-top"><div class="ai-orb" aria-hidden="true">${aiRobotSVG()}</div>
+      <div><h2>${ct("Hey, AI Assistant","Hey, AI Assistant")}</h2>
+      <p>${ct("செலவு, document, expiry, notes — கேளுங்க, உடனே பதில்.",
+              "Spending, documents, expiry, notes — ask, instant answers.")}</p></div></div>
       <span class="ai-privacy">🔒 ${aiGeneralOn?ct("Vault data phone-லயே • General கேள்வி மட்டும் Gemini-க்கு போகும்","Vault data stays on phone • Only general questions go to Gemini"):ct("Data இந்த phone-லயே • Mic browser voice service use பண்ணலாம்","Data stays on this phone • Mic may use the browser voice service")}</span>
       <button type="button" class="ai-voice ${aiGeneralOn?"":"off"}" id="aiGeneralBtn" aria-label="${ct("General AI on/off","General AI on/off")}">${aiGeneralOn?"✨":"○"} ${ct("General AI","General AI")} ${aiGeneralOn?"ON":"OFF"}</button>
       <button type="button" class="ai-voice ${aiVoiceOn?"":"off"}" id="aiVoiceBtn" aria-label="${ct("பதில் சத்தமா சொல்லு on/off","Spoken answer on/off")}">${aiVoiceOn?"🔊":"🔇"} ${ct("பதில் குரல்","Voice reply")}</button>
@@ -1769,7 +1807,7 @@ function aiHTML(){
     <div class="ai-chat" id="aiChat">${msgs.map(m=>
       m.role==="me"
         ? `<div class="ai-row me"><div class="ai-msg me">${esc(m.text)}</div></div>`
-        : `<div class="ai-row bot"><div class="ai-avatar" aria-hidden="true">${aiRobotSVG()}</div><div class="ai-msg bot">${aiMd(m.text)}${m.open?`<button type="button" class="ai-open" data-aiopen="${esc(m.open)}">${esc(m.openLabel||ct("திறங்க →","Open →"))}</button>`:""}</div></div>`).join("")}
+        : `<div class="ai-row bot"><div class="ai-avatar" aria-hidden="true">${aiRobotSVG()}</div><div class="ai-msg bot">${m.typing?`<span class="ai-typing">${esc(m.text)}<i></i><i></i><i></i></span>`:aiMd(m.text)}${m.open?`<button type="button" class="ai-open" data-aiopen="${esc(m.open)}">${esc(m.openLabel||ct("திறங்க →","Open →"))}</button>`:""}</div></div>`).join("")}
     </div>
     <div class="ai-composer">
       <span class="ai-composer-robot" aria-hidden="true">${aiRobotSVG()}</span>
@@ -1823,7 +1861,7 @@ async function aiAsk(q){
   aiDraft="";
   if(ans.fallback && aiGeneralOn && !aiSensitive(q)){
     aiBusy=true;
-    aiChat.push({role:"bot",text:ct("யோசிக்கிறேன்…","Thinking…")});
+    aiChat.push({role:"bot",typing:true,text:ct("யோசிக்கிறேன்","Thinking")});
     render(); const c0=$("#aiChat"); if(c0) c0.scrollTop=c0.scrollHeight;
     try{
       const text=await aiGeneralAsk(q);
@@ -3454,7 +3492,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=38").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=39").catch(()=>{}));
 }
 </script>
 </body>
