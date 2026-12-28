@@ -1108,6 +1108,29 @@ html[data-accent="green"][data-mode="dark"]{--bubble1:#052e22;--bubble2:#06402f;
   background:var(--bubbletail);clip-path:polygon(0 0,100% 0,0 100%)}
 .ai-msg.me::selection{background:rgba(243,201,76,.55);color:#1c0d26}
 @media(max-width:380px){.ai-msg.me{max-width:88%;padding:10px 13px 11px}}
+
+/* ===== Taskbar: border -35% + white dots theme bg (29 Dec 2026, Mohamed) =====
+   Top border 2px -> 1.3px, selected ring 2px -> 1.3px. Taskbar area gets
+   the same white/light tiny-dots theme background as every page. */
+.bottomnav{border-top:1.3px solid color-mix(in srgb,var(--line) 72%,transparent);
+  box-shadow:0 -6px 22px rgba(70,55,40,.06)}
+.bottomnav button.on{box-shadow:inset 0 0 0 1.3px rgba(212,160,23,.5)}
+html[data-mode="light"] .bottomnav{
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--accent2) 15%,transparent) 1.1px,transparent 1.6px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 30%,transparent) 1px,transparent 1.5px),
+    linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.94));
+  background-size:22px 22px,34px 34px,auto;
+  background-position:0 0,11px 17px,0 0;
+  backdrop-filter:blur(10px)}
+html[data-mode="dark"] .bottomnav{
+  background:
+    radial-gradient(circle,rgba(255,255,255,.13) 1.1px,transparent 1.6px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 26%,transparent) 1px,transparent 1.5px),
+    linear-gradient(180deg,var(--navbg),var(--navbg));
+  background-size:22px 22px,34px 34px,auto;
+  background-position:0 0,11px 17px,0 0;
+  backdrop-filter:blur(10px)}
 </style>
 </head>
 <body>
