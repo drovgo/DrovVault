@@ -506,6 +506,56 @@ html[data-mode="dark"] .tag.ok{background:#123a2c;color:#86efac}
 .mode-toggle{display:flex;background:var(--soft);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-top:14px}
 .mode-toggle button{flex:1;border:0;background:transparent;padding:11px 8px;font-weight:800;color:var(--muted)}
 .mode-toggle button.on{background:linear-gradient(135deg,var(--grad1),var(--grad2));color:#fff}
+
+/* ===== Daily Spend (29 Dec 2026, Mohamed): premium, clear, theme-safe ===== */
+.spend-hero{border-radius:26px;padding:20px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(140deg,var(--hero1),var(--hero2) 45%,var(--hero3));
+  border:1.5px solid rgba(212,160,23,.65);box-shadow:var(--shadow)}
+.spend-hero:after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,rgba(243,201,76,.42),transparent 68%)}
+.spend-hero .lbl{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--heroink);font-weight:900}
+.spend-balance{font-size:clamp(30px,9vw,38px);font-weight:900;line-height:1.12;margin:4px 0 2px;position:relative;z-index:1}
+.spend-hero .sub2{color:var(--heroink);font-size:13px;font-weight:700;position:relative;z-index:1}
+.spend-month{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 12px}
+.spend-month b{font-size:17px}
+.spend-month button{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);
+  color:var(--accentink);font-size:22px;font-weight:900;box-shadow:0 6px 14px rgba(46,18,59,.10)}
+.spend-month button:active{border-color:var(--gold);background:var(--pressbg)}
+.spend-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.spend-stat{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:15px;
+  box-shadow:0 7px 18px rgba(46,18,59,.07)}
+.spend-stat .lbl{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:900}
+.spend-stat .amt{font-size:clamp(19px,5.6vw,23px);font-weight:900;margin-top:4px;overflow-wrap:anywhere}
+.spend-stat.in{border-color:rgba(21,128,61,.45)} .spend-stat.out{border-color:rgba(220,38,38,.40)}
+.amt-in{color:#15803d}.amt-out{color:#dc2626}
+html[data-mode="dark"] .amt-in{color:#4ade80} html[data-mode="dark"] .amt-out{color:#f87171}
+.spend-card{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:22px;padding:16px;
+  margin-bottom:12px;box-shadow:0 7px 18px rgba(46,18,59,.07)}
+.spend-card h3{margin:0 0 4px;font-size:16.5px}.spend-card .hint{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.5}
+.spend-type{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.spend-type button{padding:14px 8px;border-radius:16px;border:2px solid var(--line);background:var(--soft);
+  color:var(--muted);font-weight:900;font-size:15.5px}
+.spend-type button.on-exp{background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;border-color:rgba(212,160,23,.75)}
+.spend-type button.on-inc{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;border-color:rgba(212,160,23,.75)}
+.spend-amt{font-size:22px!important;font-weight:900;text-align:center}
+.spend-cats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.spend-cats button{border:2px solid var(--line);background:var(--card);color:var(--accentink);
+  border-radius:999px;padding:10px 14px;font-weight:800;font-size:13.5px}
+.spend-cats button.on{background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;border-color:rgba(212,160,23,.85)}
+.chart-row{margin:11px 0}
+.chart-top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:800}
+.chart-top span:last-child{white-space:nowrap}
+.chart-bar{height:12px;border-radius:999px;background:var(--tagbg);margin-top:6px;overflow:hidden}
+.chart-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),#dc2626);min-width:8px}
+.spend-row{display:flex;gap:12px;align-items:center;background:var(--card);color:var(--ink);
+  border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 7px 18px rgba(46,18,59,.06)}
+.spend-ic{width:46px;height:46px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;font-size:21px;
+  background:var(--tagbg);border:1.5px solid rgba(212,160,23,.45)}
+.spend-row .grow{flex:1;min-width:0}.spend-row h4{margin:0 0 2px;font-size:15.5px;overflow-wrap:anywhere}
+.spend-row .meta2{color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.45}
+.spend-row .amt{font-weight:900;font-size:16.5px;white-space:nowrap}
+.spend-actions{display:flex;gap:8px;margin-top:10px}
+.bottomnav button{font-size:11px;padding:8px 1px}
 </style>
 </head>
 <body>
@@ -592,7 +642,7 @@ ta:{
   noOtp:"⚠ OTP எங்கயும் save பண்ண மாட்டோம் — அது தான் பாதுகாப்பு.",
   empty:"இங்க இன்னும் எதுவும் இல்ல. கீழ button-ல முதல் பொருளை சேருங்க.",
   noResult:"தேடினது கிடைக்கல. வேற வார்த்தை try பண்ணுங்க.",
-  home:"Home", vault:"Vault", notes:"Notes", settings:"Settings",
+  home:"Home", vault:"Vault", spend:"Spend", notes:"Notes", settings:"Settings",
   notesT:"Notes & Diary", notesSub:"தினமும் சின்ன குறிப்பு",
   notePh:"இன்னைக்கு குறிப்பு எழுதுங்க…", noteTitlePh:"தலைப்பு (உதா: வீட்டு விஷயம்)",
   saveNote:"Note Save பண்ணுங்க", noteSaved:"Note save ஆயிடுச்சு ✓",
@@ -676,7 +726,7 @@ en:{
   noOtp:"⚠ We never store OTPs anywhere — that is the safety rule.",
   empty:"Nothing here yet. Add your first item with the button below.",
   noResult:"No match found. Try another word.",
-  home:"Home", vault:"Vault", notes:"Notes", settings:"Settings",
+  home:"Home", vault:"Vault", spend:"Spend", notes:"Notes", settings:"Settings",
   notesT:"Notes & Diary", notesSub:"A small note every day",
   notePh:"Write today's note…", noteTitlePh:"Title (e.g. Home matters)",
   saveNote:"Save Note", noteSaved:"Note saved ✓",
@@ -761,6 +811,7 @@ const ICONS = {
   emergency:'<svg class="icn" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 12C19.5 16.4 12 21 12 21z"/><path d="M12 9v6M9 12h6"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>',
   vault:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="12" cy="12" r="3.4"/><path d="M12 8.6v-1M12 16.4v-1M8.6 12h-1M16.4 12h-1"/></svg>',
+  spend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
   notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>',
   settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'
 };
@@ -785,6 +836,9 @@ function inferType(mod,it){
 }
 let data = { govt:[], cards:[], bills:[], logins:[], emergency:[] };
 let notes = [];
+let spend = [];
+const spendTodayISO = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+let spendDraft = {type:"expense", amount:"", category:"Food", note:"", date:spendTodayISO(), editId:null, month:spendTodayISO().slice(0,7)};
 let noteDraft = {title:"", body:"", editId:null, query:""};
 let EMG = {name:"", blood:"", allergies:"", insurance:"", c1:["",""], c2:["",""]};
 try{ const savedEmg=JSON.parse(store.get("dv_emg")||"null"); if(savedEmg) EMG={...EMG,...savedEmg}; }catch(e){}
@@ -818,7 +872,7 @@ const idb = {
 };
 let saveTimer=null;
 function saveState(){ clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>idb.set("state",{data,notes}),150);
+  saveTimer=setTimeout(()=>idb.set("state",{data,notes,spend}),150);
   if(typeof scheduleCloudPush==="function") scheduleCloudPush(); }
 
 /* ================= state / helpers ================= */
@@ -1095,6 +1149,144 @@ function openEmergencyEdit(){
     saveState(); closeModal(); toast(t("saved")); render();
   };
 }
+
+/* ================= Daily Spend ================= */
+const SPEND_CATS = {
+  expense:[["Food","🍛","சாப்பாடு"],["Travel","🛺","பயணம்"],["Home","🏠","வீடு"],["Bills","🧾","Bill"],
+           ["Shopping","🛍️","Shopping"],["Health","💊","மருத்துவம்"],["Family","👨‍👩‍👧","குடும்பம்"],["Other","📦","மற்றவை"]],
+  income:[["Salary","💼","சம்பளம்"],["Cab","🚕","Cab வரவு"],["Business","🏪","Business"],["Other Income","💰","மற்ற வரவு"]]
+};
+const spendCat = (type,cat) => (SPEND_CATS[type]||SPEND_CATS.expense).find(c=>c[0]===cat) || ["Other","📦","மற்றவை"];
+const spendCatLabel = (type,cat) => { const c=spendCat(type,cat); return lang==="ta" ? c[2] : c[0]; };
+const inr = n => "₹" + Math.abs(Number(n)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const spendMonthLabel = ym => { const [y,m]=ym.split("-").map(Number);
+  try{ return new Date(y,m-1,1).toLocaleDateString(lang==="ta"?"ta-IN":"en-IN",{month:"long",year:"numeric"}); }
+  catch(e){ return ym; } };
+function spendShiftMonth(ym,dir){ const [y,m]=ym.split("-").map(Number);
+  const d=new Date(y,m-1+dir,1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function spendHTML(){
+  const ym=spendDraft.month;
+  const rows=spend.filter(e=>String(e.date||"").slice(0,7)===ym)
+    .slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)) || (b.createdAt||0)-(a.createdAt||0));
+  const inc=rows.filter(e=>e.type==="income").reduce((a,e)=>a+(+e.amount||0),0);
+  const out=rows.filter(e=>e.type!=="income").reduce((a,e)=>a+(+e.amount||0),0);
+  const bal=inc-out;
+  const todayOut=spend.filter(e=>e.date===spendTodayISO() && e.type!=="income")
+    .reduce((a,e)=>a+(+e.amount||0),0);
+  const byCat={};
+  rows.filter(e=>e.type!=="income").forEach(e=>{ byCat[e.category]=(byCat[e.category]||0)+(+e.amount||0); });
+  const chart=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const maxCat=chart.length?chart[0][1]:0;
+  const cats=SPEND_CATS[spendDraft.type];
+  return `<section class="screen on">
+    <div class="back-row"><button type="button" class="back-btn" data-nav="home" aria-label="Back / பின்னாடி" title="Back / பின்னாடி">←</button>
+      <div><h2>${ct("💰 Daily Spend","💰 Daily Spend")}</h2><p>${ct("தினசரி வரவு • செலவு • கணக்கு","Daily income • expense • accounts")}</p></div></div>
+    <div class="spend-hero">
+      <div class="lbl">${ct("இந்த மாதம் மீதி (Balance)","This month balance")}</div>
+      <div class="spend-balance">${bal<0?"−":""}${inr(bal)}</div>
+      <div class="sub2">${ct("இன்னைக்கு செலவு","Today's expense")}: ${inr(todayOut)}</div>
+    </div>
+    <div class="spend-month">
+      <button type="button" data-spendmonth="-1" aria-label="Previous month">‹</button>
+      <b>${esc(spendMonthLabel(ym))}</b>
+      <button type="button" data-spendmonth="1" aria-label="Next month">›</button>
+    </div>
+    <div class="spend-grid">
+      <div class="spend-stat in"><div class="lbl">⬆ ${ct("வரவு (Income)","Income")}</div><div class="amt amt-in">${inr(inc)}</div></div>
+      <div class="spend-stat out"><div class="lbl">⬇ ${ct("செலவு (Expense)","Expense")}</div><div class="amt amt-out">${inr(out)}</div></div>
+    </div>
+    <div class="spend-card">
+      <h3>${spendDraft.editId?ct("✏️ Entry மாத்துங்க","✏️ Edit entry"):ct("＋ புது Entry","＋ New entry")}</h3>
+      <p class="hint">${ct("Amount போட்டு, category தொட்டு, Save பண்ணுங்க. அவ்வளவு தான்.","Enter amount, tap a category, save. That is all.")}</p>
+      <div class="spend-type">
+        <button type="button" data-spendtype="expense" class="${spendDraft.type==="expense"?"on-exp":""}">⬇ ${ct("செலவு","Expense")}</button>
+        <button type="button" data-spendtype="income" class="${spendDraft.type==="income"?"on-inc":""}">⬆ ${ct("வரவு","Income")}</button>
+      </div>
+      <label>${ct("Amount (₹)","Amount (₹)")}</label>
+      <input type="number" id="spendAmount" class="spend-amt" inputmode="decimal" min="0" step="any" placeholder="₹ 0" value="${esc(spendDraft.amount)}">
+      <label>${ct("Category","Category")}</label>
+      <div class="spend-cats">${cats.map(c=>`<button type="button" data-spendcat="${esc(c[0])}" class="${spendDraft.category===c[0]?"on":""}">${c[1]} ${esc(lang==="ta"?c[2]:c[0])}</button>`).join("")}</div>
+      <label>${ct("தேதி","Date")}</label>
+      <input type="date" id="spendDate" value="${esc(spendDraft.date)}">
+      <label>${ct("குறிப்பு (optional)","Note (optional)")}</label>
+      <input type="text" id="spendNote" placeholder="${ct("உதா: Petrol, Hotel சாப்பாடு","e.g. Petrol, hotel food")}" value="${esc(spendDraft.note)}">
+      <button class="btn primary block" id="saveSpendBtn">${spendDraft.editId?ct("Update பண்ணுங்க","Update entry"):ct("Save பண்ணுங்க ✓","Save entry ✓")}</button>
+      ${spendDraft.editId?`<button class="btn block" style="margin-top:10px" id="cancelSpendBtn">${t("cancelEdit")}</button>`:""}
+    </div>
+    <div class="spend-card">
+      <h3>📊 ${ct("எங்க செலவு ஆச்சு?","Where did it go?")}</h3>
+      <p class="hint">${esc(spendMonthLabel(ym))} • ${ct("category வாரியா செலவு","expense by category")}</p>
+      ${chart.length?chart.map(([cat,amt])=>`<div class="chart-row">
+          <div class="chart-top"><span>${spendCat("expense",cat)[1]} ${esc(spendCatLabel("expense",cat))}</span>
+          <span>${inr(amt)} • ${out?Math.round(amt/out*100):0}%</span></div>
+          <div class="chart-bar"><div class="chart-fill" style="width:${maxCat?Math.max(4,Math.round(amt/maxCat*100)):0}%"></div></div>
+        </div>`).join("")
+        :`<div class="empty">${ct("இந்த மாதம் செலவு இன்னும் இல்ல.","No expense this month yet.")}</div>`}
+    </div>
+    <h3 class="sec-title">${ct("Entries","Entries")} <span>(${rows.length})</span></h3>
+    ${rows.length?rows.map(e=>{ const i=spend.indexOf(e); const c=spendCat(e.type,e.category);
+      return `<div class="spend-row"><span class="spend-ic">${c[1]}</span>
+        <span class="grow"><h4>${esc(e.note||spendCatLabel(e.type,e.category))}</h4>
+        <div class="meta2">${esc(spendCatLabel(e.type,e.category))} • 📅 ${esc(e.date||"")}</div>
+        <span class="spend-actions">
+          <button class="btn" data-editspend="${i}">${t("edit")}</button>
+          <button class="btn danger" data-delspend="${i}">${t("del")}</button>
+        </span></span>
+        <span class="amt ${e.type==="income"?"amt-in":"amt-out"}">${e.type==="income"?"+":"−"}${inr(e.amount)}</span></div>`; }).join("")
+      :`<div class="empty">${ct("இந்த மாதம் entry இல்ல. மேல முதல் entry போடுங்க.","No entries this month. Add the first one above.")}</div>`}
+  </section>`;
+}
+function captureSpendDraft(){
+  if($("#spendAmount")) spendDraft.amount=$("#spendAmount").value;
+  if($("#spendDate")) spendDraft.date=$("#spendDate").value||spendTodayISO();
+  if($("#spendNote")) spendDraft.note=$("#spendNote").value;
+}
+function bindSpend(){
+  document.querySelectorAll("[data-spendmonth]").forEach(b=>b.onclick=()=>{
+    captureSpendDraft(); spendDraft.month=spendShiftMonth(spendDraft.month,+b.dataset.spendmonth); render(); });
+  document.querySelectorAll("[data-spendtype]").forEach(b=>b.onclick=()=>{
+    captureSpendDraft(); spendDraft.type=b.dataset.spendtype;
+    if(!SPEND_CATS[spendDraft.type].some(c=>c[0]===spendDraft.category))
+      spendDraft.category=SPEND_CATS[spendDraft.type][0][0];
+    render(); });
+  document.querySelectorAll("[data-spendcat]").forEach(b=>b.onclick=()=>{
+    captureSpendDraft(); spendDraft.category=b.dataset.spendcat; render(); });
+  const cancel=$("#cancelSpendBtn");
+  if(cancel) cancel.onclick=()=>{ spendDraft={...spendDraft,type:"expense",amount:"",category:"Food",note:"",date:spendTodayISO(),editId:null}; render(); };
+  const save=$("#saveSpendBtn");
+  if(save) save.onclick=()=>{
+    captureSpendDraft();
+    const amount=parseFloat(spendDraft.amount);
+    if(!Number.isFinite(amount)||amount<=0)
+      return toast(ct("⚠️ Amount சரியா போடுங்க","⚠️ Enter a correct amount"));
+    const entry={type:spendDraft.type,amount:Math.round(amount*100)/100,category:spendDraft.category,
+      note:String(spendDraft.note||"").trim(),date:spendDraft.date||spendTodayISO(),updatedAt:Date.now()};
+    if(spendDraft.editId){
+      const i=spend.findIndex(e=>e._id===spendDraft.editId);
+      if(i>=0) spend[i]={...spend[i],...entry};
+      else spend.unshift({...entry,_id:spendDraft.editId,createdAt:Date.now()});
+    } else {
+      spend.unshift({...entry,_id:Date.now().toString(36)+Math.random().toString(36).slice(2,9),createdAt:Date.now()});
+    }
+    spendDraft={...spendDraft,amount:"",note:"",editId:null,month:entry.date.slice(0,7)};
+    saveState(); toast(ct("✅ Save ஆயிடுச்சு","✅ Saved")); render();
+  };
+  document.querySelectorAll("[data-editspend]").forEach(b=>b.onclick=()=>{
+    const e=spend[+b.dataset.editspend]; if(!e) return;
+    if(!e._id) e._id=Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+    spendDraft={type:e.type==="income"?"income":"expense",amount:String(e.amount??""),category:e.category||"Other",
+      note:e.note||"",date:e.date||spendTodayISO(),editId:e._id,month:spendDraft.month};
+    render(); const sc=$("#screens .screen"); if(sc) sc.scrollTop=0;
+  });
+  document.querySelectorAll("[data-delspend]").forEach(b=>b.onclick=()=>{
+    if(!confirm(ct("இந்த entry-ஐ நீக்கலாமா?","Delete this entry?"))) return;
+    const gone=spend[+b.dataset.delspend];
+    if(gone && gone._id) addTombstone("spend:"+gone._id);
+    if(gone && spendDraft.editId===gone._id) spendDraft={...spendDraft,amount:"",note:"",editId:null};
+    spend.splice(+b.dataset.delspend,1); saveState(); toast(t("deleted")); render();
+  });
+}
 function render(){
   document.documentElement.lang = lang;
   document.querySelectorAll(".langBtn").forEach(b=>b.classList.toggle("on", b.dataset.lang===lang));
@@ -1104,7 +1296,7 @@ function render(){
   $("#emgOpenBtn").textContent = t("emgOpen");
   $("#brandSub").textContent = t("brandSub");
   if($("#lockScreen").classList.contains("on")) renderAuth();
-  const nav = [["home",t("home")],["vault",t("vault")],["notes",t("notes")],["settings",t("settings")]];
+  const nav = [["home",t("home")],["vault",t("vault")],["spend",t("spend")],["notes",t("notes")],["settings",t("settings")]];
   $("#bottomNav").innerHTML = nav.map(([id,label]) =>
     `<button data-nav="${id}" class="${(view.name===id||(id==="vault"&&view.name==="module"))?"on":""}">${ICONS[id]}${label}</button>`).join("");
 
@@ -1154,6 +1346,8 @@ function render(){
         return list.length ? list.map(([it,i])=>itemHTML(mod,it,i)).join("") : `<div class="empty">${t("empty")}</div>`; })()}
       <button class="btn primary block" data-add="${mod}">${t("add")}</button>
     </section>`;
+  } else if(view.name==="spend"){
+    html = spendHTML();
   } else if(view.name==="notes"){
     const nq=noteDraft.query.trim().toLowerCase();
     const shown=orderedEntries(notes).filter(([n])=>!nq ||
@@ -1255,7 +1449,7 @@ function render(){
   if(fs) fs.onclick = async () => { toast(await registerFace() ? t("faceOn") : t("faceFail")); render(); };
   const bk = $("#backupBtn");
   if(bk) bk.onclick = () => {
-    const blob = new Blob([JSON.stringify({app:"DrovVault",exported:new Date().toISOString(),profile:profile?{name:profile.name,mobile:profile.mobile}:null,data,notes,emergency:EMG},null,2)],
+    const blob = new Blob([JSON.stringify({app:"DrovVault",exported:new Date().toISOString(),profile:profile?{name:profile.name,mobile:profile.mobile}:null,data,notes,spend,emergency:EMG},null,2)],
       {type:"application/json"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
     a.download="drovvault-backup.dvault"; a.click(); URL.revokeObjectURL(a.href);
@@ -1275,12 +1469,13 @@ function render(){
   if(da) da.onclick = async () => {
     if(!confirm(t("confirmDelete"))) return;
     try{ if(cloud.session){ const c=await cloudClient(); await c.deleteAll(cloud.session.user_id); } }catch(e){}
-    data={govt:[],cards:[],bills:[],logins:[],emergency:[]}; notes=[]; EMG={name:"",blood:"",allergies:"",insurance:"",c1:["",""],c2:["",""]};
+    data={govt:[],cards:[],bills:[],logins:[],emergency:[]}; notes=[]; spend=[]; EMG={name:"",blood:"",allergies:"",insurance:"",c1:["",""],c2:["",""]};
     profile=null; cloud={session:null,dek:null,lastSync:0};
     ["dv_profile","dv_pin_hash","dv_pin_salt","dv_webauthn","dv_cloud_session","dv_dek_pin","dv_tombstones","dv_cloud_profile","dv_cloud_prompt","dv_emg"].forEach(k=>store.remove(k));
     idb.clear(); toast(t("deletedAll")); showLock();
   };
   bindDynamic();
+  if(view.name==="spend") bindSpend();
   resetIdle();
 }
 function bindDynamic(){
@@ -1769,6 +1964,7 @@ function newId(){ return Date.now().toString(36)+Math.random().toString(36).slic
 function ensureIds(){
   ["govt","cards","bills","logins"].forEach(mod=>data[mod].forEach(it=>{ if(!it._id) it._id=newId(); }));
   notes.forEach(n=>{ if(!n._id) n._id=newId(); });
+  spend.forEach(e=>{ if(!e._id) e._id=newId(); });
 }
 function tombstones(){ try{ return JSON.parse(store.get("dv_tombstones")||"[]"); }catch(e){ return []; } }
 function addTombstone(clientId){
@@ -1782,6 +1978,7 @@ function collectEntries(){
   ["govt","cards","bills","logins"].forEach(mod=>data[mod].forEach(it=>
     out.push({client_id:"item:"+it._id, obj:{kind:"item", mod, item:it}, ref:it})));
   notes.forEach(n=>out.push({client_id:"note:"+n._id, obj:{kind:"note", note:n}, ref:n}));
+  spend.forEach(e=>out.push({client_id:"spend:"+e._id, obj:{kind:"spend", entry:e}, ref:e}));
   return out;
 }
 async function ensureCloudProfile(c){
@@ -1832,6 +2029,8 @@ async function cloudPullMerge(){
             if(i>=0){ data[mod].splice(i,1); changed++; } });
           const ni=notes.findIndex(x=>"note:"+x._id===row.client_id);
           if(ni>=0){ notes.splice(ni,1); changed++; }
+          const si=spend.findIndex(x=>"spend:"+x._id===row.client_id);
+          if(si>=0){ spend.splice(si,1); changed++; }
         }
       }
       continue;
@@ -1853,9 +2052,14 @@ async function cloudPullMerge(){
       const i=notes.findIndex(x=>x._id===obj.note._id);
       if(i>=0) notes[i]=obj.note; else notes.push(obj.note);
       changed++;
+    } else if(obj.kind==="spend" && obj.entry){
+      obj.entry._v = row.version;
+      const i=spend.findIndex(x=>x._id===obj.entry._id);
+      if(i>=0) spend[i]=obj.entry; else spend.push(obj.entry);
+      changed++;
     }
   }
-  if(changed){ clearTimeout(saveTimer); idb.set("state",{data,notes}); }
+  if(changed){ clearTimeout(saveTimer); idb.set("state",{data,notes,spend}); }
   return changed;
 }
 async function cloudSyncNow(){
@@ -1901,7 +2105,7 @@ function removeDemoSeed(){
   const nb=notes.length;
   notes=notes.filter(n=>!/\(demo note\)/i.test(n.body||""));
   if(notes.length!==nb) changed=true;
-  if(changed) idb.set("state",{data,notes});
+  if(changed) idb.set("state",{data,notes,spend});
   return changed;
 }
 function validAccountFields(p){
@@ -2467,12 +2671,13 @@ function captureAuthDraft(){
 function setLang(l){ captureAuthDraft();
   if($("#noteTitle")) noteDraft.title=$("#noteTitle").value;
   if($("#noteBody")) noteDraft.body=$("#noteBody").value;
+  if(typeof captureSpendDraft==="function") captureSpendDraft();
   lang=l; store.set("dv_lang",l); render(); }
 document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 (async()=>{
   await idb.open();
   const saved=await idb.get("state");
-  if(saved && saved.data){ data=saved.data; notes=saved.notes||[]; removeDemoSeed(); }
+  if(saved && saved.data){ data=saved.data; notes=saved.notes||[]; spend=saved.spend||[]; removeDemoSeed(); }
   else saveState();
   handleMagicLinkReturn();
   render(); drawPin(); renderAuth();
@@ -2480,7 +2685,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 </script>
 <script>
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=24").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=25").catch(()=>{}));
 }
 </script>
 </body>
