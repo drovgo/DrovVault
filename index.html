@@ -1971,7 +1971,8 @@ const aiQuickQs = () => [
   ct("காலாவதி நெருங்குவது ஏதாவது இருக்கா?","Anything expiring soon?"),
   ct("பெட்டகத்தில் மொத்தம் எத்தனை பொருட்கள்?","How many items in my Vault?"),
   ct("கடைசிக் குறிப்பு என்ன?","What is my latest note?"),
-  ct("என் இரத்த வகை என்ன?","What is my blood group?")
+  ct("என் இரத்த வகை என்ன?","What is my blood group?"),
+  ct("செலவு add பண்ணுவது எப்படி?","How do I add an expense?")
 ];
 /* Safe markdown for bot answers only (29 Dec 2026, Mohamed: headline,
    step-by-step, gap, bold, links — like big AI apps).
@@ -2266,7 +2267,7 @@ function aiExplainApp(){
 "1. **Vault**-இல் **+ Add new** தொட்டு ஆவணம் / அட்டை / புகைப்படம் சேருங்க.\n"+
 "2. **Spend**-இல் தினசரி வரவு–செலவைப் போடுங்க.\n"+
 "3. **Notes**-இல் குறிப்பு எழுதுங்க.\n"+
-"4. **AI**-இடம் தமிழிலேயே கேளுங்க — “Aadhaar திறந்து காட்டுங்க”, “குறிப்பைக் காட்டுங்க”, “மின்னஞ்சல் உள்நுழைவைத் திறங்க” என்றால் நானே திறந்து காட்டுவேன்.\n\n"+
+"4. **AI**-இடம் தமிழிலேயே சொல்லுங்க — “Aadhaar திறந்து காட்டுங்க” என்றால் திறந்து காட்டுவேன்; “500 petrol செலவு add பண்ணுங்க”, “2700 cab வரவு சேருங்க”, “குறிப்பு சேருங்க …” என்றால் நானே **சேர்த்து உறுதி சொல்வேன்**. தவறானால் “undo” சொன்னால் நீக்கிவிடுவேன்.\n\n"+
 "### பாதுகாப்பும் முக்கிய உண்மையும்\n\n"+
 "- **கடவுச்சொல் / CVV** அரட்டையில் ஒருபோதும் காட்ட மாட்டேன் — பொருளில் உள்ள கண் பொத்தானைத் தொட்டு நீங்களே பாருங்க.\n"+
 "- பெட்டகம், செலவு, குறிப்பு பதில்கள் **இந்தத் தொலைபேசியிலேயே** கணக்கிடப்படும். பொதுக் கேள்வி மட்டும், General AI இயக்கத்தில் இருந்தால், Gemini-க்குப் போகும்; பெட்டகத் தகவல் வெளியே போகாது.\n"+
@@ -2290,7 +2291,7 @@ function aiExplainApp(){
 "1. In **Vault**, tap **+ Add new** and add a document / card / photo.\n"+
 "2. In **Spend**, add daily income–expense.\n"+
 "3. In **Notes**, write notes.\n"+
-"4. Ask **AI** — “Open my Aadhaar”, “Show my note”, “Open my email login” and I open it for you.\n\n"+
+"4. Tell **AI** — “Open my Aadhaar” and I open it; “Add 500 petrol expense”, “Add 2700 cab income”, “Add a note …” and I **add it and confirm**. Say “undo” to remove it.\n\n"+
 "### Safety, and one honest truth\n\n"+
 "- I **never show passwords or CVV in chat** — tap the eye button on the item yourself.\n"+
 "- Vault, Spend and Notes answers are worked out **on this phone**. Only a general question goes to Gemini, and only with General AI ON; Vault data never leaves.\n"+
@@ -2299,6 +2300,257 @@ function aiExplainApp(){
 "- **App Colour:** **Plum / Green / Violet** with **Light / Dark** in Settings. White / light stays primary; colour feel is only about 50–60%.\n\n"+
 "> ⚠️ Honestly: restore on another phone is **not proven yet**. Until that dummy-data test passes, do not uninstall the app, do not clear its data, and do not add new real Aadhaar / card photos.")};
 }
+
+/* ===== AI actions (29 Dec 2026, Mohamed): the AI DOES work — add
+   spend/income/note by Tamil voice or text, through the same saveState()
+   path as the UI (IndexedDB + encrypted cloud sync schedule). Money is
+   never guessed: unclear amount/type asks one clarifying question.
+   Password/CVV are handled before this and never enter here. ===== */
+let aiLastAction = null; /* session only: undo target */
+let aiPending = null;    /* session only: one clarifying question open */
+const AI_TA_NUM = {
+  "ஒன்று":1,"ஒரு":1,"இரண்டு":2,"ரெண்டு":2,"மூன்று":3,"மூணு":3,"நான்கு":4,"நாலு":4,
+  "ஐந்து":5,"அஞ்சு":5,"ஆறு":6,"ஏழு":7,"எட்டு":8,"ஒன்பது":9,"ஒம்பது":9,
+  "பத்து":10,"பதினொன்று":11,"பன்னிரண்டு":12,"பதிமூன்று":13,"பதினான்கு":14,
+  "பதினைந்து":15,"பதினாறு":16,"பதினேழு":17,"பதினெட்டு":18,"பத்தொன்பது":19,
+  "இருபது":20,"முப்பது":30,"நாற்பது":40,"ஐம்பது":50,"அறுபது":60,"எழுபது":70,
+  "எண்பது":80,"தொண்ணூறு":90,
+  "நூறு":100,"நூற்று":100,"இருநூறு":200,"இருநூற்று":200,"முந்நூறு":300,"முந்நூற்று":300,
+  "நானூறு":400,"நானூற்று":400,"ஐநூறு":500,"ஐநூற்று":500,"அறுநூறு":600,"அறுநூற்று":600,
+  "எழுநூறு":700,"எழுநூற்று":700,"எண்ணூறு":800,"எண்ணூற்று":800,"தொள்ளாயிரம்":900,
+  "இரண்டாயிரம்":2000,"இரண்டாயிரத்து":2000,"மூவாயிரம்":3000,"மூவாயிரத்து":3000,
+  "நான்காயிரம்":4000,"ஐந்தாயிரம்":5000,"ஆறாயிரம்":6000,"ஏழாயிரம்":7000,
+  "எட்டாயிரம்":8000,"ஒன்பதாயிரம்":9000,"பத்தாயிரம்":10000,
+  "ஒன்றரை":1.5,"இரண்டரை":2.5,"மூன்றரை":3.5,"அரை":0.5,
+  "onnu":1,"rendu":2,"moonu":3,"naalu":4,"anju":5,"aaru":6,"ezhu":7,"ettu":8,"ombadhu":9,
+  "pathu":10,"irubathu":20,"muppathu":30,"narpadhu":40,"aimpathu":50,"arubadhu":60,
+  "ezhubadhu":70,"enbadhu":80,"thonnooru":90,"nooru":100,"irunuru":200,"munnuru":300,
+  "naanooru":400,"ainuru":500,"ainooru":500,"arunuru":600,"ezhunuru":700,"ennuru":800,
+  "thollayiram":900
+};
+const AI_TA_SCALE = {"ஆயிரம்":1000,"ஆயிரத்து":1000,"லட்சம்":100000,"லட்சத்து":100000,
+  "கோடி":10000000,"aayiram":1000,"latcham":100000,"laksham":100000};
+function aiAmountCandidates(q){
+  let x=String(q||"").toLowerCase()
+    .replace(/[௦-௯]/g,d=>"௦௧௨௩௪௫௬௭௮௯".indexOf(d));
+  const out=[];
+  x=x.replace(/(\d+(?:\.\d+)?)\s*k\b/g,(m,n)=>{ out.push(parseFloat(n)*1000); return " "; });
+  const digitRe=/(?:₹|rs\.?|rupees?|ரூபாய்|ரூபா)?\s*(\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/g;
+  let m;
+  while((m=digitRe.exec(x))){
+    const raw=m[1].replace(/,/g,"");
+    if(raw.replace(".","").length>=10) continue; /* phone-like, never money */
+    const v=parseFloat(raw);
+    if(Number.isFinite(v)) out.push(v);
+  }
+  /* Tamil / Tanglish number words, contiguous sequences only */
+  const toks=x.split(/[^a-z\u0B80-\u0BFF]+/).filter(Boolean);
+  let seq=[];
+  const flush=()=>{
+    if(!seq.length) return;
+    let total=0,current=0;
+    seq.forEach(t=>{
+      if(AI_TA_SCALE[t]){ current=(current||1)*AI_TA_SCALE[t]; total+=current; current=0; }
+      else current+=AI_TA_NUM[t]||0;
+    });
+    const v=total+current;
+    if(v>0) out.push(v);
+    seq=[];
+  };
+  toks.forEach(t=>{
+    if(AI_TA_NUM[t]!==undefined || AI_TA_SCALE[t]) seq.push(t);
+    else flush();
+  });
+  flush();
+  return [...new Set(out.map(v=>Math.round(v*100)/100))];
+}
+function aiActionDate(q){
+  const d=new Date();
+  if(aiHas(q,"நேற்று","நேத்து","yesterday")) d.setDate(d.getDate()-1);
+  else if(aiHas(q,"நாளை","tomorrow")) d.setDate(d.getDate()+1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function aiDetectCategory(q,typeHint){
+  const types=typeHint?[typeHint]:["expense","income"];
+  for(const type of types){
+    const custom=(typeof spendCats!=="undefined"&&spendCats.custom||[]).filter(c=>c.type===type);
+    const hit=custom.find(c=>c.name&&q.includes(c.name.toLowerCase()));
+    if(hit) return {name:hit.name,icon:hit.icon||"📦",type,create:false};
+    if(typeof SPEND_CATS!=="undefined"){
+      const basic=(SPEND_CATS[type]||[]).find(c=>q.includes(c[0].toLowerCase())||q.includes(c[2].toLowerCase()));
+      if(basic) return {name:basic[0],icon:basic[1],type,create:false};
+    }
+  }
+  const syn=[
+    [/petrol|diesel|fuel|பெட்ரோல்|டீசல்/,"Petrol","⛽","expense",true],
+    [/rent|வாடகை/,"Rent","🏠","expense",true],
+    [/recharge|ரீசார்ஜ்/,"Recharge","📱","expense",true],
+    [/sadaqah|சதகா|தானம்/,"Sadaqah","❤️","expense",true],
+    [/education|கல்வி|பள்ளி|school|fees/,"Education","🎓","expense",true],
+    [/food|சாப்பாடு|உணவு|சாப்பிட|hotel|ஹோட்டல்|grocery|மளிகை/,"Food","🍛","expense",false],
+    [/medicine|மருந்து|மருத்துவம்|hospital|மருத்துவமனை/,"Health","💊","expense",false],
+    [/shopping|ஷாப்பிங்/,"Shopping","🛍️","expense",false],
+    [/bill|பில்|electricity|மின்சாரம்|current bill/,"Bills","🧾","expense",false],
+    [/family|குடும்பம்/,"Family","👨‍👩‍👧","expense",false],
+    [/travel|பயணம்|auto|ஆட்டோ|bus|பஸ்|train|ரயில்/,"Travel","🛺","expense",false],
+    [/salary|சம்பளம்/,"Salary","💼","income",false],
+    [/business|வியாபாரம்/,"Business","🏪","income",false],
+    [/cab|கேப்/,"Cab","🚕","income",false],
+    [/வீடு|home/,"Home","🏠","expense",false]
+  ];
+  for(const [re,name,icon,type,create] of syn){
+    if(re.test(q)){
+      if(name==="Cab"&&typeHint==="expense") return {name:"Travel",icon:"🛺",type:"expense",create:false};
+      return {name,icon,type,create};
+    }
+  }
+  return null;
+}
+function aiEnsureCustomCat(cat){
+  const name=cat&&(cat.name||cat.category);
+  if(!cat||!cat.create||!name||typeof spendCats==="undefined") return;
+  const exists=(spendCats.custom||[]).some(c=>c.type===cat.type&&c.name&&c.name.toLowerCase()===name.toLowerCase())
+    || (typeof SPEND_CATS!=="undefined"&&(SPEND_CATS[cat.type]||[]).some(c=>c[0]===name));
+  if(exists) return;
+  spendCats.custom=spendCats.custom||[];
+  spendCats.custom.push({id:(typeof newId==="function"?newId():String(Date.now())),
+    type:cat.type,name,icon:cat.icon||"📦"});
+  if(typeof touchSpendCats==="function") touchSpendCats();
+}
+function aiExecuteSpend(p){
+  aiEnsureCustomCat(p);
+  const entry={type:p.type,amount:Math.round(p.amount*100)/100,category:p.category,
+    note:p.note||"",date:p.date||spendTodayISO(),updatedAt:Date.now(),
+    _id:(typeof newId==="function"?newId():String(Date.now())),createdAt:Date.now()};
+  spend.unshift(entry);
+  saveState();
+  aiLastAction={kind:"spend",id:entry._id,type:entry.type,amount:entry.amount,category:entry.category};
+  aiPending=null;
+  const rows=aiSpendRows(entry.date.slice(0,7));
+  const inc=aiSum(rows,"income"),out=aiSum(rows,"expense"),bal=inc-out;
+  const catLabel=(typeof spendCatLabel==="function")?spendCatLabel(entry.type,entry.category):entry.category;
+  const when=entry.date===spendTodayISO()?ct("இன்று","today"):entry.date;
+  return {role:"bot",open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →"),
+    text:ct(`## ✅ சேர்த்துட்டேன்\n\n- **${entry.type==="income"?"வரவு":"செலவு"}:** ${inr(entry.amount)}\n- **பிரிவு:** ${catLabel}\n- **தேதி:** ${when}\n- **இந்த மாத மீதி:** ${bal<0?"−":""}${inr(bal)} (வரவு ${inr(inc)} • செலவு ${inr(out)})\n\nதவறாக இருந்தால் “undo” என்று சொல்லுங்க, நீக்கிவிடுவேன்.`,
+      `## ✅ Added\n\n- **${entry.type==="income"?"Income":"Expense"}:** ${inr(entry.amount)}\n- **Category:** ${catLabel}\n- **Date:** ${when}\n- **Balance this month:** ${bal<0?"−":""}${inr(bal)} (income ${inr(inc)} • expense ${inr(out)})\n\nIf that was wrong, say “undo” and I will remove it.`)};
+}
+function aiExecuteNote(content){
+  const clean=String(content||"").trim().slice(0,2000);
+  const title=clean.split(/\n/)[0].split(/\s+/).slice(0,6).join(" ").slice(0,60)||ct("குறிப்பு","Note");
+  const note={title,body:clean,createdAt:Date.now(),updatedAt:Date.now(),pinned:false,
+    sortOrder:(typeof topOrderValue==="function"?topOrderValue(notes,false):0),
+    _id:(typeof newId==="function"?newId():String(Date.now()))};
+  notes.unshift(note);
+  saveState();
+  aiLastAction={kind:"note",id:note._id,title};
+  aiPending=null;
+  return {role:"bot",open:"note:0",openLabel:ct("குறிப்பை மீண்டும் திறங்க →","Open note again →"),
+    action:{kind:"note",index:0},
+    text:ct(`## ✅ குறிப்பு சேர்த்துட்டேன்\n\n**${title}**\n\n${clean}\n\nதவறாக இருந்தால் “undo” என்று சொல்லுங்க, நீக்கிவிடுவேன்.`,
+      `## ✅ Note added\n\n**${title}**\n\n${clean}\n\nIf that was wrong, say “undo” and I will remove it.`)};
+}
+function aiUndoLast(){
+  if(!aiLastAction)
+    return {role:"bot",text:ct("நீக்குவதற்கு நான் சேர்த்தது எதுவும் இல்லை. நீங்களாகச் சேர்த்த பதிவை நான் தொட மாட்டேன்.",
+      "There is nothing I added to undo. I will not touch entries you added yourself.")};
+  const last=aiLastAction; aiLastAction=null; aiPending=null;
+  if(last.kind==="spend"){
+    const i=spend.findIndex(e=>e._id===last.id);
+    if(i<0) return {role:"bot",text:ct("அந்தப் பதிவு ஏற்கனவே இல்லை.","That entry is already gone.")};
+    const gone=spend[i];
+    if(gone._id&&typeof addTombstone==="function") addTombstone("spend:"+gone._id);
+    spend.splice(i,1); saveState();
+    const rows=aiSpendRows(String(gone.date||spendTodayISO()).slice(0,7));
+    const bal=aiSum(rows,"income")-aiSum(rows,"expense");
+    return {role:"bot",open:"spend",openLabel:ct("Spend திறங்க →","Open Spend →"),
+      text:ct(`## ↩️ நீக்கிட்டேன்\n\n${gone.type==="income"?"வரவு":"செலவு"} **${inr(gone.amount)}** • ${gone.category} பதிவு நீக்கப்பட்டது.\n\n**இந்த மாத மீதி:** ${bal<0?"−":""}${inr(bal)}`,
+        `## ↩️ Removed\n\n${gone.type==="income"?"Income":"Expense"} **${inr(gone.amount)}** • ${gone.category} entry removed.\n\n**Balance this month:** ${bal<0?"−":""}${inr(bal)}`)};
+  }
+  const i=notes.findIndex(n=>n._id===last.id);
+  if(i<0) return {role:"bot",text:ct("அந்தக் குறிப்பு ஏற்கனவே இல்லை.","That note is already gone.")};
+  const gone=notes[i];
+  if(gone._id&&typeof addTombstone==="function") addTombstone("note:"+gone._id);
+  notes.splice(i,1); saveState();
+  return {role:"bot",open:"notes",openLabel:ct("Notes திறங்க →","Open Notes →"),
+    text:ct(`## ↩️ நீக்கிட்டேன்\n\nகுறிப்பு **${gone.title||""}** நீக்கப்பட்டது.`,
+      `## ↩️ Removed\n\nNote **${gone.title||""}** removed.`)};
+}
+function aiActionAnswer(q,raw){
+  const ask=(ta,en)=>({role:"bot",text:ct(ta,en)});
+  /* complete an open clarifying question */
+  if(aiPending){
+    if(/^(undo|cancel|வேண்டாம்|நிறுத்து)/.test(q)){ aiPending=null;
+      return ask("சரி, அதை விட்டுவிட்டேன்.","Okay, dropped that."); }
+    if(aiPending.kind==="note"){
+      const content=String(raw||"").trim();
+      if(content && !aiHas(q,"எப்படி","how")) return aiExecuteNote(content);
+      aiPending=null;
+    } else if(aiPending.kind==="spend"){
+      const amounts=aiAmountCandidates(q);
+      const typeWord=aiHas(q,"வரவு","income")?"income":aiHas(q,"செலவு","expense","spend")?"expense":null;
+      if(amounts.length===1 || (typeWord&&aiPending.amount)){
+        const p={...aiPending};
+        if(amounts.length===1) p.amount=amounts[0];
+        if(typeWord) p.type=typeWord;
+        if(p.amount>0&&p.type) return aiExecuteSpend(p);
+      }
+      if(amounts.length>1)
+        return ask("ஒரே ஒரு தொகையை மட்டும் சொல்லுங்க — எவ்வளவு ரூபாய்?",
+          "Please say just one amount — how many rupees?");
+      aiPending=null; /* unrelated reply: fall through to normal handling */
+    }
+  }
+  /* undo / delete last AI-added */
+  if(/\bundo\b/.test(q)||aiHas(q,"கடைசியாகச் சேர்த்த","கடைசியா சேர்த்த","last add","delete last","remove last")
+     ||(aiHas(q,"கடைசி","last")&&aiHas(q,"நீக்கு","அழி","delete","remove","திரும்ப எடு")))
+    return aiUndoLast();
+  /* add a note */
+  if(aiHas(q,"note","குறிப்ப")&&aiHas(q,"add","சேர்","எழுது","போடு","பதிவு","write")){
+    let content=String(raw||"").trim();
+    content=content
+      .replace(/^.*?(?:note|குறிப்பை|குறிப்புகள்|குறிப்பு)\s*(?:add|சேர்|சேர்த்து|எழுது|போடு|பதிவு|write)?\s*(?:பண்ணுங்க|பண்ணு|செய்யுங்க|செய்)?\s*[:\-–]?\s*/i,"")
+      .replace(/^(?:add|சேர்|எழுது|போடு|write)\s+(?:a\s+)?(?:note|குறிப்பை|குறிப்பு)\s*(?:பண்ணுங்க|பண்ணு)?\s*[:\-–]?\s*/i,"")
+      .replace(/\s*(?:note|குறிப்பு)\s*(?:add|சேர்|எழுது|போடு)\s*(?:பண்ணுங்க|பண்ணு)?\s*$/i,"")
+      .trim();
+    if(!content||/^(எப்படி|how)\b/.test(content.toLowerCase())) return null; /* how-to: explain */
+    if(content.length<2){ aiPending={kind:"note"};
+      return ask("குறிப்பில் என்ன எழுத வேண்டும்? சொல்லுங்க, சேர்த்துவிடுகிறேன்.",
+        "What should the note say? Tell me and I will add it."); }
+    return aiExecuteNote(content);
+  }
+  /* add spend / income */
+  const hasAddVerb=/\badd\b|சேர்|சேர்த்து|போடு|போட்டு|பதிவு|\bentry\b/.test(q);
+  const incomeWord=aiHas(q,"வரவு","income","சம்பளம்","salary","கிடைத்தது","கிடைச்சது","வந்தது");
+  const expenseWord=aiHas(q,"செலவு","expense","spend","spent");
+  const amounts=aiAmountCandidates(q);
+  const cat=aiDetectCategory(q,incomeWord?"income":expenseWord?"expense":null);
+  const questionGuard=aiHas(q,"எவ்வளவு","how much","மொத்தம்","total")&&!hasAddVerb;
+  const howGuard=aiHas(q,"எப்படி","how to","how do")&&!amounts.length;
+  const intent=!questionGuard&&!howGuard&&(
+    (amounts.length&&(incomeWord||expenseWord||hasAddVerb||cat))||
+    (hasAddVerb&&(incomeWord||expenseWord||cat)));
+  if(!intent) return null;
+  const date=aiActionDate(q);
+  const base={kind:"spend",date,
+    category:cat?cat.name:null,icon:cat?cat.icon:"📦",create:!!(cat&&cat.create),
+    type:incomeWord&&!expenseWord?"income":expenseWord&&!incomeWord?"expense":(cat?cat.type:null),
+    amount:amounts.length===1?amounts[0]:null};
+  if(incomeWord&&expenseWord){ aiPending={...base,type:null};
+    return ask("இது **செலவா**, **வரவா**? ஒன்றை மட்டும் சொல்லுங்க.",
+      "Is this an **expense** or **income**? Please say one."); }
+  if(amounts.length>1){ aiPending={...base,amount:null};
+    return ask(`பல தொகைகள் கேட்டது (${amounts.map(a=>inr(a)).join(", ")}). எந்தத் தொகையைச் சேர்க்க வேண்டும்? ஒன்றை மட்டும் சொல்லுங்க.`,
+      `I heard several amounts (${amounts.map(a=>inr(a)).join(", ")}). Which one should I add? Please say one.`); }
+  if(!base.amount||base.amount<=0||base.amount>10000000){ aiPending={...base,amount:null};
+    return ask("எவ்வளவு ரூபாய்? தொகையை மட்டும் சொல்லுங்க — நான் ஊகிக்க மாட்டேன்.",
+      "How many rupees? Please say just the amount — I will not guess money."); }
+  if(!base.type){ aiPending={...base};
+    return ask(`${inr(base.amount)} — இது **செலவா**, **வரவா**?`,
+      `${inr(base.amount)} — is this an **expense** or **income**?`); }
+  if(!base.category) base.category=base.type==="income"?"Other Income":"Other";
+  return aiExecuteSpend(base);
+}
+
 function aiKnowledgeAnswer(q){
   const help=(ta,en,open,openLabel)=>({role:"bot",text:ct(ta,en),open,openLabel:openLabel||ct("திறங்க →","Open →")});
   const specificOpen = aiWantsOpen(q) && aiHas(q,"aadhaar","ஆதார்","note","குறிப்ப","email","மின்னஞ்சல்","card","அட்டை");
@@ -2319,7 +2571,7 @@ function aiKnowledgeAnswer(q){
   if(aiHas(q,"spend","செலவு","வரவு","donut","வட்ட","category","பிரிவு","customize") &&
      aiHas(q,"எப்படி","how","customize","மாற்ற","சேர்","hide","மறை","நிறம்","colour","color","donut","வட்ட","என்ன","enna","eppadi") &&
      !aiHas(q,"எவ்வளவு","how much","அதிக","most","top"))
-    return help("## Daily Spend\n\n1. **Spend** திறந்து தொகை + பிரிவு போட்டு **Save entry** தொடுங்க.\n2. வட்ட வரைபடம்: **செலவு plum நிறம், வரவு பச்சை நிறம்**, நடுவில் மீதித் தொகை.\n3. **Customize**-இல் உங்க பிரிவைச் சேர்க்கலாம், வேண்டாத அடிப்படைப் பிரிவை மறைக்கலாம்.\n\n“இந்த மாதம் செலவு எவ்வளவு?” என்று கேட்டால் கணக்கையும் சொல்வேன்.",
+    return help("## Daily Spend\n\n1. **Spend** திறந்து தொகை + பிரிவு போட்டு **Save entry** தொடுங்க.\n2. வட்ட வரைபடம்: **செலவு plum நிறம், வரவு பச்சை நிறம்**, நடுவில் மீதித் தொகை.\n3. **Customize**-இல் உங்க பிரிவைச் சேர்க்கலாம், வேண்டாத அடிப்படைப் பிரிவை மறைக்கலாம்.\n\nஎன்னிடமே “500 petrol செலவு add பண்ணுங்க” என்று சொன்னால் நானே சேர்த்து உறுதி சொல்வேன்; “இந்த மாதம் செலவு எவ்வளவு?” என்று கேட்டால் கணக்கையும் சொல்வேன்.",
       "## Daily Spend\n\n1. Open **Spend**, enter amount + category, tap **Save entry**.\n2. Donut chart: **expense is plum, income is green**, balance in the centre.\n3. In **Customize**, add your own categories and hide basic ones you do not need.\n\nAsk “How much did I spend this month?” and I will give the account too.",
       "spend",ct("Spend திறங்க →","Open Spend →"));
   /* module list */
@@ -2415,6 +2667,7 @@ function aiAnswer(raw){
       "For safety I never show passwords or CVV in chat 🔒\nOpen Vault → Encrypted Logins / Cards and tap the eye button."),
       open:wantMod,openLabel:ct("பெட்டகத்தைத் திறங்க →","Open Vault →")};
   }
+  const acted=aiActionAnswer(q,raw); if(acted) return acted;
   const known=aiKnowledgeAnswer(q); if(known) return known;
   /* spend intents */
   const catNames=[...new Set(spend.map(e=>e.category).filter(Boolean))];
@@ -3976,13 +4229,13 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
     if(!hadController || swReloaded) return;
-    try{ if(sessionStorage.getItem("dv_sw_reload_v56")) return;
-         sessionStorage.setItem("dv_sw_reload_v56","1"); }catch(e){}
+    try{ if(sessionStorage.getItem("dv_sw_reload_v57")) return;
+         sessionStorage.setItem("dv_sw_reload_v57","1"); }catch(e){}
     swReloaded = true;
     location.reload();
   });
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("sw.js?v=56").then(reg=>{
+    navigator.serviceWorker.register("sw.js?v=57").then(reg=>{
       if(reg) reg.update().catch(()=>{});
     }).catch(()=>{});
   });
