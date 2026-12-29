@@ -856,6 +856,55 @@ html[data-mode="light"] .mod,html[data-mode="light"] .item,html[data-mode="light
 html[data-mode="light"] .colour-card,html[data-mode="light"] .spend-stat{
   background:rgba(255,255,255,.94);border-color:#ece7f6;
   box-shadow:0 10px 26px rgba(70,55,110,.07)}
+/* Module boxes 3D colour identity (29 Dec 2026, Mohamed): each of the 6
+   Vault boxes carries its own light colour — tinted white face, coloured
+   border, top accent line, bottom 3D lip + soft coloured shadow — so a
+   box is recognised at a glance. Still light/premium, never dark/full. */
+.mod{position:relative;overflow:hidden}
+.mod[data-mod="govt"]{--mc:#a97a06;--mct:#fdf3d3;--mcink:#8a6100}
+.mod[data-mod="cards"]{--mc:#0f766e;--mct:#dcf5f0;--mcink:#0b5f58}
+.mod[data-mod="bills"]{--mc:#c25e10;--mct:#fdeeda;--mcink:#9a4a0c}
+.mod[data-mod="logins"]{--mc:#be185d;--mct:#fce4f0;--mcink:#9d1450}
+.mod[data-mod="health"]{--mc:#15803d;--mct:#ddf6e5;--mcink:#116b33}
+.mod[data-mod="emergency"]{--mc:#b91c1c;--mct:#fde3e3;--mcink:#991b1b}
+.mod[data-mod]::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 38%,#fff),var(--mc) 55%,color-mix(in srgb,var(--mc) 55%,#fff));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+.mod[data-mod] .count{color:var(--mcink)}
+html[data-mode="light"] .mod[data-mod]{
+  background:
+    radial-gradient(circle at 88% -10%,var(--mct) 0 34%,transparent 62%),
+    linear-gradient(165deg,#ffffff 42%,var(--mct) 135%);
+  border:1.6px solid color-mix(in srgb,var(--mc) 52%,#ffffff);
+  box-shadow:inset 0 1px 0 #ffffff,inset 0 -4px 0 color-mix(in srgb,var(--mc) 26%,#ffffff),
+    0 4px 0 color-mix(in srgb,var(--mc) 20%,#ffffff),
+    0 14px 26px color-mix(in srgb,var(--mc) 16%,transparent)}
+html[data-mode="light"] .mod[data-mod] .ic{
+  background:linear-gradient(150deg,#ffffff,var(--mct) 78%);
+  border:1.4px solid color-mix(in srgb,var(--mc) 48%,#ffffff);
+  box-shadow:inset 0 1px 0 #ffffff,0 3px 0 color-mix(in srgb,var(--mc) 22%,#ffffff),
+    0 8px 16px color-mix(in srgb,var(--mc) 18%,transparent)}
+html[data-mode="light"] .mod[data-mod]:hover,html[data-mode="light"] .mod[data-mod]:focus-visible{
+  border-color:color-mix(in srgb,var(--mc) 72%,#ffffff);
+  box-shadow:inset 0 1px 0 #ffffff,inset 0 -4px 0 color-mix(in srgb,var(--mc) 34%,#ffffff),
+    0 6px 0 color-mix(in srgb,var(--mc) 24%,#ffffff),
+    0 20px 34px color-mix(in srgb,var(--mc) 22%,transparent)}
+.mod[data-mod]:active{transform:translateY(2px)}
+html[data-mode="light"] .mod[data-mod]:active{
+  box-shadow:inset 0 1px 0 #ffffff,inset 0 -2px 0 color-mix(in srgb,var(--mc) 26%,#ffffff),
+    0 1px 0 color-mix(in srgb,var(--mc) 20%,#ffffff),
+    0 8px 18px color-mix(in srgb,var(--mc) 16%,transparent)}
+html[data-mode="dark"] .mod[data-mod]{
+  --mcink:#ffffff;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--mc) 22%,var(--card)),var(--card) 62%);
+  border:1.6px solid color-mix(in srgb,var(--mc) 58%,var(--line));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -4px 0 color-mix(in srgb,var(--mc) 38%,transparent),
+    0 4px 0 rgba(0,0,0,.28),0 14px 26px rgba(0,0,0,.30)}
+html[data-mode="dark"] .mod[data-mod] .ic{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--mc) 30%,var(--card)),var(--card));
+  border:1.4px solid color-mix(in srgb,var(--mc) 55%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 rgba(0,0,0,.30)}
+@media (prefers-reduced-motion:reduce){.mod{transition:none}.mod:hover,.mod:active{transform:none}}
 /* Colour options: premium light orbs, white ring, gold select ring */
 .swatch .ball{border:3px solid #fff;box-shadow:inset -5px -9px 15px rgba(0,0,0,.18),
   inset 6px 8px 12px rgba(255,255,255,.55),0 10px 22px rgba(70,55,110,.20),0 0 0 1px #e3ddf2}
@@ -1628,8 +1677,8 @@ function metaTag(m){
 function moduleCard(m){
   const [title,desc] = L[lang].mod[m.id];
   const count = m.id==="emergency" ? "" :
-    `<div class="count" style="color:var(--plum2)">${data[m.id].length} ${t("items")} →</div>`;
-  return `<button class="mod ${m.wide?"wide":""}" data-open="${m.id}">
+    `<div class="count">${data[m.id].length} ${t("items")} →</div>`;
+  return `<button class="mod ${m.wide?"wide":""}" data-open="${m.id}" data-mod="${m.id}">
     <span class="ic ${m.cls}">${ICONS[m.id]}</span>
     <span><h3>${title}</h3><p>${desc}</p>${count}</span></button>`;
 }
