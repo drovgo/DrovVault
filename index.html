@@ -115,6 +115,7 @@ input,select,textarea{font:inherit;font-size:16px}
 .c-amber{background:#fef3c7;color:#b45309}.c-pink{background:#fce7f3;color:#be185d}
 .c-blue{background:#dbeafe;color:#1d4ed8}.c-red{background:#fee2e2;color:#b91c1c}
 .c-green{background:#dcfce7;color:#15803d}
+.c-plum{background:#fce4f0;color:#8e2456}
 /* ---------- list items ---------- */
 .back-row{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
 .back-btn{width:42px;height:42px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:19px}
@@ -494,6 +495,7 @@ html[data-mode="dark"] .c-pink{background:#381423;color:#f9a8d4}
 html[data-mode="dark"] .c-blue{background:#16283f;color:#93c5fd}
 html[data-mode="dark"] .c-red{background:#38161a;color:#fca5a5}
 html[data-mode="dark"] .c-green{background:#123a2c;color:#86efac}
+html[data-mode="dark"] .c-plum{background:#381423;color:#f9a8c9}
 html[data-mode="dark"] .tag.warn{background:#33270a;color:#fcd34d}
 html[data-mode="dark"] .tag.ok{background:#123a2c;color:#86efac}
 /* picker UI (Settings) */
@@ -861,12 +863,12 @@ html[data-mode="light"] .colour-card,html[data-mode="light"] .spend-stat{
    border, top accent line, bottom 3D lip + soft coloured shadow — so a
    box is recognised at a glance. Still light/premium, never dark/full. */
 .mod{position:relative;overflow:hidden}
-.mod[data-mod="govt"]{--mc:#a97a06;--mct:#fdf3d3;--mcink:#8a6100}
-.mod[data-mod="cards"]{--mc:#0f766e;--mct:#dcf5f0;--mcink:#0b5f58}
-.mod[data-mod="bills"]{--mc:#c25e10;--mct:#fdeeda;--mcink:#9a4a0c}
-.mod[data-mod="logins"]{--mc:#be185d;--mct:#fce4f0;--mcink:#9d1450}
-.mod[data-mod="health"]{--mc:#15803d;--mct:#ddf6e5;--mcink:#116b33}
-.mod[data-mod="emergency"]{--mc:#b91c1c;--mct:#fde3e3;--mcink:#991b1b}
+.mod[data-mod="govt"]{--mc:#8e2456;--mct:#fbeef4;--mcink:#701c46}
+.mod[data-mod="cards"]{--mc:#0e7a4a;--mct:#e4f6ec;--mcink:#0b5c38}
+.mod[data-mod="bills"]{--mc:#a97a06;--mct:#fdf3d3;--mcink:#8a6100}
+.mod[data-mod="logins"]{--mc:#8e2456;--mct:#fbeef4;--mcink:#701c46}
+.mod[data-mod="health"]{--mc:#0e7a4a;--mct:#e4f6ec;--mcink:#0b5c38}
+.mod[data-mod="emergency"]{--mc:#a97a06;--mct:#fdf3d3;--mcink:#8a6100}
 .mod[data-mod]::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;
   background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 38%,#fff),var(--mc) 55%,color-mix(in srgb,var(--mc) 55%,#fff));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
@@ -1443,13 +1445,15 @@ const ICONS = {
   notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>',
   settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'
 };
+/* Module colour = DrovGo Plum / Green / Royal Gold rotation only
+   (Mohamed 29 Dec 2026): same 3D identity in every app, no rainbow. */
 const MODS = [
-  {id:"govt", cls:"c-gold"},
-  {id:"cards", cls:"c-teal"},
-  {id:"bills", cls:"c-amber"},
-  {id:"logins", cls:"c-pink"},
+  {id:"govt", cls:"c-plum"},
+  {id:"cards", cls:"c-green"},
+  {id:"bills", cls:"c-gold"},
+  {id:"logins", cls:"c-plum"},
   {id:"health", cls:"c-green"},
-  {id:"emergency", cls:"c-red"}
+  {id:"emergency", cls:"c-gold"}
 ];
 const TYPE_PRESETS = {
   govt:["Aadhaar Card","PAN Card","Ration Card","Driving Licence","Vehicle RC","Passport","Voter ID","Birth Certificate","Other"],
