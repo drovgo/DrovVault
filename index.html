@@ -3922,9 +3922,9 @@ function setAppColour(accent,mode){
   if(meta) meta.setAttribute("content",tc[accent][mode]);
   render();
 }
-let cloud = { session:null, dek:null, lastSync:0 };
+let cloud = { session:null, dek:null, lastSync:Number(store.get("dv_last_sync")||0), syncError:"" };
 try{ cloud.session = JSON.parse(store.get("dv_cloud_session")||"null"); }catch(e){ cloud.session=null; }
-let cloudSyncing = false, cloudPushTimer = null;
+let cloudSyncing = false, cloudPushTimer = null, cloudRetryTimer = null;
 const cloudCfg = () => window.DROVVAULT_BACKEND;
 function saveCloudSession(resp, email){
   cloud.session = { access_token:resp.access_token, refresh_token:resp.refresh_token,
@@ -3985,6 +3985,7 @@ function cloudStatusText(){
   if(cloud.session) return ct("✅ Cloud save ON — ","✅ Cloud save ON — ") + (cloud.session.email||"") +
     ct(" • தானா sync ஆகும்"," • syncs automatically") +
     (cloud.lastSync ? ct(" • கடைசி sync "," • last sync ") + new Date(cloud.lastSync).toLocaleTimeString() : "") +
+    (cloud.syncError ? ct(" • ⚠️ கடைசி cloud save முடியல — internet பாத்து Sync now தொடுங்க"," • ⚠️ Last cloud save did not finish — check internet and tap Sync now") : "") +
     ct(" • ⚠️ Restore test இன்னும் உறுதி ஆகல — uninstall / data clear பண்ணாதீங்க"," • ⚠️ Restore test not yet proven — do not uninstall or clear data");
   return ct("Email சேர்த்தா cloud save ON ஆகும். ⚠️ Restore test இன்னும் உறுதி ஆகல — test pass ஆகுற வரை uninstall / data clear பண்ணாதீங்க; restore-க்கு அதே email OTP + அதே PIN வேணும். Email இல்லாட்டி இந்த phone-ல மட்டும் save ஆகும்",
             "Add email to turn cloud save on. ⚠️ Restore test is not yet proven — do not uninstall or clear data until it passes; restore needs the same email OTP + the same PIN. Without email, data saves on this phone only");
@@ -4042,8 +4043,17 @@ async function cloudPush(){
       ciphertext: await window.DrovVaultSync.encryptItem(cloud.dek, {kind:"deleted"}),
       version:tb.version, deleted:true });
   }
-  if(rows.length) await c.pushItems(rows);
-  cloud.lastSync = Date.now();
+  /* Push in size-limited batches: one huge photo row must not make the
+     whole save fail. Any batch failure throws and is surfaced. */
+  let batch=[], batchBytes=0;
+  for(const row of rows){
+    const n=row.ciphertext.length+200;
+    if(batch.length && batchBytes+n>800000){ await c.pushItems(batch); batch=[]; batchBytes=0; }
+    batch.push(row); batchBytes+=n;
+  }
+  if(batch.length) await c.pushItems(batch);
+  cloud.lastSync = Date.now(); cloud.syncError="";
+  store.set("dv_last_sync", String(cloud.lastSync));
 }
 async function cloudPullMerge(){
   if(!cloud.session || !cloud.dek) return 0;
@@ -4077,7 +4087,7 @@ async function cloudPullMerge(){
         spendCats={custom:obj.spendCats.custom||[],hidden:obj.spendCats.hidden||[],_v:obj.spendCats._v||0};
         changed++;
       }
-      if(obj.emg && (obj.emg.blood||obj.emg.allergies||obj.emg.insurance)){ EMG={...EMG,...obj.emg}; store.set("dv_emg",JSON.stringify(EMG)); changed++; }
+      if(obj.emg && (obj.emg.blood||obj.emg.allergies||obj.emg.insurance||(obj.emg.c1&&obj.emg.c1[0])||(obj.emg.c2&&obj.emg.c2[0]))){ EMG={...EMG,...obj.emg}; store.set("dv_emg",JSON.stringify(EMG)); changed++; }
       if(obj.profile && obj.profile.name && (!profile || !profile.name)){ profile=obj.profile; store.set("dv_profile",JSON.stringify(profile)); changed++; }
     } else if(obj.kind==="item" && data[obj.mod]){
       obj.item._v = row.version;
@@ -4109,10 +4119,21 @@ async function cloudSyncNow(){
   finally{ cloudSyncing = false; }
 }
 function scheduleCloudPush(){
-  if(!cloud.session || !cloud.dek || cloudSyncing) return;
+  if(!cloud.session) return;
+  if(!cloud.dek){ cloud.syncError="pin-needed"; return; }
+  if(cloudSyncing) return;
   clearTimeout(cloudPushTimer);
-  cloudPushTimer = setTimeout(()=>{ cloudPush().catch(()=>{}); }, 2500);
+  cloudPushTimer = setTimeout(()=>{
+    cloudPush().then(()=>{ if(cloud.syncError){ cloud.syncError=""; } })
+    .catch(e=>{
+      cloud.syncError=String(e && e.message || e);
+      toast(ct("⚠️ Cloud save முடியல — internet வந்ததும் தானா மறுபடி try பண்ணும்","⚠️ Cloud save did not finish — it will retry automatically when internet returns"));
+      clearTimeout(cloudRetryTimer);
+      cloudRetryTimer=setTimeout(()=>scheduleCloudPush(),30000);
+    });
+  }, 2500);
 }
+window.addEventListener("online",()=>{ if(cloud.session && cloud.dek) scheduleCloudPush(); });
 async function wrapDekForPin(pinVal){
   try{
     const wrapped = await window.DrovVaultSync.wrapDek(pinVal, cloud.dek);
@@ -4350,7 +4371,9 @@ async function faceUnlock(){
       allowCredentials:[{type:"public-key", id:fromB64u(id)}],
       userVerification:"required", timeout:60000
     }});
-    if(cred) unlock(); else toast(t("faceFail"));
+    if(cred){ unlock();
+      if(cloud.session && !cloud.dek) setTimeout(()=>openCloudSheet("unlock"),500);
+    } else toast(t("faceFail"));
   }catch(e){ toast(t("faceFail")); }
 }
 function renderAuth(){
@@ -4739,7 +4762,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     /* no auto-reload: interrupts PIN touch/typing on first open */
   });
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("sw.js?v=70").then(reg=>{
+    navigator.serviceWorker.register("sw.js?v=74").then(reg=>{
       if(reg) reg.update().catch(()=>{});
     }).catch(()=>{});
   });
