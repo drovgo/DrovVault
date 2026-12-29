@@ -1326,6 +1326,15 @@ html[data-mode="light"] .hero,html[data-mode="light"] .spend-hero{
 .sheet{max-height:88dvh;min-height:0;overscroll-behavior:contain;
   touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .chiprow,.ai-quick{touch-action:pan-x}
+
+/* ===== SPEND PLUS ADD FIX (29 Dec 2026, Mohamed screenshot) =====
+   Category chips / + Add / Save sat under the fixed taskbar and the
+   page jumped to top on every tap, so plus-add felt broken. Extra
+   bottom clearance + 44px tap targets; scroll kept in render(). */
+.screen{padding-bottom:calc(118px + env(safe-area-inset-bottom)*.42)}
+.screen.on.ai-screen{padding-bottom:calc(146px + env(safe-area-inset-bottom)*.42)}
+.cat-customize,.spend-cats button{min-height:44px}
+.cat-panel{scroll-margin-bottom:120px}
 </style>
 </head>
 <body>
@@ -2107,14 +2116,16 @@ function bindSpend(){
   document.querySelectorAll("[data-spendcat]").forEach(b=>b.onclick=()=>{
     captureSpendDraft(); spendDraft.category=b.dataset.spendcat; render(); });
   const openCatPanel=()=>{ captureSpendDraft(); spendCatUI.open=true; render();
-    const el=$("#catPanel"); if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth",block:"start"}); };
+    requestAnimationFrame(()=>{ const el=$("#catPanel"), sc=document.querySelector("#screens .screen");
+      if(el&&sc){ const top=el.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-12;
+        sc.scrollTo({top:Math.max(0,top),behavior:"smooth"}); } }); };
   const custBtn=$("#catCustomizeBtn"); if(custBtn) custBtn.onclick=()=>{
     if(spendCatUI.open){ captureSpendDraft(); spendCatUI.open=false; render(); } else openCatPanel(); };
   const collapseBtn=$("#catCollapseBtn"); if(collapseBtn) collapseBtn.onclick=()=>{
     captureSpendDraft(); spendCatUI.open=false; render(); };
   const addBtn=$("#catAddBtn"); if(addBtn) addBtn.onclick=()=>{
     spendCatUI={open:true,editId:null,name:"",icon:"📦"}; openCatPanel();
-    const inp=$("#catNameInput"); if(inp) inp.focus(); };
+    setTimeout(()=>{ const inp=$("#catNameInput"); if(inp) inp.focus({preventScroll:true}); },350); };
   document.querySelectorAll("[data-caticon]").forEach(b=>b.onclick=()=>{
     captureSpendDraft(); spendCatUI.icon=b.dataset.caticon; render(); });
   document.querySelectorAll("[data-cathide]").forEach(b=>b.onclick=()=>{
@@ -3191,7 +3202,10 @@ function aiAnswer(raw){
     "I could not find that in your data. I answer about your **Vault / Spend / Notes** and about this app.\n\n### Try asking\n\n- “What kind of app is this? Explain fully”\n- “How much did I spend this month?”\n- “Where is my Aadhaar?”")};
 }
 
+let _lastRenderView=null;
 function render(){
+  const _prevScreen=document.querySelector("#screens .screen");
+  const _prevScroll=(_prevScreen && _lastRenderView===view.name)?_prevScreen.scrollTop:0;
   document.documentElement.lang = lang;
   document.querySelectorAll(".langBtn").forEach(b=>b.classList.toggle("on", b.dataset.lang===lang));
   $("#lockTag").textContent = t("lockTag");
@@ -3310,6 +3324,8 @@ function render(){
     </section>`;
   }
   $("#screens").innerHTML = html;
+  _lastRenderView=view.name;
+  if(_prevScroll>0){ const _ns=document.querySelector("#screens .screen"); if(_ns) _ns.scrollTop=_prevScroll; }
   const sb = $("#searchBox");
   if(sb){ sb.addEventListener("input", e=>{ view.query=e.target.value;
     const pos=e.target.selectionStart; render();
