@@ -1220,6 +1220,90 @@ html[data-mode="light"] .topbar{background:#ffffff}
 .brand p{font-weight:600}
 .topbar .logo{box-shadow:0 6px 16px rgba(46,18,59,.12)}
 .topbar .logo img{image-rendering:auto}
+
+/* ===== DOTS LIGHT SMALL MODERATE + BORDERS -25% (29 Dec 2026, Mohamed) =====
+   Dots: radius 0.9-1px, spacing 26px moderate, light main alpha <=.10,
+   gold <=.12, dark <=.12. White bg, dots follow App Colour
+   (Plum/Green/Royal Gold via --accent2) + gold. Every page/sheet/modal.
+   Topbar stays SOLID white, no dots (blur fix kept).
+   Borders: module/card/taskbar/composer 25% thinner + lighter colour;
+   coloured border stays visible, 3D lip/shadow unchanged. */
+html[data-mode="light"] body,html[data-mode="light"] .phone{
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--accent2) 10%,transparent) .9px,transparent 1.4px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 12%,transparent) .9px,transparent 1.4px),
+    linear-gradient(180deg,#ffffff,#fdfcff 55%,var(--phone2));
+  background-size:26px 26px,39px 39px,auto;
+  background-position:0 0,13px 19px,0 0}
+html[data-mode="dark"] body,html[data-mode="dark"] .phone{
+  background:
+    radial-gradient(circle,rgba(255,255,255,.10) .9px,transparent 1.4px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 12%,transparent) .9px,transparent 1.4px),
+    linear-gradient(180deg,var(--phone1),var(--phone2));
+  background-size:26px 26px,39px 39px,auto;
+  background-position:0 0,13px 19px,0 0}
+html[data-mode="light"] .sheet,html[data-mode="light"] .crop-box{
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--accent2) 10%,transparent) .9px,transparent 1.4px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 12%,transparent) .9px,transparent 1.4px),
+    linear-gradient(180deg,#ffffff,#fdfcff);
+  background-size:26px 26px,39px 39px,auto;
+  background-position:0 0,13px 19px,0 0}
+html[data-mode="dark"] .sheet,html[data-mode="dark"] .crop-box{
+  background:
+    radial-gradient(circle,rgba(255,255,255,.10) .9px,transparent 1.4px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 12%,transparent) .9px,transparent 1.4px),
+    linear-gradient(180deg,var(--card),var(--soft));
+  background-size:26px 26px,39px 39px,auto;
+  background-position:0 0,13px 19px,0 0;color:var(--ink)}
+html[data-mode="light"] .bottomnav{
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--accent2) 10%,transparent) .9px,transparent 1.4px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 12%,transparent) .9px,transparent 1.4px),
+    linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.94));
+  background-size:26px 26px,39px 39px,auto;
+  background-position:0 0,13px 19px,0 0}
+html[data-mode="dark"] .bottomnav{
+  background:
+    radial-gradient(circle,rgba(255,255,255,.10) .9px,transparent 1.4px),
+    radial-gradient(circle,color-mix(in srgb,var(--gold2) 12%,transparent) .9px,transparent 1.4px),
+    linear-gradient(180deg,var(--navbg),var(--navbg));
+  background-size:26px 26px,39px 39px,auto;
+  background-position:0 0,13px 19px,0 0}
+/* Topbar: solid, no dots, no blur (blur fix) */
+.topbar{background:var(--phone1);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border-bottom:.75px solid color-mix(in srgb,var(--line) 75%,transparent)}
+html[data-mode="light"] .topbar{background:#ffffff}
+/* Borders -25%: module boxes (1.6->1.2px, colour mix 52%->39%) */
+html[data-mode="light"] .mod[data-mod]{
+  border:1.2px solid color-mix(in srgb,var(--mc) 39%,#ffffff)}
+html[data-mode="light"] .mod[data-mod] .ic{
+  border:1.05px solid color-mix(in srgb,var(--mc) 36%,#ffffff)}
+html[data-mode="light"] .mod[data-mod]:hover,html[data-mode="light"] .mod[data-mod]:focus-visible{
+  border-color:color-mix(in srgb,var(--mc) 54%,#ffffff)}
+html[data-mode="dark"] .mod[data-mod]{
+  border:1.2px solid color-mix(in srgb,var(--mc) 44%,var(--line))}
+html[data-mode="dark"] .mod[data-mod] .ic{
+  border:1.05px solid color-mix(in srgb,var(--mc) 41%,transparent)}
+/* Borders -25%: cards (2->1.5px, hero 1.5->1.1px, gold .55->.41) */
+.item,.note-box,.set-row,.colour-card,.spend-stat,.spend-card,.legal,.empty,
+.reminder,.enhance-row,.cat-panel{border-width:1.5px}
+html[data-mode="light"] .item,html[data-mode="light"] .set-row,
+html[data-mode="light"] .colour-card,html[data-mode="light"] .spend-stat{
+  border-color:color-mix(in srgb,#ece7f6 75%,#ffffff)}
+html[data-mode="light"] .hero,html[data-mode="light"] .spend-hero{
+  border:1.1px solid rgba(212,160,23,.41)}
+.cat-row{border-width:1.1px}
+.btn,.icon-btn,.lang-toggle,.fchip,.search input,.spend-month button,
+.spend-type button,.spend-cats button,.icon-pick button,.photo-choose button,
+.copy-icon-btn,.order-btn,.switch,.mode-toggle{border-width:1.5px}
+.back-btn{border-width:1.9px;border-color:color-mix(in srgb,#2e123b 75%,#ffffff)}
+/* Borders -25%: taskbar (1.3->1px, line 72%->54%, ring gold .5->.38) */
+.bottomnav{border-top:1px solid color-mix(in srgb,var(--line) 54%,transparent)}
+.bottomnav button.on{box-shadow:inset 0 0 0 1px rgba(212,160,23,.38)}
+/* Borders -25%: composer (1->.75px, focus gold .9->.68) */
+.ai-composer{border:.75px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.ai-composer:focus-within{border-color:rgba(212,160,23,.68)}
 </style>
 </head>
 <body>
@@ -4506,7 +4590,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     /* no auto-reload: interrupts PIN touch/typing on first open */
   });
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("sw.js?v=68").then(reg=>{
+    navigator.serviceWorker.register("sw.js?v=69").then(reg=>{
       if(reg) reg.update().catch(()=>{});
     }).catch(()=>{});
   });
