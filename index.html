@@ -1182,6 +1182,21 @@ html[data-mode="dark"] .bottomnav{
   background-size:22px 22px,34px 34px,auto;
   background-position:0 0,11px 17px,0 0;
   backdrop-filter:blur(10px)}
+
+/* FULLSCREEN TASKBAR 29Dec: every phone size, no wasted bottom space.
+   iPhone safe-area is ~34px; using all of it +10px made the bar float
+   high with dead space (Mohamed screenshot). Keep a slim home-indicator
+   clearance only. Full width on any phone, capped only on desktop. */
+.phone{width:100%;max-width:none;height:100dvh;min-height:0}
+.bottomnav{left:0;right:0;transform:none;width:100%;max-width:none;
+ padding:6px max(8px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)*.42) max(8px,env(safe-area-inset-left))}
+.bottomnav button{padding:6px 1px 5px}
+.screen{padding-bottom:calc(76px + env(safe-area-inset-bottom)*.42)}
+.screen.on.ai-screen{padding-bottom:calc(146px + env(safe-area-inset-bottom)*.42)}
+.ai-composer{bottom:calc(70px + env(safe-area-inset-bottom)*.42);width:min(100% - 16px,560px)}
+.toast{bottom:calc(132px + env(safe-area-inset-bottom)*.42)}
+@media(min-width:700px){.phone{max-width:560px;margin:0 auto}.bottomnav{width:min(560px,100%);left:50%;right:auto;transform:translateX(-50%)}}
+
 </style>
 </head>
 <body>
