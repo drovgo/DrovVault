@@ -1335,6 +1335,30 @@ html[data-mode="light"] .hero,html[data-mode="light"] .spend-hero{
 .screen.on.ai-screen{padding-bottom:calc(146px + env(safe-area-inset-bottom)*.42)}
 .cat-customize,.spend-cats button{min-height:44px}
 .cat-panel{scroll-margin-bottom:120px}
+
+/* ===== DOTS + STARS VISIBLE FLASH LIGHT (29 Dec 2026, Mohamed) =====
+   Previous lightening (.07-.12 alpha, .9px) made dots invisible on phone.
+   Restore visible but still light/premium: dots ~.19-.24 alpha, 1.2px,
+   24px grid; sparse gold/accent stars with halo + gentle twinkle flash
+   (opacity only, pointer-events none, below header/taskbar/modal/toast,
+   reduced-motion respected). Borders unchanged. */
+body::before,body::after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none}
+body::before{background-image:radial-gradient(circle,color-mix(in srgb,var(--gold2) 62%,transparent) 0 1.6px,transparent 3.4px),radial-gradient(circle,color-mix(in srgb,var(--gold2) 62%,transparent) 0 1.2px,transparent 2.8px);background-size:170px 170px,230px 230px;background-position:36px 48px,120px 150px;animation:dvStarFlash 3.4s ease-in-out infinite alternate}
+body::after{background-image:radial-gradient(circle,color-mix(in srgb,var(--accent2) 48%,transparent) 0 1.4px,transparent 3px),radial-gradient(circle,color-mix(in srgb,var(--accent2) 48%,transparent) 0 1.1px,transparent 2.6px);background-size:210px 210px,290px 290px;background-position:110px 90px,60px 200px;animation:dvStarFlash 4.6s ease-in-out -2.1s infinite alternate}
+@keyframes dvStarFlash{from{opacity:.28}to{opacity:.95}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none;opacity:.7}}
+
+html[data-mode="light"] body,html[data-mode="light"] .phone,html[data-mode="light"] .sheet,html[data-mode="light"] .crop-box,html[data-mode="light"] .bottomnav{
+  background-image:radial-gradient(circle,color-mix(in srgb,var(--accent2) 19%,transparent) 1.2px,transparent 1.7px),radial-gradient(circle,color-mix(in srgb,var(--gold2) 26%,transparent) 1.2px,transparent 1.7px),linear-gradient(180deg,#ffffff,#fdfcff 55%,var(--phone2));
+  background-size:24px 24px,36px 36px,auto;background-position:0 0,12px 18px,0 0}
+html[data-mode="light"] .bottomnav{background-image:radial-gradient(circle,color-mix(in srgb,var(--accent2) 19%,transparent) 1.2px,transparent 1.7px),radial-gradient(circle,color-mix(in srgb,var(--gold2) 26%,transparent) 1.2px,transparent 1.7px),linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.94))}
+html[data-mode="dark"] body,html[data-mode="dark"] .phone,html[data-mode="dark"] .sheet,html[data-mode="dark"] .crop-box,html[data-mode="dark"] .bottomnav{
+  background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.2px,transparent 1.7px),radial-gradient(circle,color-mix(in srgb,var(--gold2) 30%,transparent) 1.2px,transparent 1.7px),linear-gradient(180deg,var(--phone1),var(--phone2));
+  background-size:24px 24px,36px 36px,auto;background-position:0 0,12px 18px,0 0}
+html[data-mode="dark"] .sheet,html[data-mode="dark"] .crop-box{background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.2px,transparent 1.7px),radial-gradient(circle,color-mix(in srgb,var(--gold2) 30%,transparent) 1.2px,transparent 1.7px),linear-gradient(180deg,var(--card),var(--soft))}
+html[data-mode="dark"] .bottomnav{background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.2px,transparent 1.7px),radial-gradient(circle,color-mix(in srgb,var(--gold2) 30%,transparent) 1.2px,transparent 1.7px),linear-gradient(180deg,var(--navbg),var(--navbg))}
+html[data-mode="light"] .topbar{background:#ffffff;background-image:none}
+
 </style>
 </head>
 <body>
