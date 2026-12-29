@@ -1,6 +1,6 @@
 /* DrovVault service worker — offline app shell only.
    App shell only; vault data syncs encrypted. */
-const CACHE = "drovvault-v65-fullscreen-taskbar";
+const CACHE = "drovvault-v66-pin-touch";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.svg?v=1", "./sync.js"];
 self.addEventListener("install", (e) => {
   // Cache each asset separately so one missing file (e.g. a PNG icon
@@ -24,12 +24,7 @@ self.addEventListener("activate", (e) => {
        cached copy, refresh open pages once so old UI (old colour
        options) never stays on the phone. First install has no old
        cache, so it never reloads a page being typed in. */
-    if (old.length) {
-      const wins = await self.clients.matchAll({ type: "window" });
-      await Promise.all(wins.map((c) => {
-        try { return c.navigate(c.url); } catch (err) { return null; }
-      }));
-    }
+    /* no client navigate: interrupts PIN touch on first open */
   })());
 });
 self.addEventListener("fetch", (e) => {
