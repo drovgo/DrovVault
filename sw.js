@@ -1,6 +1,6 @@
 /* DrovVault service worker — offline app shell only.
    App shell only; vault data syncs encrypted. */
-const CACHE = "drovvault-v74-restore-sync-honest";
+const CACHE = "drovvault-v75-photo-download";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.svg?v=1", "./sync.js"];
 self.addEventListener("install", (e) => {
   // Cache each asset separately so one missing file (e.g. a PNG icon

@@ -1359,6 +1359,24 @@ html[data-mode="dark"] .sheet,html[data-mode="dark"] .crop-box{background-image:
 html[data-mode="dark"] .bottomnav{background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.2px,transparent 1.7px),radial-gradient(circle,color-mix(in srgb,var(--gold2) 30%,transparent) 1.2px,transparent 1.7px),linear-gradient(180deg,var(--navbg),var(--navbg))}
 html[data-mode="light"] .topbar{background:#ffffff;background-image:none}
 
+/* ===== PHOTO DOWNLOAD SIMPLE (29 Dec 2026, Mohamed) =====
+   One clear Download button under every saved photo / PDF, and in
+   the full photo view. Short, sweet, easy to understand. */
+.photo-download{width:100%;min-height:44px;margin-top:7px;padding:10px 8px;
+  border:1.5px solid rgba(212,160,23,.72);border-radius:14px;cursor:pointer;
+  background:linear-gradient(150deg,#ffffff,var(--tagbg));color:var(--accentink);
+  font:inherit;font-size:14px;font-weight:900;letter-spacing:.1px;
+  box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(212,160,23,.38),0 8px 16px rgba(46,18,59,.10);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.photo-download:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(212,160,23,.38)}
+.photo-download.big{min-height:52px;margin-top:12px;border-radius:16px;font-size:16px;
+  background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;
+  box-shadow:0 4px 0 rgba(212,160,23,.55),0 12px 22px rgba(46,18,59,.20)}
+html[data-mode="dark"] .photo-download{background:linear-gradient(150deg,var(--card),var(--tagbg));color:var(--ink)}
+html[data-mode="dark"] .photo-download.big{background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff}
+.photo-view-block{margin-top:4px}
+.photo-view-block .side-lbl{margin:14px 0 7px}
+
 </style>
 </head>
 <body>
@@ -1492,6 +1510,8 @@ ta:{
   faceFail:"இந்த phone/browser-ல Face ID setup ஆகல — PIN use பண்ணுங்க",
   faceNotSet:"Face ID இன்னும் set ஆகல — Settings-ல on பண்ணலாம், இல்ல PIN போடுங்க",
   photoSaved:"Photo save ஆயிடுச்சு ✓ இந்த phone-லயே இருக்கும்", photoView:"Photo பாருங்க",
+  downloadPhoto:"⬇ Download பண்ணுங்க", downloadThisPhoto:"⬇ இந்த Photo Download பண்ணுங்க",
+  downloadDone:"Download ஆயிடுச்சு ✓", downloadSaveImage:"Save Image தொடுங்க ✓", downloadFail:"Download ஆகல — photo-வை நீளமா அழுத்தி save பண்ணுங்க",
   front:"முன்பக்கம் (Front)", backSide:"பின்பக்கம் (Back)", frontPhoto:"📷 Front Photo", backPhoto:"📷 Back Photo",
   photoRemove:"Photo நீக்குங்க", addPhoto:"Photo / PDF சேருங்க (optional)",
   profile:"Profile", changeName:"பேர் மாத்துங்க",
@@ -1577,6 +1597,8 @@ en:{
   faceFail:"Face ID could not be set up on this phone/browser — use PIN",
   faceNotSet:"Face ID not set yet — turn it on in Settings, or enter PIN",
   photoSaved:"Photo saved ✓ stays on this phone", photoView:"View photo",
+  downloadPhoto:"⬇ Download", downloadThisPhoto:"⬇ Download this photo",
+  downloadDone:"Downloaded ✓", downloadSaveImage:"Tap Save Image ✓", downloadFail:"Download failed — long-press the photo to save it",
   front:"Front", backSide:"Back", frontPhoto:"📷 Front Photo", backPhoto:"📷 Back Photo",
   photoRemove:"Remove photo", addPhoto:"Add Photo / PDF (optional)",
   profile:"Profile", changeName:"Change name",
@@ -1847,6 +1869,42 @@ function allPhotos(it){
   extraPhotos(it).forEach((src,i)=>out.push({key:"extra:"+i,label:t("extra")+" "+(i+1),src}));
   return out;
 }
+/* Download one saved photo/PDF to this phone. iPhone Safari/PWA cannot
+   reliably save a data-URL with a.download, so there the native share
+   sheet opens and the user taps "Save Image" — one clear step. Other
+   phones download straight to Downloads. Nothing leaves the phone. */
+function photoFileName(it,ph,mime){
+  const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","application/pdf":"pdf"}[mime]||"jpg";
+  const clean=v=>String(v||"").normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,48);
+  const side=ph.key==="front"?"Front":ph.key==="back"?"Back":"Extra-"+(Number(String(ph.key).split(":")[1]||0)+1);
+  return (clean(it&&it.name)||"DrovVault")+"-"+side+"."+ext;
+}
+async function downloadPhoto(it,ph){
+  if(!it||!ph||!ph.src) return;
+  try{
+    const m=/^data:([^;,]+)/.exec(ph.src);
+    const mime=m?m[1]:"image/jpeg";
+    const blob=await (await fetch(ph.src)).blob();
+    const name=photoFileName(it,ph,mime);
+    const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(isIOS && navigator.share && typeof File!=="undefined"){
+      const file=new File([blob],name,{type:mime});
+      if(!navigator.canShare || navigator.canShare({files:[file]})){
+        toast(t("downloadSaveImage"));
+        await navigator.share({files:[file],title:name});
+        return;
+      }
+    }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast(t("downloadDone"));
+  }catch(e){
+    if(e && e.name==="AbortError") return; /* user closed share sheet */
+    toast(t("downloadFail"));
+  }
+}
 function metaTag(m){
   if(m==="masked") return `<span class="tag ok">🙈 Masked</span>`;
   if(m==="renew") return `<span class="tag warn">⏰ ${t("renewed")}</span>`;
@@ -1905,7 +1963,7 @@ function itemHTML(mod, it, i){
       ? `<a class="pdf-box" href="${ph.src}" target="_blank" rel="noopener">📄 PDF</a>`
       : `<img class="photo-thumb" loading="lazy" decoding="async" src="${ph.src}" alt="${esc(it.name)} ${esc(ph.label)}" data-viewphoto="${mod}:${i}:${ph.key}">`;
     const del = ph.key.startsWith("extra:") ? `<button class="photo-x" data-delextra="${mod}:${i}:${ph.key.split(":")[1]}" aria-label="Delete">×</button>` : "";
-    return `<figure>${del}${inner}<figcaption>${esc(ph.label)}</figcaption></figure>`;
+    return `<figure>${del}${inner}<figcaption>${esc(ph.label)}</figcaption><button type="button" class="photo-download" data-downloadphoto="${mod}:${i}:${ph.key}" aria-label="${esc(ph.label)} ${t("downloadPhoto")}">${t("downloadPhoto")}</button></figure>`;
   }).join("")}</div>` : "";
   return `<div class="item${it.pinned?" pinned":""}" id="item-${mod}-${i}"><div class="row">
       <span class="ic ${cls}">${ICONS[mod]}</span>
@@ -3512,6 +3570,14 @@ function render(){
   if(view.name==="ai") bindAI();
   resetIdle();
 }
+function bindPhotoDownloads(root){
+  (root||document).querySelectorAll("[data-downloadphoto]").forEach(b=>b.onclick=ev=>{
+    ev.preventDefault(); ev.stopPropagation();
+    const parts=b.dataset.downloadphoto.split(":"); const mod=parts[0], i=parts[1], key=parts.slice(2).join(":");
+    const it=data[mod]&&data[mod][+i]; if(!it) return;
+    const ph=allPhotos(it).find(x=>x.key===key); if(ph) downloadPhoto(it,ph);
+  });
+}
 function bindDynamic(){
   const ee=$("#emgEditBtn"); if(ee) ee.onclick=openEmergencyEdit;
   document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
@@ -3561,17 +3627,23 @@ function bindDynamic(){
     if(data[mod]&&data[mod][+i]){ data[mod][+i].photoExtra=extraPhotos(data[mod][+i]); data[mod][+i].photoExtra.splice(+idx,1); }
     saveState(); toast(t("deleted")); render();
   });
+  bindPhotoDownloads(document);
   document.querySelectorAll("[data-viewphoto]").forEach(b=>b.onclick=()=>{
     const parts=b.dataset.viewphoto.split(":"); const mod=parts[0], i=parts[1], key=parts.slice(2).join(":");
     const it=data[mod][+i]; if(!it) return;
     const photos=allPhotos(it), chosen=photos.find(x=>x.key===key)||photos[0];
     if(!chosen) return;
-    if(chosen.src.startsWith("data:application/pdf")){ window.open(chosen.src,"_blank"); return; }
+    const viewBlock=x=>`<div class="photo-view-block">${x.key===chosen.key?"":`<p class="side-lbl">${esc(x.label)}</p>`}
+      ${x.src.startsWith("data:application/pdf")
+        ? `<a class="pdf-box" style="height:120px;display:grid;place-items:center;border:2px solid var(--line);border-radius:16px;font-weight:900;color:var(--accentink);text-decoration:none" href="${x.src}" target="_blank" rel="noopener">📄 PDF</a>`
+        : `<img class="photo-full" loading="lazy" decoding="async" src="${x.src}" alt="${esc(it.name)} ${esc(x.label)}">`}
+      <button type="button" class="photo-download big" data-downloadphoto="${mod}:${i}:${x.key}">${t("downloadThisPhoto")}</button></div>`;
     $("#sheet").innerHTML=`<h3>${esc(it.name)} — ${esc(chosen.label)}</h3><p class="sub">${esc(it.sub||"")}</p>
-      <img class="photo-full" decoding="async" src="${chosen.src}" alt="${esc(it.name)}">
-      ${photos.filter(x=>x.key!==chosen.key&&!x.src.startsWith("data:application/pdf")).map(x=>`<p class="side-lbl">${esc(x.label)}</p><img class="photo-full" loading="lazy" decoding="async" src="${x.src}" alt="${esc(it.name)} ${esc(x.label)}">`).join("")}
-      <button class="btn primary block" style="margin-top:14px" id="photoClose">${t("cancel")}</button>`;
+      ${viewBlock(chosen)}
+      ${photos.filter(x=>x.key!==chosen.key).map(viewBlock).join("")}
+      <button class="btn block" style="margin-top:14px" id="photoClose">${t("cancel")}</button>`;
     $("#modal").classList.add("on"); $("#photoClose").onclick=closeModal;
+    bindPhotoDownloads($("#sheet"));
   });
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
     const [mod,i]=b.dataset.del.split(":"); const gone=data[mod][+i];
