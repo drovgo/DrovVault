@@ -1304,6 +1304,28 @@ html[data-mode="light"] .hero,html[data-mode="light"] .spend-hero{
 /* Borders -25%: composer (1->.75px, focus gold .9->.68) */
 .ai-composer{border:.75px solid color-mix(in srgb,var(--line) 75%,transparent)}
 .ai-composer:focus-within{border-color:rgba(212,160,23,.68)}
+
+/* ===== SCROLL STUCK FIX (29 Dec 2026, Mohamed) =====
+   First open / setup form is taller than the phone, but the PIN-fit
+   rule set .lock{overflow:hidden}, so the form could not scroll and
+   the lower fields/button were stuck below the fold. Same class of
+   bug inside the app: .screen is a flex item with min-height:auto,
+   so it grew to content height inside the fixed-height .phone and
+   its overflow-y:auto never engaged (body overflow:hidden clipped
+   the rest). Fix: every scroll area can shrink (min-height:0) and
+   scrolls itself with touch pan-y; PIN keypad still fits one screen
+   on normal phones, scrolling only kicks in when content is taller. */
+#app,#screens{min-height:0}
+.screen{min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.lock{min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.lock>*{flex:0 0 auto}
+.lock .emg-open{margin-top:18px}
+.ai-chat{overscroll-behavior:contain;touch-action:pan-y}
+.sheet{max-height:88dvh;min-height:0;overscroll-behavior:contain;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.chiprow,.ai-quick{touch-action:pan-x}
 </style>
 </head>
 <body>
@@ -4590,7 +4612,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     /* no auto-reload: interrupts PIN touch/typing on first open */
   });
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("sw.js?v=69").then(reg=>{
+    navigator.serviceWorker.register("sw.js?v=70").then(reg=>{
       if(reg) reg.update().catch(()=>{});
     }).catch(()=>{});
   });
