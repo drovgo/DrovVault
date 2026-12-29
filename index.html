@@ -1635,6 +1635,7 @@ let aiVoiceOn = store.get("dv_ai_voice") !== "off"; /* spoken answers, toggle in
 let aiGeneralOn = store.get("dv_ai_general") !== "off"; /* Gemini general questions, Mohamed approved 29 Dec 2026; toggle in AI hero */
 let aiBusy = false;
 let aiRec = null, aiListening = false;
+let aiRecorder = null, aiStream = null, aiRecordTimer = null, aiMicSession = 0, aiTranscribing = false; /* iPhone record fallback (29 Dec 2026) */
 let aiVoiceLang = store.get("dv_ai_voicelang")==="en" ? "en" : "ta"; /* Tamil voice default (29 Dec 2026): Mohamed speaks Tamil even in EN UI */
 let EMG = {name:"", blood:"", allergies:"", insurance:"", c1:["",""], c2:["",""]};
 try{ const savedEmg=JSON.parse(store.get("dv_emg")||"null"); if(savedEmg) EMG={...EMG,...savedEmg}; }catch(e){}
@@ -2326,7 +2327,7 @@ function aiHTML(){
       <div><h2>${firstName()?ct("Hey "+esc(firstName())+",","Hey "+esc(firstName())+","):ct("Hi,","Hi,")} ${ct("This is Drov AI Assistant","This is Drov AI Assistant")}</h2>
       <p>${ct("செலவு, ஆவணம், காலாவதி, குறிப்பு — கேளுங்க, உடனே பதில்.",
               "Spending, documents, expiry, notes — ask, instant answers.")}</p></div></div>
-      <span class="ai-privacy">🔒 ${aiGeneralOn?ct("பெட்டகத் தகவல் தொலைபேசியிலேயே • பொதுக் கேள்வி மட்டும் Gemini-க்குப் போகும்","Vault data stays on phone • Only general questions go to Gemini"):ct("தகவல் இந்தத் தொலைபேசியிலேயே • ஒலிவாங்கி உலாவியின் குரல் சேவையைப் பயன்படுத்தலாம்","Data stays on this phone • Mic may use the browser voice service")}</span>
+      <span class="ai-privacy">🔒 ${aiGeneralOn?ct("பெட்டகத் தகவல் தொலைபேசியிலேயே • குரல் + பொதுக் கேள்வி மட்டும் Gemini-க்குப் போகும்","Vault data stays on phone • Voice + general questions go to Gemini"):ct("பெட்டகத் தகவல் தொலைபேசியிலேயே • குரல் எழுத்தாக மாற மட்டும் போகும், save ஆகாது","Vault data stays on phone • Voice only to become text, not saved")}</span>
       <button type="button" class="ai-voice ${aiGeneralOn?"":"off"}" id="aiGeneralBtn" aria-label="${ct("General AI on/off","General AI on/off")}">${aiGeneralOn?"✨":"○"} ${ct("General AI","General AI")} ${aiGeneralOn?"ON":"OFF"}</button>
       <button type="button" class="ai-voice ${aiVoiceOn?"":"off"}" id="aiVoiceBtn" aria-label="${ct("பதில் சத்தமா சொல்லு on/off","Spoken answer on/off")}">${aiVoiceOn?"🔊":"🔇"} ${ct("பதில் குரல்","Voice reply")}</button>
     </div>
@@ -2533,45 +2534,131 @@ function bindAI(){
     store.set("dv_ai_voicelang",aiVoiceLang); render();
     toast(aiVoiceLang==="ta"?"🎤 Voice: தமிழ் (ta-IN)":"🎤 Voice: English (en-IN)"); };
   const mic=$("#aiMic");
-  if(mic) mic.onclick=()=>{
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){ toast(ct("இந்த உலாவியில் ஒலிவாங்கிக் குரல் இல்லை — தட்டச்சு செய்யுங்க ⌨️","Mic voice not supported in this browser — please type ⌨️")); if(inp) inp.focus(); return; }
-    if(aiListening && aiRec){ try{aiRec.stop();}catch(e){}
-      mic.classList.remove("listening"); mic.textContent="🎤";
-      const c=mic.closest(".ai-composer"); if(c) c.classList.remove("listening");
-      if(inp) inp.placeholder="Ask anything"; return; }
-    if("speechSynthesis" in window) speechSynthesis.cancel();
-    const rec=new SR(); aiRec=rec;
-    rec.lang = aiVoiceLang==="ta" ? "ta-IN" : "en-IN";
-    rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=3;
-    let finalText="", recFailed=false;
+  if(mic){
     const composer=mic.closest(".ai-composer");
-    const micVisual=(on)=>{
+    const micVisual=(on,ph)=>{
       mic.classList.toggle("listening",on);
       if(composer) composer.classList.toggle("listening",on);
       mic.innerHTML=on?'<span class="ai-stop" aria-hidden="true"></span>':"🎤";
       mic.setAttribute("aria-label",on?ct("கேட்பதை நிறுத்துங்க","Stop listening"):ct("ஒலிவாங்கியில் பேசுங்க","Speak with mic"));
-      if(inp) inp.placeholder=on?(aiVoiceLang==="ta"?"கேக்குறேன்… பேசுங்க":"Listening… speak now"):"Ask anything";
+      if(inp) inp.placeholder=on?(ph||(aiVoiceLang==="ta"?"கேக்குறேன்… பேசுங்க":"Listening… speak now")):"Ask anything";
     };
-    rec.onstart=()=>{ aiListening=true; micVisual(true); };
-    rec.onresult=e=>{ let interim="";
-      for(let i=e.resultIndex;i<e.results.length;i++){
-        const alts=[...e.results[i]];
-        const best=(aiVoiceLang==="ta" && alts.find(a=>/[\u0B80-\u0BFF]/.test(a.transcript))) || alts[0];
-        if(e.results[i].isFinal) finalText+=best.transcript;
-        else interim+=best.transcript; }
-      if(inp) inp.value=(finalText||interim).trim(); aiDraft=inp?inp.value:""; };
-    rec.onerror=e=>{ recFailed=true; aiListening=false; micVisual(false);
-      if(e.error==="not-allowed"||e.error==="service-not-allowed")
-        toast(ct("ஒலிவாங்கி அனுமதி இல்லை — உலாவி அமைப்பில் அனுமதியுங்க, அல்லது தட்டச்சு செய்யுங்க","Mic permission denied — allow it in browser settings, or type"));
-      else if(e.error==="no-speech") toast(ct("சத்தம் கேட்கவில்லை — மீண்டும் ஒலிவாங்கியைத் தொட்டுப் பேசுங்க","No speech heard — tap mic and speak again"));
-      else if(e.error==="language-not-supported") toast(ct("இந்தத் தொலைபேசியில் தமிழ்க் குரல் இல்லை — தட்டச்சு செய்யுங்க","Tamil voice not supported on this phone — please type")); };
-    rec.onend=()=>{ aiListening=false; aiRec=null; micVisual(false);
-      const said=(finalText||(inp?inp.value:"")).trim();
-      if(said && !recFailed) aiAsk(said); };
-    if(aiVoiceLang==="ta" && lang!=="ta"){ lang="ta"; store.set("dv_lang","ta"); }
-    try{ rec.start(); }catch(e){ aiListening=false; micVisual(false); toast(ct("ஒலிவாங்கி தொடங்கவில்லை — தட்டச்சு செய்யுங்க ⌨️","Mic could not start — please type ⌨️")); }
-  };
+    const stopStream=()=>{ if(aiStream){ aiStream.getTracks().forEach(t=>{try{t.stop();}catch(e){}}); aiStream=null; }
+      if(aiRecordTimer){ clearTimeout(aiRecordTimer); aiRecordTimer=null; } };
+    /* iPhone voice fallback (29 Dec 2026, Mohamed: "Still didn't working
+       voice" — Safari speech recognition returns not-allowed / mangles
+       Tamil). Same as DrovGo: record a short clip (max 20s, tap mic again
+       to finish) and send it to the drovgo-voice Edge Function, where
+       Gemini returns text only. Key stays server-side; clip never saved.
+       Origin drovgo.github.io is already allowed by that function. */
+    const startRecording=async()=>{
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder==="undefined"){
+        toast(ct("இந்த phone-ல mic record இல்லை — type பண்ணுங்க ⌨️","Mic recording not available on this phone — please type ⌨️"));
+        if(inp) inp.focus(); return; }
+      const session=++aiMicSession;
+      aiListening=true;
+      micVisual(true, aiVoiceLang==="ta"?"கேக்குறேன்… பேசி முடிச்சு mic தொடுங்க":"Listening… tap mic again when done");
+      if(aiVoiceLang==="ta" && lang!=="ta"){ lang="ta"; store.set("dv_lang","ta"); }
+      let stream;
+      try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+      catch(e){
+        if(session!==aiMicSession) return;
+        aiListening=false; micVisual(false);
+        if(inp) inp.placeholder="Settings → Safari → Microphone → Allow";
+        toast(ct("Mic permission இல்லை — Settings → Safari → Microphone → Allow பண்ணுங்க, இல்லனா type பண்ணுங்க",
+                 "Mic permission denied — Settings → Safari → Microphone → Allow, or type"));
+        return; }
+      if(session!==aiMicSession || !document.contains(mic)){ stream.getTracks().forEach(t=>t.stop()); aiListening=false; return; }
+      aiStream=stream;
+      const mimeType=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg","audio/aac"]
+        .find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } });
+      let recorder;
+      try{ recorder=new MediaRecorder(stream, mimeType?{mimeType}:undefined); }
+      catch(e){ stopStream(); aiListening=false; micVisual(false);
+        toast(ct("Mic record தொடங்கல — type பண்ணுங்க ⌨️","Mic recording could not start — please type ⌨️")); return; }
+      aiRecorder=recorder;
+      const chunks=[];
+      recorder.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+      recorder.onerror=()=>{ stopStream(); aiRecorder=null; aiListening=false; aiTranscribing=false; micVisual(false);
+        toast(ct("Mic record நின்னுடுச்சு — மறுபடி mic தொட்டு பேசுங்க","Mic recording stopped — tap mic and speak again")); };
+      recorder.onstop=async()=>{
+        stopStream(); aiRecorder=null;
+        if(session!==aiMicSession || !document.contains(mic)){ aiListening=false; return; }
+        const blob=new Blob(chunks,{type:(recorder.mimeType||mimeType||"audio/mp4").split(";")[0]});
+        if(blob.size<1200){ aiListening=false; micVisual(false);
+          toast(ct("குரல் ரொம்ப சின்னது — mic தொட்டு, முழுசா பேசி, மறுபடி mic தொடுங்க",
+                   "Too short to hear — tap mic, speak fully, tap mic again")); return; }
+        aiTranscribing=true;
+        micVisual(true, aiVoiceLang==="ta"?"குரலை எழுத்தா மாத்துறேன்…":"Turning voice into text…");
+        try{
+          const base64=await new Promise((resolve,reject)=>{
+            const r=new FileReader();
+            r.onload=()=>resolve(String(r.result).split(",")[1]||"");
+            r.onerror=reject; r.readAsDataURL(blob); });
+          const cfg=cloudCfg();
+          const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+          const timer=ctrl?setTimeout(()=>ctrl.abort(),25000):null;
+          const res=await fetch(cfg.supabaseUrl+"/functions/v1/drovgo-voice",{
+            method:"POST", signal:ctrl?ctrl.signal:undefined,
+            headers:{"Content-Type":"application/json","apikey":cfg.supabaseAnonKey},
+            body:JSON.stringify({audio:base64,mimeType:blob.type})});
+          if(timer) clearTimeout(timer);
+          let body=null; try{ body=await res.json(); }catch(e){}
+          aiTranscribing=false; aiListening=false; micVisual(false);
+          if(res.ok && body && body.text){
+            const said=String(body.text).trim();
+            if(inp) inp.value=said; aiDraft=said;
+            if(said) aiAsk(said);
+          }else{
+            toast(res.status===429
+              ? ct("Voice free limit முடிஞ்சது — கொஞ்ச நேரம் கழிச்சு பேசுங்க, இல்லனா type பண்ணுங்க","Voice free limit reached — try later, or type")
+              : ct("குரலை எழுத்தா மாத்த முடியல — மறுபடி mic தொட்டு பேசுங்க, இல்லனா type பண்ணுங்க","Could not turn voice into text — tap mic and speak again, or type"));
+          }
+        }catch(e){
+          aiTranscribing=false; aiListening=false; micVisual(false);
+          toast(ct("குரலை எழுத்தா மாத்த முடியல — net check பண்ணி மறுபடி பேசுங்க, இல்லனா type பண்ணுங்க",
+                   "Could not turn voice into text — check net and speak again, or type"));
+        }
+      };
+      try{ recorder.start(); }
+      catch(e){ stopStream(); aiRecorder=null; aiListening=false; micVisual(false);
+        toast(ct("Mic record தொடங்கல — type பண்ணுங்க ⌨️","Mic recording could not start — please type ⌨️")); return; }
+      aiRecordTimer=setTimeout(()=>{ if(aiRecorder && aiRecorder.state==="recording"){ try{aiRecorder.stop();}catch(e){} } },20000);
+    };
+    mic.onclick=()=>{
+      if(aiTranscribing){ toast(ct("குரலை எழுத்தா மாத்துறேன்… கொஞ்சம் wait பண்ணுங்க","Turning voice into text… please wait")); return; }
+      if(aiListening){
+        if(aiRecorder && aiRecorder.state==="recording"){ try{aiRecorder.stop();}catch(e){} return; }
+        if(aiRec){ try{aiRec.stop();}catch(e){} return; }
+        /* permission prompt still open: cancel so it never records after */
+        aiMicSession++; aiListening=false; micVisual(false); return; }
+      if("speechSynthesis" in window) speechSynthesis.cancel();
+      const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(isIOS || !SR){ startRecording(); return; }
+      const rec=new SR(); aiRec=rec;
+      rec.lang = aiVoiceLang==="ta" ? "ta-IN" : "en-IN";
+      rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=3;
+      let finalText="", recFailed=false, fellBack=false;
+      rec.onstart=()=>{ aiListening=true; micVisual(true); };
+      rec.onresult=e=>{ let interim="";
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          const alts=[...e.results[i]];
+          const best=(aiVoiceLang==="ta" && alts.find(a=>/[\u0B80-\u0BFF]/.test(a.transcript))) || alts[0];
+          if(e.results[i].isFinal) finalText+=best.transcript;
+          else interim+=best.transcript; }
+        if(inp) inp.value=(finalText||interim).trim(); aiDraft=inp?inp.value:""; };
+      rec.onerror=e=>{ recFailed=true; aiListening=false; aiRec=null; micVisual(false);
+        if(e.error==="no-speech") toast(ct("சத்தம் கேட்கவில்லை — மீண்டும் ஒலிவாங்கியைத் தொட்டுப் பேசுங்க","No speech heard — tap mic and speak again"));
+        else if(!fellBack){ fellBack=true; startRecording(); } };
+      rec.onend=()=>{ aiListening=false; aiRec=null; if(!fellBack) micVisual(false);
+        const said=(finalText||(inp?inp.value:"")).trim();
+        if(said && !recFailed) aiAsk(said); };
+      if(aiVoiceLang==="ta" && lang!=="ta"){ lang="ta"; store.set("dv_lang","ta"); }
+      try{ rec.start(); }catch(e){ aiListening=false; aiRec=null; micVisual(false); startRecording(); }
+    };
+  }
   document.querySelectorAll("[data-aiopen]").forEach(b=>b.onclick=()=>{
     const dest=b.dataset.aiopen;
     if(dest.startsWith("item:")){ const [,mod,idx]=dest.split(":"); aiDoAction({kind:"item",mod,index:+idx}); return; }
@@ -3169,8 +3256,8 @@ function aiAnswer(raw){
       "Every item / note / spend entry has a **Delete** button with confirmation.\n\nTo hide a category, use **Spend → Customize → Hide**.",
       "spend",ct("Spend திறங்க →","Open Spend →"));
   if(aiHas(q,"mic","voice","பேச","speak","குரல்","ஒலிவாங்கி","robot","ரோபோ"))
-    return help("## ஒலிவாங்கியும் குரலும் 🎤\n\nகீழே உள்ள **ஒரே ஒலிவாங்கியைத்** தொட்டுத் தமிழில் பேசுங்க — தமிழ் (ta-IN) தான் முதன்மை. பதிலும் **ஆண் குரலில், சற்று வேகமாக** வரும்; மேலே உள்ள 🔊 பொத்தானில் குரலை நிறுத்தலாம், இயக்கலாம்.",
-      "## Mic and voice 🎤\n\nTap the **one mic** below and speak in Tamil — Tamil (ta-IN) is the default. Answers come in a **male voice, slightly fast**; use the 🔊 button above to switch the voice off or on.");
+    return help("## ஒலிவாங்கியும் குரலும் 🎤\n\nகீழே உள்ள **ஒரே ஒலிவாங்கியைத்** தொட்டுத் தமிழில் பேசுங்க — தமிழ் (ta-IN) தான் முதன்மை. **iPhone-ல** பேசி முடிச்சதும் mic-ஐ **மறுபடி தொடுங்க**; குரல் எழுத்தாக மாற மட்டும் Gemini-க்குப் போகும், **save ஆகாது**. பதிலும் **ஆண் குரலில், சற்று வேகமாக** வரும்; மேலே உள்ள 🔊 பொத்தானில் குரலை நிறுத்தலாம், இயக்கலாம்.",
+      "## Mic and voice 🎤\n\nTap the **one mic** below and speak in Tamil — Tamil (ta-IN) is the default. **On iPhone**, tap the mic **again** when you finish speaking; the clip goes to Gemini only to become text and is **not saved**. Answers come in a **male voice, slightly fast**; use the 🔊 button above to switch the voice off or on.");
   if(aiHas(q,"thank","நன்றி","super","நல்லா இருக்கு","good","நன்றாக"))
     return help("நன்றி! 😊 வேறு ஏதாவது தெரிய வேண்டுமானால் கேளுங்க — செலவு, ஆவணம், காலாவதி, செயலி உதவி எதுவாக இருந்தாலும்.",
       "Thank you! 😊 Ask me anything else — spending, documents, expiry, or app help.");
