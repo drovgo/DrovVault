@@ -4457,7 +4457,7 @@ function renderAuth(){
       `<p style="text-align:center;font-weight:800;font-size:13.5px;color:var(--muted);margin:6px 0 0">${cloud.session
         ? ct("☁️ Cloud save ON • தானா sync ஆகும்","☁️ Cloud save ON • syncs automatically")
         : ct("PIN போட்டு உள்ள போங்க — cloud save setup அங்க முடிக்கலாம்","Enter PIN — finish cloud save setup inside")}</p>`;
-    pinWrap.style.display=""; return;
+    pinWrap.style.display=""; updatePinLockHint(); return;
   }
   pinWrap.style.display="none";
   if(authStep==="setup" || !hasAccount && authStep==="pin"){
@@ -4760,14 +4760,57 @@ function resetIdle(){
    mouse/keyboard. The click that follows a pointer tap is suppressed so
    one tap never enters the digit twice. */
 let suppressKeyClickUntil = 0, lastPointerKey = null;
+/* PIN rate limit (31 Dec 2026): 5 wrong PINs = 15-minute unlock block.
+   Fail count + lock-until timestamp persist in localStorage, so reload
+   does not clear the block. Correct PIN resets the counter to zero.
+   PIN verification / encryption / cloud sync code is untouched. */
+const PIN_MAX_FAILS = 5, PIN_LOCK_MS = 15*60*1000;
+let pinLockTimer = null;
+function pinLockUntil(){ return Number(store.get("dv_pin_lock_until")) || 0; }
+function pinLockRemainingMs(){
+  const until = pinLockUntil();
+  if(!until) return 0;
+  const left = until - Date.now();
+  if(left <= 0){ store.remove("dv_pin_lock_until"); store.remove("dv_pin_fail_count"); return 0; }
+  return left;
+}
+function pinLockMessage(){
+  const mins = Math.max(1, Math.ceil(pinLockRemainingMs()/60000));
+  return ct(`15 நிமிடம் கழித்து மீண்டும் முயலவும் (மீதம் ${mins} நிமிடம்)`,
+            `Try again after 15 minutes (${mins} minute${mins===1?"":"s"} remaining)`);
+}
+function updatePinLockHint(){
+  const hint = $("#pinHint"); if(!hint) return;
+  clearTimeout(pinLockTimer);
+  if(pinLockRemainingMs() > 0){
+    hint.textContent = pinLockMessage();
+    pinLockTimer = setTimeout(updatePinLockHint, 20000);
+  } else {
+    hint.textContent = t("pinHint");
+  }
+}
 function pressKey(k){
+  if(pinLockRemainingMs() > 0){
+    pin=""; drawPin(); updatePinLockHint(); toast(pinLockMessage()); return;
+  }
   if(k==="⌫") pin=pin.slice(0,-1);
   else if(pin.length<6) pin+=k;
   drawPin();
   if(pin.length===6) setTimeout(async ()=>{
-    if(await checkPin(pin)){ const entered=pin; unlock(); unwrapDekWithPin(entered); }
-    else{ pin=""; drawPin(); toast(t("wrongPin"));
-      const d=$("#pinDots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake"); }
+    if(await checkPin(pin)){
+      store.remove("dv_pin_fail_count"); store.remove("dv_pin_lock_until");
+      const entered=pin; unlock(); unwrapDekWithPin(entered);
+    }
+    else{
+      pin=""; drawPin();
+      const fails = (Number(store.get("dv_pin_fail_count")) || 0) + 1;
+      store.set("dv_pin_fail_count", String(fails));
+      if(fails >= PIN_MAX_FAILS){
+        store.set("dv_pin_lock_until", String(Date.now() + PIN_LOCK_MS));
+        updatePinLockHint(); toast(pinLockMessage());
+      } else toast(t("wrongPin"));
+      const d=$("#pinDots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
+    }
   },180);
 }
 function keyFromEvent(e){
