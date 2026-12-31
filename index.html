@@ -1445,6 +1445,11 @@ html[data-mode="dark"] .resume-row{background:rgba(255,255,255,.05)}
 .cv-full-page .cv-page{min-height:1123px;font-size:15px;padding:44px 46px}
 .cv-full-page .cv-page h1{font-size:30px}
 .cv-full-page .cv-page h2{font-size:15px}
+.ai-stopbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(148px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:10px;align-items:center;max-width:min(94vw,520px);background:linear-gradient(145deg,#2b0f22,#7a1f4d);color:#fff;border:2px solid rgba(212,160,23,.85);border-radius:999px;padding:9px 10px 9px 16px;box-shadow:0 16px 36px rgba(40,10,30,.45),inset 0 1px 0 rgba(255,255,255,.35);font-weight:800}
+.ai-stopbar .ai-stop-txt{font-size:12.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ai-stopbar button{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#7a1f2d;font-weight:1000;font-size:14px;padding:11px 16px;box-shadow:0 4px 0 rgba(0,0,0,.22);cursor:pointer}
+.ai-stopbar button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+
 
 .ai-confirm{display:block;margin-top:11px;border:0;border-radius:13px;padding:11px 16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#0e7a4a,#0b5c38);box-shadow:0 4px 0 rgba(11,92,56,.35),0 12px 22px rgba(14,122,74,.25);cursor:pointer}
 .ai-confirm:disabled{opacity:.55}
@@ -2995,15 +3000,51 @@ function aiHTML(){
     </div>
   </section>`;
 }
+/* Short spoken summary: voice says the gist only, full text stays
+   on screen (31 Dec 2026, Mohamed — long continuous speaking). */
+function aiSpokenSummary(text){
+  const clean=String(text||"")
+    .replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g,"$1")
+    .replace(/https?:\/\/\S+/g," ")
+    .replace(/[#>*_`|]/g," ")
+    .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF•·→]/gu," ")
+    .replace(/\s+/g," ").trim();
+  if(!clean) return "";
+  const ta=/[\u0B80-\u0BFF]/.test(clean);
+  const sentences=clean.split(/(?<=[.!?।])\s+/).map(x=>x.trim()).filter(Boolean);
+  let out="";
+  for(const sen of sentences){
+    if(out && (out+" "+sen).length>220) break;
+    out=out?out+" "+sen:sen;
+    if(out.length>=150) break;
+  }
+  if(out.length>240) out=out.slice(0,240).replace(/\s+\S*$/,"")+"…";
+  if(out.length<clean.length-20)
+    out+=" "+(ta?"முழு விவரம் screen-ல இருக்கு.":"Full details are on the screen.");
+  return out;
+}
+function aiHideStopBar(){ const b=document.getElementById("aiStopBar"); if(b) b.remove(); }
+function aiStopSpeaking(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  aiHideStopBar();
+}
+function aiShowStopBar(summary){
+  aiHideStopBar();
+  const bar=document.createElement("div");
+  bar.id="aiStopBar"; bar.className="ai-stopbar"; bar.setAttribute("role","status");
+  const ta=/[\u0B80-\u0BFF]/.test(summary);
+  bar.innerHTML=`<span class="ai-stop-txt">🔊 ${esc(summary)}</span><button type="button" id="aiStopBtn">⏹ ${ta?"நிறுத்து":"Stop"}</button>`;
+  document.body.appendChild(bar);
+  bar.querySelector("#aiStopBtn").onclick=()=>{
+    aiStopSpeaking();
+    toast(ct("⏹ பேசுறது நின்னுச்சு — முழு பதில் screen-ல இருக்கு","⏹ Speaking stopped — full answer is on screen"));
+  };
+}
 function aiSpeak(text){
   if(!aiVoiceOn || !("speechSynthesis" in window)) return;
   try{
     speechSynthesis.cancel();
-    const clean=String(text||"")
-      .replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g,"$1")
-      .replace(/https?:\/\/\S+/g," ")
-      .replace(/[#>*_`|]/g," ")
-      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF•·→]/gu," ").replace(/\s+/g," ").trim();
+    const clean=aiSpokenSummary(text);
     if(!clean) return;
     const u=new SpeechSynthesisUtterance(clean);
     const speakTa = /[\u0B80-\u0BFF]/.test(clean) || aiVoiceLang==="ta";
@@ -3029,6 +3070,8 @@ function aiSpeak(text){
     const pool=voices.filter(v=>v.lang&&(speakTa?v.lang.toLowerCase().startsWith("ta"):v.lang.toLowerCase().startsWith("en")));
     const v=(pool.length?pool:voices).slice().sort((a,b)=>score(b)-score(a))[0];
     if(v && score(v)>-100) u.voice=v;
+    u.onend=aiHideStopBar; u.onerror=aiHideStopBar;
+    aiShowStopBar(clean);
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -3171,7 +3214,7 @@ function bindAI(){
   if(send) send.onclick=()=>aiAsk(inp?inp.value:"");
   const vBtn=$("#aiVoiceBtn");
   if(vBtn) vBtn.onclick=()=>{ aiVoiceOn=!aiVoiceOn; store.set("dv_ai_voice",aiVoiceOn?"on":"off");
-    if(!aiVoiceOn && "speechSynthesis" in window) speechSynthesis.cancel();
+    if(!aiVoiceOn) aiStopSpeaking();
     vBtn.classList.toggle("off",!aiVoiceOn);
     vBtn.innerHTML=(aiVoiceOn?"🔊 ":"🔇 ")+ct("பதில் குரல்","Voice reply");
     toast(aiVoiceOn?ct("🔊 பதில் குரல் ON","🔊 Voice reply ON"):ct("🔇 பதில் குரல் OFF","🔇 Voice reply OFF")); };
