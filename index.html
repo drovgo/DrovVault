@@ -1388,6 +1388,11 @@ html[data-mode="dark"] .photo-download.big{background:linear-gradient(135deg,var
 html[data-mode="dark"] .resume-row{background:rgba(255,255,255,.05)}
 .resume-row .rowdel{float:right}
 .resume-addsec{width:100%;margin:2px 0 8px}
+.cv-suggest{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.cv-suggest button{border:1.6px solid color-mix(in srgb,var(--accent,#8e2456) 45%,#fff);background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--accent,#8e2456) 8%,#fff));color:var(--ink,#2b2440);border-radius:999px;padding:8px 12px;font-weight:800;font-size:12.5px;box-shadow:inset 0 1px 0 #fff,0 3px 0 color-mix(in srgb,var(--accent,#8e2456) 18%,#fff);text-align:left}
+.cv-suggest button.on{background:linear-gradient(135deg,var(--btn1,#7a1f4d),var(--btn2,#8e2456));color:#fff}
+.cv-suggest.obj button{border-radius:15px;flex:1 1 100%;line-height:1.45}
+.cv-suggest-lbl{font-size:12.5px;font-weight:900;margin:10px 0 2px;color:var(--accentink,#701c46)}
 .cv-wrap{border-radius:18px;overflow:hidden;border:1.6px solid #e7def2;box-shadow:0 16px 34px rgba(70,55,110,.14);background:#fff;margin-bottom:14px}
 .cv-page{background:#fff;color:#22202b;padding:22px 20px;font-size:12.5px;line-height:1.55;position:relative;
   background-image:radial-gradient(circle,rgba(142,36,86,.10) 1.1px,transparent 1.6px),radial-gradient(circle,rgba(212,160,23,.12) 1.1px,transparent 1.6px);
@@ -1995,9 +2000,22 @@ const CV_TEMPLATES = [
 ];
 const cvColour = r => CV_COLOURS[(r&&r.colour)] || CV_COLOURS.plum;
 const cvList = v => String(v||"").split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+/* AI ready-made lines — local only, tap to fill. Resume data is
+   never sent to Gemini or any server for these suggestions. */
+const CV_OBJECTIVE_SUGGESTIONS=[
+  ["பொதுவானது","Hardworking and detail-oriented professional seeking a suitable position where my skills and experience can support the organisation's growth and efficiency."],
+  ["Warehouse / Logistics","Experienced warehouse professional skilled in inventory control, order processing and dispatch coordination, seeking a role where accuracy and timely delivery are valued."],
+  ["Sales","Customer-focused sales professional with strong communication skills, seeking an opportunity to grow sales and build long-term customer relationships."],
+  ["Office / Admin","Organised office professional experienced in data entry, records and daily coordination, seeking a position that values accuracy and dependable support."],
+  ["Driver","Safe and punctual driver with good route knowledge and customer handling skills, seeking a driving position with a reputed organisation."],
+  ["Fresher","Motivated fresher eager to learn and grow, seeking an entry-level opportunity to apply my education, computer skills and hard work."]
+];
+const CV_SKILL_SUGGESTIONS=["Excel","Tally","Data Entry","Inventory Management","Stock Handling","Billing","Customer Service","Sales","Computer Basics","Email & Internet","WhatsApp Business","Driving","Team Work","Time Management","Cash Handling","Order Processing"];
+
 function cvBlank(){
-  return {name:(profile&&profile.name)||"", title:"", email:(profile&&profile.email)||"",
-    phone:(profile&&profile.mobile)||"", city:"", objective:"",
+  /* New profile starts fully empty — no demo/personal prefill.
+     Placeholders in the form are examples only, never values. */
+  return {name:"", title:"", email:"", phone:"", city:"", objective:"",
     education:[{course:"",school:"",year:"",score:""}],
     experience:[{role:"",company:"",period:"",points:""}],
     skills:"", languages:"", projects:[{name:"",desc:""}], reference:"",
@@ -2243,11 +2261,11 @@ function renderResumeEdit(){
   $("#sheet").innerHTML=`<h3>${cvDraftIndex!==null?ct("✏️ Resume மாத்துங்க","✏️ Edit Resume"):ct("＋ புது Resume Profile","＋ New Resume Profile")}</h3>
     <p class="sub">${ct("ஒரு தடவ fill பண்ணினா save ஆயிடும். Family ஒவ்வொருத்தருக்கும் தனி profile வைக்கலாம். எல்லாம் encrypted-ஆ save ஆகும்.","Fill once and it stays saved. Keep a separate profile for each family member. Everything saves encrypted.")}</p>
     <h4 class="resume-sec">👤 ${ct("Personal Details","Personal Details")}</h4>
-    ${cvField("cv_name",ct("பேர் *","Name *"),r.name,"Mohamed")}
-    ${cvField("cv_title",ct("வேலை / Title","Job / Title"),r.title,"Warehouse Supervisor")}
+    ${cvField("cv_name",ct("பேர் *","Name *"),r.name,ct("உதாரணம்: Mohamed","e.g. Mohamed"))}
+    ${cvField("cv_title",ct("வேலை / Title","Job / Title"),r.title,ct("உதாரணம்: Sales Executive","e.g. Sales Executive"))}
     ${cvField("cv_phone","Mobile",r.phone,"98765 43210","tel")}
     ${cvField("cv_email","Email",r.email,"name@gmail.com","email")}
-    ${cvField("cv_city",ct("ஊர்","City"),r.city,"Adirampattinam")}
+    ${cvField("cv_city",ct("ஊர்","City"),r.city,ct("உதாரணம்: Chennai","e.g. Chennai"))}
     <label>${ct("Photo (optional)","Photo (optional)")}</label>
     <div style="display:flex;gap:10px;align-items:center;margin:6px 0 12px">
       ${r.photo?`<img src="${r.photo}" alt="" style="width:54px;height:54px;border-radius:50%;object-fit:cover">`:""}
@@ -2256,19 +2274,23 @@ function renderResumeEdit(){
       <input type="file" id="cvPhotoInput" accept="image/*" style="display:none">
     </div>
     <label>Objective</label><textarea id="cv_objective" rows="3" placeholder="${ct("உங்க வேலை பத்தி 2-3 வரி","2-3 lines about your work")}">${esc(r.objective||"")}</textarea>
+    <div class="cv-suggest-lbl">✨ ${ct("AI ready-made Objective — தொட்டா fill ஆயிடும், அப்புறம் மாத்திக்கலாம்","AI ready-made Objective — tap to fill, then edit if you like")}</div>
+    <div class="cv-suggest obj">${CV_OBJECTIVE_SUGGESTIONS.map(([label,text],i)=>`<button type="button" data-cvobj="${i}"><b>${esc(label)}:</b> ${esc(text)}</button>`).join("")}</div>
     <h4 class="resume-sec">🎓 Education</h4>
     ${r.education.map((_,ri)=>rowHTML("education",ri,[["course",ct("Course / படிப்பு","Course"),"B.Com"],["school",ct("School / College","School / College"),""],["year",ct("வருடம்","Year"),"2016 - 2019"],["score",ct("Mark / Grade (optional)","Mark / Grade (optional)"),""]])).join("")}
     <button type="button" class="btn resume-addsec" data-cvrowadd="education">＋ Education ${ct("சேருங்க","add")}</button>
     <h4 class="resume-sec">💼 Experience</h4>
-    ${r.experience.map((_,ri)=>rowHTML("experience",ri,[["role",ct("வேலை / Role","Role"),"Warehouse Supervisor"],["company",ct("Company","Company"),""],["period",ct("காலம்","Period"),"2025 - 2026"],["points",ct("வேலை விவரம் (ஒரு வரிக்கு ஒண்ணு)","Work points (one per line)"),"",true]])).join("")}
+    ${r.experience.map((_,ri)=>rowHTML("experience",ri,[["role",ct("வேலை / Role","Role"),ct("உதாரணம்: Sales Executive","e.g. Sales Executive")],["company",ct("Company","Company"),""],["period",ct("காலம்","Period"),"2023 - 2025"],["points",ct("வேலை விவரம் (ஒரு வரிக்கு ஒண்ணு)","Work points (one per line)"),"",true]])).join("")}
     <button type="button" class="btn resume-addsec" data-cvrowadd="experience">＋ Experience ${ct("சேருங்க","add")}</button>
     <h4 class="resume-sec">⭐ Skills</h4>
     <label>${ct("Skills (comma போட்டு பிரிங்க)","Skills (separate with commas)")}</label>
-    <textarea id="cv_skills" rows="2" placeholder="Inventory, Tally, Excel, Data Entry">${esc(r.skills||"")}</textarea>
+    <textarea id="cv_skills" rows="2" placeholder="${ct("கீழே உள்ள skill தொட்டா சேரும், இல்ல நீங்களே type பண்ணுங்க","Tap a skill below to add it, or type your own")}">${esc(r.skills||"")}</textarea>
+    <div class="cv-suggest-lbl">✨ ${ct("AI skill suggestions — தொட்டா சேரும், மறுபடி தொட்டா நீங்கும்","AI skill suggestions — tap to add, tap again to remove")}</div>
+    <div class="cv-suggest">${CV_SKILL_SUGGESTIONS.map(sk=>`<button type="button" data-cvskill="${esc(sk)}" class="${cvList(r.skills).some(x=>x.toLowerCase()===sk.toLowerCase())?"on":""}">${esc(sk)}</button>`).join("")}</div>
     <label>${ct("Languages (comma போட்டு பிரிங்க)","Languages (separate with commas)")}</label>
     <input type="text" id="cv_languages" value="${esc(r.languages||"")}" placeholder="Tamil, English, Hindi">
     <h4 class="resume-sec">🚀 Projects</h4>
-    ${r.projects.map((_,ri)=>rowHTML("projects",ri,[["name",ct("Project பேர்","Project name"),"DrovGo"],["desc",ct("விவரம்","Description"),"",true]])).join("")}
+    ${r.projects.map((_,ri)=>rowHTML("projects",ri,[["name",ct("Project பேர்","Project name"),ct("உதாரணம்: Shop Website","e.g. Shop Website")],["desc",ct("விவரம்","Description"),"",true]])).join("")}
     <button type="button" class="btn resume-addsec" data-cvrowadd="projects">＋ Project ${ct("சேருங்க","add")}</button>
     <label>Reference</label><textarea id="cv_reference" rows="2" placeholder="${ct("Reference பேர், வேலை, mobile (optional)","Reference name, role, mobile (optional)")}">${esc(r.reference||"")}</textarea>
     <button class="btn primary block" id="cvSave">${t("save")}</button>
@@ -2289,6 +2311,21 @@ function renderResumeEdit(){
     if(!cvDraft[sec].length) cvDraft[sec].push(sec==="education"?{course:"",school:"",year:"",score:""}
       :sec==="experience"?{role:"",company:"",period:"",points:""}:{name:"",desc:""});
     renderResumeEdit();
+  });
+  document.querySelectorAll("[data-cvobj]").forEach(b=>b.onclick=()=>{
+    const item=CV_OBJECTIVE_SUGGESTIONS[+b.dataset.cvobj]; if(!item) return;
+    const el=$("#cv_objective"); if(el){ el.value=item[1]; el.focus(); }
+    document.querySelectorAll("[data-cvobj]").forEach(x=>x.classList.toggle("on",x===b));
+    toast(ct("Objective fill ஆச்சு ✓ வேணும்னா மாத்திக்கோங்க","Objective filled ✓ edit it if you like"));
+  });
+  document.querySelectorAll("[data-cvskill]").forEach(b=>b.onclick=()=>{
+    const el=$("#cv_skills"); if(!el) return;
+    const skill=b.dataset.cvskill;
+    let list=cvList(el.value);
+    if(list.some(x=>x.toLowerCase()===skill.toLowerCase())){
+      list=list.filter(x=>x.toLowerCase()!==skill.toLowerCase()); b.classList.remove("on");
+    } else { list.push(skill); b.classList.add("on"); }
+    el.value=list.join(", ");
   });
   const pb=$("#cvPhotoBtn"), pi=$("#cvPhotoInput");
   if(pb&&pi){ pb.onclick=()=>pi.click();
@@ -3571,8 +3608,8 @@ function aiResumeAnswer(q,raw){
         cur=>{ cur.experience=[{role,company:company||"",period:period||"",points:""},
           ...(cur.experience||[]).filter(e=>e&&(e.role||e.company))]; });
     }
-    return ask("## 💼 புது வேலை — விவரம் சொல்லுங்க\n\nஇப்படி சொல்லுங்க: “resume job add: Warehouse Supervisor, Prystine, 2025 - 2026” — confirm tap-க்கு அப்புறம் சேர்த்துடுவேன்.",
-      "## 💼 New job — tell me the details\n\nSay it like this: “resume job add: Warehouse Supervisor, Prystine, 2025 - 2026” — I will add it after your confirm tap.");
+    return ask("## 💼 புது வேலை — விவரம் சொல்லுங்க\n\nஇப்படி சொல்லுங்க: “resume job add: Sales Executive, ABC Company, 2023 - 2025” — confirm tap-க்கு அப்புறம் சேர்த்துடுவேன்.",
+      "## 💼 New job — tell me the details\n\nSay it like this: “resume job add: Sales Executive, ABC Company, 2023 - 2025” — I will add it after your confirm tap.");
   }
   /* education add */
   if(aiHas(q,"education","படிப்பு","course") && aiHas(q,"add","சேர்","போடு","புது","new")){
