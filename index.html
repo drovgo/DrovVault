@@ -1453,6 +1453,65 @@ html[data-mode="dark"] .resume-row{background:rgba(255,255,255,.05)}
 
 .ai-confirm{display:block;margin-top:11px;border:0;border-radius:13px;padding:11px 16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#0e7a4a,#0b5c38);box-shadow:0 4px 0 rgba(11,92,56,.35),0 12px 22px rgba(14,122,74,.25);cursor:pointer}
 .ai-confirm:disabled{opacity:.55}
+
+/* ===== Vault module boxes: every box its own mixed premium colour
+   (31 Dec 2026, Mohamed) — no pink/green/yellow repeating side by side.
+   Plum/Green/Royal Gold family with tasteful variants: plum, emerald,
+   royal gold, burgundy, teal, rose, ruby. Each box mixes two hues
+   (--mc + --mc2) over the white dots, stronger 3D lip + coloured shadow. */
+.mod[data-mod="govt"]{--mc:#8e2456;--mc2:#d4a017;--mct:#fbeef4;--mcink:#701c46}
+.mod[data-mod="cards"]{--mc:#0e7a4a;--mc2:#14b8a6;--mct:#e2f6ec;--mcink:#0b5c38}
+.mod[data-mod="bills"]{--mc:#a97a06;--mc2:#d97706;--mct:#fdf3d3;--mcink:#8a6100}
+.mod[data-mod="logins"]{--mc:#7f1d3a;--mc2:#8e2456;--mct:#f9e8ee;--mcink:#67162f}
+.mod[data-mod="health"]{--mc:#0f766e;--mc2:#22c55e;--mct:#e0f5f1;--mcink:#0b5a54}
+.mod[data-mod="resume"]{--mc:#be2a6b;--mc2:#d4a017;--mct:#fdeef6;--mcink:#941f55}
+.mod[data-mod="emergency"]{--mc:#b4233a;--mc2:#d4a017;--mct:#fdecec;--mcink:#8f1d2f}
+.mod[data-mod]::before{height:6px;background:linear-gradient(90deg,var(--mc),var(--mc2) 72%,color-mix(in srgb,var(--mc2) 55%,#fff))}
+.mod[data-mod]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.55) 0%,transparent 34%)}
+html[data-mode="light"] .mod[data-mod]{
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--mc) 17%,transparent) 1.15px,transparent 1.65px),
+    radial-gradient(circle at 92% -12%,color-mix(in srgb,var(--mc2) 26%,#fff) 0 30%,transparent 60%),
+    radial-gradient(circle at -8% 108%,var(--mct) 0 36%,transparent 64%),
+    linear-gradient(160deg,#ffffff 34%,var(--mct) 128%);
+  background-size:24px 24px,auto,auto,auto;
+  border:1.6px solid color-mix(in srgb,var(--mc) 55%,#ffffff);
+  box-shadow:inset 0 1.5px 0 #ffffff,inset 0 -5px 0 color-mix(in srgb,var(--mc) 30%,#ffffff),
+    0 5px 0 color-mix(in srgb,var(--mc) 26%,#ffffff),
+    0 18px 32px color-mix(in srgb,var(--mc) 22%,transparent)}
+html[data-mode="light"] .mod[data-mod] .ic{color:var(--mcink);
+  background:linear-gradient(150deg,#ffffff 18%,color-mix(in srgb,var(--mc2) 18%,var(--mct)) 82%);
+  border:1.5px solid color-mix(in srgb,var(--mc) 52%,#ffffff);
+  box-shadow:inset 0 1.5px 0 #ffffff,inset 0 -3px 0 color-mix(in srgb,var(--mc) 20%,#ffffff),
+    0 4px 0 color-mix(in srgb,var(--mc) 24%,#ffffff),
+    0 10px 20px color-mix(in srgb,var(--mc) 22%,transparent)}
+html[data-mode="light"] .mod[data-mod]:hover,html[data-mode="light"] .mod[data-mod]:focus-visible{
+  border-color:color-mix(in srgb,var(--mc) 78%,#ffffff);
+  box-shadow:inset 0 1.5px 0 #ffffff,inset 0 -5px 0 color-mix(in srgb,var(--mc) 38%,#ffffff),
+    0 7px 0 color-mix(in srgb,var(--mc) 30%,#ffffff),
+    0 24px 40px color-mix(in srgb,var(--mc) 28%,transparent)}
+html[data-mode="light"] .mod[data-mod]:active{
+  box-shadow:inset 0 1.5px 0 #ffffff,inset 0 -2px 0 color-mix(in srgb,var(--mc) 30%,#ffffff),
+    0 1px 0 color-mix(in srgb,var(--mc) 26%,#ffffff),
+    0 10px 20px color-mix(in srgb,var(--mc) 20%,transparent)}
+.mod[data-mod] .count{display:inline-block;padding:3px 10px;border-radius:999px;
+  background:rgba(255,255,255,.72);border:1.2px solid color-mix(in srgb,var(--mc) 42%,#ffffff);
+  box-shadow:inset 0 1px 0 #fff,0 2px 0 color-mix(in srgb,var(--mc) 18%,#ffffff)}
+html[data-mode="dark"] .mod[data-mod]{
+  background:
+    radial-gradient(circle,rgba(255,255,255,.20) 1.15px,transparent 1.65px),
+    radial-gradient(circle at 92% -12%,color-mix(in srgb,var(--mc2) 30%,transparent) 0 30%,transparent 60%),
+    linear-gradient(160deg,color-mix(in srgb,var(--mc) 26%,var(--card)),var(--card) 64%);
+  background-size:24px 24px,auto,auto;
+  border:1.6px solid color-mix(in srgb,var(--mc) 62%,var(--line));
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.16),inset 0 -5px 0 color-mix(in srgb,var(--mc) 42%,transparent),
+    0 5px 0 rgba(0,0,0,.32),0 18px 32px rgba(0,0,0,.34)}
+html[data-mode="dark"] .mod[data-mod] .ic{color:#fff;
+  border:1.5px solid color-mix(in srgb,var(--mc) 60%,transparent);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.18),0 4px 0 rgba(0,0,0,.34)}
+html[data-mode="dark"] .mod[data-mod] .count{background:rgba(255,255,255,.10);color:#fff;
+  border-color:color-mix(in srgb,var(--mc) 55%,transparent);box-shadow:none}
 </style>
 </head>
 <body>
@@ -1723,16 +1782,17 @@ const ICONS = {
   notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>',
   settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>'
 };
-/* Module colour = DrovGo Plum / Green / Royal Gold rotation only
-   (Mohamed 29 Dec 2026): same 3D identity in every app, no rainbow. */
+/* Module colour = Plum / Green / Royal Gold family, every box its own
+   mixed variant (Mohamed 31 Dec 2026): plum, emerald, royal gold,
+   burgundy, teal, rose, ruby — never the same colour side by side. */
 const MODS = [
   {id:"govt", cls:"c-plum"},
   {id:"cards", cls:"c-green"},
   {id:"bills", cls:"c-gold"},
-  {id:"logins", cls:"c-plum"},
-  {id:"health", cls:"c-green"},
-  {id:"resume", cls:"c-plum"},
-  {id:"emergency", cls:"c-gold"}
+  {id:"logins", cls:"c-pink"},
+  {id:"health", cls:"c-teal"},
+  {id:"resume", cls:"c-amber"},
+  {id:"emergency", cls:"c-red"}
 ];
 const TYPE_PRESETS = {
   govt:["Aadhaar Card","PAN Card","Ration Card","Driving Licence","Vehicle RC","Passport","Voter ID","Birth Certificate","Other"],
