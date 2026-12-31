@@ -868,6 +868,7 @@ html[data-mode="light"] .colour-card,html[data-mode="light"] .spend-stat{
 .mod[data-mod="bills"]{--mc:#a97a06;--mct:#fdf3d3;--mcink:#8a6100}
 .mod[data-mod="logins"]{--mc:#8e2456;--mct:#fbeef4;--mcink:#701c46}
 .mod[data-mod="health"]{--mc:#0e7a4a;--mct:#e4f6ec;--mcink:#0b5c38}
+.mod[data-mod="resume"]{--mc:#8e2456;--mct:#fbeef4;--mcink:#701c46}
 .mod[data-mod="emergency"]{--mc:#a97a06;--mct:#fdf3d3;--mcink:#8a6100}
 .mod[data-mod]::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;
   background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 38%,#fff),var(--mc) 55%,color-mix(in srgb,var(--mc) 55%,#fff));
@@ -1377,6 +1378,58 @@ html[data-mode="dark"] .photo-download.big{background:linear-gradient(135deg,var
 .photo-view-block{margin-top:4px}
 .photo-view-block .side-lbl{margin:14px 0 7px}
 
+
+/* ===== Resume / CV module (31 Dec 2026, Mohamed) ===== */
+.resume-prof{display:flex;gap:13px;align-items:center}
+.resume-ava{width:58px;height:58px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:21px;font-weight:900;color:#fff;overflow:hidden;border:2.5px solid color-mix(in srgb,var(--rc,#8e2456) 55%,#fff);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 0 color-mix(in srgb,var(--rc,#8e2456) 22%,#fff),0 12px 22px color-mix(in srgb,var(--rc,#8e2456) 20%,transparent)}
+.resume-ava img{width:100%;height:100%;object-fit:cover}
+.resume-sec{margin:16px 0 4px;font-size:15px}
+.resume-row{border:1.6px solid var(--line);border-radius:17px;padding:12px 12px 2px;margin-bottom:11px;background:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(120,90,160,.08)}
+html[data-mode="dark"] .resume-row{background:rgba(255,255,255,.05)}
+.resume-row .rowdel{float:right}
+.resume-addsec{width:100%;margin:2px 0 8px}
+.cv-wrap{border-radius:18px;overflow:hidden;border:1.6px solid #e7def2;box-shadow:0 16px 34px rgba(70,55,110,.14);background:#fff;margin-bottom:14px}
+.cv-page{background:#fff;color:#22202b;padding:22px 20px;font-size:12.5px;line-height:1.55;position:relative;
+  background-image:radial-gradient(circle,rgba(142,36,86,.10) 1.1px,transparent 1.6px),radial-gradient(circle,rgba(212,160,23,.12) 1.1px,transparent 1.6px);
+  background-size:24px 24px,36px 36px;background-position:0 0,12px 18px}
+.cv-page h1{font-size:21px;margin:0;letter-spacing:.4px;text-transform:uppercase}
+.cv-page .cv-title{font-weight:800;margin:2px 0 4px}
+.cv-page .cv-contact{color:#5b5568;font-size:11.5px;word-break:break-word}
+.cv-page h2{font-size:12.5px;letter-spacing:1.6px;text-transform:uppercase;margin:16px 0 7px;padding-bottom:4px}
+.cv-page p{margin:0 0 6px}
+.cv-page ul{margin:3px 0 8px;padding-left:17px}
+.cv-page li{margin:2px 0}
+.cv-entry{margin-bottom:9px}
+.cv-entry .cv-head{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.cv-entry .cv-sub{color:#5b5568;font-weight:700}
+.cv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cv-chips span{border:1.4px solid;border-radius:999px;padding:3px 10px;font-weight:700;font-size:11.5px;background:#fff}
+.cv-photo{width:74px;height:74px;border-radius:50%;object-fit:cover;float:right;margin:0 0 8px 12px;border:3px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.cv-tpl-band .cv-top{margin:-22px -20px 14px;padding:20px;color:#fff}
+.cv-tpl-band .cv-contact{color:rgba(255,255,255,.88)}
+.cv-tpl-side{display:grid;grid-template-columns:104px 1fr;gap:0;padding:0}
+.cv-tpl-side .cv-side{padding:20px 13px;color:#fff;min-height:100%}
+.cv-tpl-side .cv-side h2{color:#fff;border-bottom:1.6px solid rgba(255,255,255,.55)}
+.cv-tpl-side .cv-main{padding:20px 16px}
+.cv-tpl-side .cv-photo{float:none;margin:0 0 10px;width:66px;height:66px}
+.cv-tpl-side .cv-chips span{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.5)}
+.cv-tpl-center{text-align:center}
+.cv-tpl-center .cv-photo{float:none;margin:0 auto 10px;display:block}
+.cv-tpl-center h2{text-align:left}
+.cv-tpl-center .cv-chips{justify-content:center}
+.cv-tpl-line h1{font-weight:600;text-transform:none;letter-spacing:0}
+.cv-gallery{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:10px 0 14px}
+.cv-thumb{border:2px solid var(--line);border-radius:17px;background:#fff;padding:9px;text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(120,90,160,.10),0 10px 20px rgba(70,55,110,.08)}
+.cv-thumb.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,160,23,.35),0 12px 24px rgba(70,55,110,.14)}
+.cv-thumb .cv-mini{height:86px;border-radius:11px;overflow:hidden;position:relative;background:#fff;border:1px solid #eee6f5;margin-bottom:8px;
+  background-image:radial-gradient(circle,rgba(142,36,86,.12) 1px,transparent 1.5px);background-size:15px 15px}
+.cv-thumb b{font-size:13px;display:block}
+.cv-thumb small{color:var(--muted);font-weight:700}
+.cv-dots{display:flex;gap:11px;align-items:center;margin:8px 0 14px;flex-wrap:wrap}
+.cv-dot{width:36px;height:36px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.14),0 8px 16px rgba(0,0,0,.16);cursor:pointer;padding:0}
+.cv-dot.on{outline:3px solid var(--gold);outline-offset:2px}
+.ai-confirm{display:block;margin-top:11px;border:0;border-radius:13px;padding:11px 16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#0e7a4a,#0b5c38);box-shadow:0 4px 0 rgba(11,92,56,.35),0 12px 22px rgba(14,122,74,.25);cursor:pointer}
+.ai-confirm:disabled{opacity:.55}
 </style>
 </head>
 <body>
@@ -1453,7 +1506,7 @@ ta:{
   chip1:"🔐 Encrypted", chip2:"☁️ Cloud save ON", chip3:"🚫 விளம்பரம் இல்ல",
   searchPh:"தேடுங்க… Aadhaar, card, bill",
   reminderT:"நினைவூட்டல்:", reminderB:"Expiry date போட்டா, நேரத்துக்கு நினைவூட்டும்.",
-  modules:"உங்க Vault", modulesSub:"6 முக்கிய பிரிவு",
+  modules:"உங்க Vault", modulesSub:"7 முக்கிய பிரிவு",
   items:"பொருட்கள்", add:"＋ புதுசு சேருங்க", back:"பின்னாடி",
   copy:"📋 Copy", copied:"Copy ஆயிடுச்சு ✓", share:"↗ Share", maskedShare:"🙈 Masked Share",
   view:"👁 பாருங்க", hide:"மறைங்க", del:"🗑 நீக்குங்க", deleted:"நீக்கிட்டோம்",
@@ -1526,6 +1579,7 @@ ta:{
     bills:["Bills & Warranties","Bill photo, விலை, warranty expiry reminder"],
     logins:["Encrypted Logins","Password எல்லாம் encryption-ல, OTP ஒருபோதும் இல்ல"],
     health:["Health","மருந்து நேரம், BP / Sugar, Doctor visit, Report, Blood Group"],
+    resume:["Resume / CV","உங்க resume, family resume — template, PDF download, share"],
     emergency:["Emergency Card","Lock screen-ல இருந்தே, 1-tap-ல தெரியும்"]
   }
 },
@@ -1540,7 +1594,7 @@ en:{
   chip1:"🔐 Encrypted", chip2:"☁️ Cloud save ON", chip3:"🚫 No ads",
   searchPh:"Search… Aadhaar, card, bill",
   reminderT:"Reminder:", reminderB:"Add expiry dates and DrovVault will remind you in time.",
-  modules:"Your Vault", modulesSub:"6 core modules",
+  modules:"Your Vault", modulesSub:"7 core modules",
   items:"items", add:"＋ Add new", back:"Back",
   copy:"📋 Copy", copied:"Copied ✓", share:"↗ Share", maskedShare:"🙈 Masked Share",
   view:"👁 View", hide:"Hide", del:"🗑 Delete", deleted:"Deleted",
@@ -1613,6 +1667,7 @@ en:{
     bills:["Bills & Warranties","Bill photo, amount, warranty expiry reminder"],
     logins:["Encrypted Logins","Passwords encrypted, OTPs never stored"],
     health:["Health","Medicine time, BP / Sugar, Doctor visit, Reports, Blood Group"],
+    resume:["Resume / CV","Your resume + family resumes — templates, PDF download, share"],
     emergency:["Emergency Card","1-tap from lock screen, no unlock needed"]
   }
 }};
@@ -1636,6 +1691,7 @@ const ICONS = {
   bills:'<svg class="icn" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>',
   logins:'<svg class="icn" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.6"/></svg>',
   health:'<svg class="icn" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 12C19.5 16.4 12 21 12 21z"/><path d="M4 12h4l2-3 3 6 2-3h5"/></svg>',
+  resume:'<svg class="icn" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>',
   emergency:'<svg class="icn" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 12C19.5 16.4 12 21 12 21z"/><path d="M12 9v6M9 12h6"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>',
   vault:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="12" cy="12" r="3.4"/><path d="M12 8.6v-1M12 16.4v-1M8.6 12h-1M16.4 12h-1"/></svg>',
@@ -1652,6 +1708,7 @@ const MODS = [
   {id:"bills", cls:"c-gold"},
   {id:"logins", cls:"c-plum"},
   {id:"health", cls:"c-green"},
+  {id:"resume", cls:"c-plum"},
   {id:"emergency", cls:"c-gold"}
 ];
 const TYPE_PRESETS = {
@@ -1667,7 +1724,7 @@ function inferType(mod,it){
   const hit=(TYPE_PRESETS[mod]||[]).find(tp=>n.includes(tp.toLowerCase().replace(" card",""))||n.includes(tp.toLowerCase()));
   return hit || (TYPE_PRESETS[mod]||["Other"]).slice(-1)[0];
 }
-let data = { govt:[], cards:[], bills:[], logins:[], health:[], emergency:[] };
+let data = { govt:[], cards:[], bills:[], logins:[], health:[], resume:[], emergency:[] };
 let notes = [];
 let spend = [];
 let spendCats = {custom:[], hidden:[], _v:0};
@@ -1913,6 +1970,411 @@ function metaTag(m){
   return `<span class="tag">${esc(m)}</span>`;
 }
 
+/* ================= Resume / CV (31 Dec 2026, Mohamed) =================
+   Profiles live in data.resume like every other module item, so they
+   ride the same encrypted cloud sync (collectEntries/cloudPullMerge),
+   backup export and delete-all. No ads, no external service: the PDF
+   is generated on this phone. Reference was a CV app's layout idea
+   only — design here is DrovVault's own white dots/stars + Plum /
+   Green / Royal Gold 3D. */
+const CV_COLOURS = {
+  plum:{main:"#8e2456", dark:"#701c46", tint:"#fbeef4", label:["பிளம்","Plum"]},
+  green:{main:"#0e7a4a", dark:"#0b5c38", tint:"#e4f6ec", label:["பச்சை","Green"]},
+  gold:{main:"#a97a06", dark:"#8a6100", tint:"#fdf3d3", label:["ராயல் கோல்ட்","Royal Gold"]},
+  ink:{main:"#2b2440", dark:"#1c1730", tint:"#efedf6", label:["மை","Ink"]},
+  teal:{main:"#0f766e", dark:"#115e59", tint:"#e0f5f2", label:["டீல்","Teal"]},
+  maroon:{main:"#7f1d2d", dark:"#651624", tint:"#fbecef", label:["மெரூன்","Maroon"]}
+};
+const CV_TEMPLATES = [
+  {id:"classic", cat:"professional", name:["Classic","Classic"], sub:["நேர்த்தியான அலுவலக style","Clean office style"]},
+  {id:"band", cat:"professional", name:["Royal Band","Royal Band"], sub:["மேலே நிறப் பட்டை, premium","Colour band on top, premium"]},
+  {id:"side", cat:"modern", name:["Side Panel","Side Panel"], sub:["பக்கத்தில் நிற panel, modern","Colour side panel, modern"]},
+  {id:"center", cat:"modern", name:["Center Photo","Center Photo"], sub:["நடுவில் photo, பெயர்","Photo and name centred"]},
+  {id:"line", cat:"professional", name:["Simple Line","Simple Line"], sub:["மெல்லிய கோடு, அமைதியானது","Thin line, calm and simple"]},
+  {id:"chips", cat:"modern", name:["Skill Chips","Skill Chips"], sub:["Skills chip-ஆ, புது style","Skills as chips, fresh style"]}
+];
+const cvColour = r => CV_COLOURS[(r&&r.colour)] || CV_COLOURS.plum;
+const cvList = v => String(v||"").split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+function cvBlank(){
+  return {name:(profile&&profile.name)||"", title:"", email:(profile&&profile.email)||"",
+    phone:(profile&&profile.mobile)||"", city:"", objective:"",
+    education:[{course:"",school:"",year:"",score:""}],
+    experience:[{role:"",company:"",period:"",points:""}],
+    skills:"", languages:"", projects:[{name:"",desc:""}], reference:"",
+    template:"classic", colour:"plum", photo:""};
+}
+function cvNormalize(r){
+  const b=cvBlank(); const out={...b,...(r||{})};
+  ["education","experience","projects"].forEach(k=>{ if(!Array.isArray(out[k])) out[k]=b[k]; });
+  if(!CV_TEMPLATES.some(t=>t.id===out.template)) out.template="classic";
+  if(!CV_COLOURS[out.colour]) out.colour="plum";
+  return out;
+}
+function cvInitials(name){
+  return String(name||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase()||"?";
+}
+function cvProfileCard(r,i){
+  const c=cvColour(r);
+  const tpl=CV_TEMPLATES.find(t=>t.id===r.template)||CV_TEMPLATES[0];
+  return `<div class="item" id="item-resume-${i}" style="--rc:${c.main}"><div class="resume-prof">
+    <span class="resume-ava" style="background:linear-gradient(145deg,${c.main},${c.dark})">${r.photo?`<img src="${r.photo}" alt="">`:esc(cvInitials(r.name))}</span>
+    <span style="flex:1;min-width:0"><h4>${esc(r.name||"—")}</h4>
+    <div class="sub">${esc(r.title||"")}${r.city?" • "+esc(r.city):""}</div>
+    <div class="meta"><span class="tag">${esc(tpl.name[lang==="ta"?0:1])}</span><span class="tag">${esc(c.label[lang==="ta"?0:1])}</span>${r.updatedAt?`<span class="tag">📅 ${esc(noteDateText(r))}</span>`:""}</div>
+    </span></div>
+    <div class="actions">
+      <button class="btn primary" data-cvview="${i}">${ct("👁 Resume பாருங்க","👁 View CV")}</button>
+      <button class="btn" data-cvedit="${i}">${t("edit")}</button>
+      <button class="btn" data-cvpdf="${i}">${ct("⬇ PDF","⬇ PDF")}</button>
+      <button class="btn" data-cvshare="${i}">${t("share")}</button>
+      <button class="btn danger" data-cvdel="${i}">${t("del")}</button>
+    </div></div>`;
+}
+function cvSectionsHTML(r,c,side){
+  const h=txt=>`<h2 style="color:${c.dark};border-bottom:2px solid ${c.main}">${txt}</h2>`;
+  const entry=(head,sub,period,body)=>`<div class="cv-entry"><div class="cv-head"><span>${esc(head)}</span>${period?`<span style="color:${c.dark}">${esc(period)}</span>`:""}</div>${sub?`<div class="cv-sub">${esc(sub)}</div>`:""}${body||""}</div>`;
+  const bullets=txt=>{ const ls=String(txt||"").split("\n").map(x=>x.trim()).filter(Boolean);
+    return ls.length?`<ul>${ls.map(l=>`<li>${esc(l.replace(/^[-•]\s*/,""))}</li>`).join("")}</ul>`:""; };
+  const skills=cvList(r.skills), langs=cvList(r.languages);
+  const chips=list=>`<div class="cv-chips">${list.map(x=>`<span style="border-color:${c.main};color:${c.dark};background:${c.tint}">${esc(x)}</span>`).join("")}</div>`;
+  let main="", sideHtml="";
+  if(r.objective) main+=h("Objective")+`<p>${esc(r.objective)}</p>`;
+  const exp=(r.experience||[]).filter(e=>e&&(e.role||e.company));
+  if(exp.length) main+=h("Experience")+exp.map(e=>entry(e.role||"",e.company||"",e.period||"",bullets(e.points))).join("");
+  const edu=(r.education||[]).filter(e=>e&&(e.course||e.school));
+  if(edu.length) main+=h("Education")+edu.map(e=>entry(e.course||"",e.school||"",e.year||"",e.score?`<p>${esc(e.score)}</p>`:"")).join("");
+  const proj=(r.projects||[]).filter(e=>e&&(e.name||e.desc));
+  if(proj.length) main+=h("Projects")+proj.map(e=>entry(e.name||"","","",e.desc?`<p>${esc(e.desc)}</p>`:"")).join("");
+  if(r.reference) main+=h("Reference")+`<p>${esc(r.reference)}</p>`;
+  if(skills.length) (side?sideHtml+=h("Skills")+chips(skills):main+=h("Skills")+chips(skills));
+  if(langs.length) (side?sideHtml+=h("Languages")+chips(langs):main+=h("Languages")+chips(langs));
+  return {main,sideHtml};
+}
+function cvPageHTML(r){
+  r=cvNormalize(r);
+  const c=cvColour(r);
+  const contact=[r.city,r.phone,r.email].filter(Boolean).join("  |  ");
+  const photo=r.photo?`<img class="cv-photo" src="${r.photo}" alt="">`:"";
+  const head=`<h1 style="color:${c.dark}">${esc(r.name||"Your Name")}</h1>${r.title?`<div class="cv-title" style="color:${c.main}">${esc(r.title)}</div>`:""}${contact?`<div class="cv-contact">${esc(contact)}</div>`:""}`;
+  if(r.template==="side"){
+    const s=cvSectionsHTML(r,c,true);
+    return `<div class="cv-page cv-tpl-side"><div class="cv-side" style="background:linear-gradient(170deg,${c.main},${c.dark})">${photo}<h1 style="color:#fff;font-size:17px">${esc(r.name||"Your Name")}</h1>${r.title?`<div class="cv-title" style="color:#fff">${esc(r.title)}</div>`:""}<div class="cv-contact" style="color:rgba(255,255,255,.9)">${esc(contact)}</div>${s.sideHtml}</div><div class="cv-main">${s.main}</div></div>`;
+  }
+  const s=cvSectionsHTML(r,c,false);
+  if(r.template==="band")
+    return `<div class="cv-page cv-tpl-band"><div class="cv-top" style="background:linear-gradient(120deg,${c.main},${c.dark})">${photo}<h1 style="color:#fff">${esc(r.name||"Your Name")}</h1>${r.title?`<div class="cv-title" style="color:#fff">${esc(r.title)}</div>`:""}${contact?`<div class="cv-contact">${esc(contact)}</div>`:""}</div>${s.main}</div>`;
+  if(r.template==="center")
+    return `<div class="cv-page cv-tpl-center">${photo}${head}<div style="height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,${c.main},transparent);margin:12px 0 2px"></div>${s.main}</div>`;
+  if(r.template==="line")
+    return `<div class="cv-page cv-tpl-line">${photo}${head}<div style="height:1.6px;background:${c.main};margin:12px 0 2px"></div>${s.main}</div>`;
+  if(r.template==="chips"){
+    const skills=cvList(r.skills);
+    const top=skills.length?`<div class="cv-chips" style="margin:12px 0 2px">${skills.map(x=>`<span style="border-color:${c.main};color:#fff;background:linear-gradient(135deg,${c.main},${c.dark})">${esc(x)}</span>`).join("")}</div>`:"";
+    const rr={...r,skills:""};
+    return `<div class="cv-page">${photo}${head}${top}${cvSectionsHTML(rr,c,false).main}</div>`;
+  }
+  return `<div class="cv-page">${photo}${head}${s.main}</div>`;
+}
+function cvMiniHTML(tpl,colourKey){
+  const c=CV_COLOURS[colourKey]||CV_COLOURS.plum;
+  const lines=`<div style="padding:9px 10px"><div style="height:7px;width:56%;border-radius:99px;background:${c.dark}"></div><div style="height:5px;width:38%;border-radius:99px;background:${c.main};margin:5px 0 8px"></div>${[92,78,86,64].map(w=>`<div style="height:4.5px;width:${w}%;border-radius:99px;background:#ddd6ea;margin:4.5px 0"></div>`).join("")}</div>`;
+  if(tpl.id==="band") return `<div style="height:30px;background:linear-gradient(120deg,${c.main},${c.dark})"></div>${lines}`;
+  if(tpl.id==="side") return `<div style="display:grid;grid-template-columns:30px 1fr;height:100%"><div style="background:linear-gradient(170deg,${c.main},${c.dark})"></div>${lines}</div>`;
+  if(tpl.id==="center") return `<div style="text-align:center;padding-top:9px"><div style="width:26px;height:26px;border-radius:50%;margin:0 auto 6px;background:linear-gradient(145deg,${c.main},${c.dark})"></div><div style="height:7px;width:52%;border-radius:99px;background:${c.dark};margin:0 auto"></div></div>${lines}`;
+  if(tpl.id==="line") return `<div style="padding:10px"><div style="height:7px;width:50%;border-radius:99px;background:#3a3550"></div><div style="height:2px;background:${c.main};margin:7px 0"></div>${[90,76,84].map(w=>`<div style="height:4.5px;width:${w}%;border-radius:99px;background:#ddd6ea;margin:4.5px 0"></div>`).join("")}</div>`;
+  if(tpl.id==="chips") return `<div style="padding:9px 10px"><div style="height:7px;width:54%;border-radius:99px;background:${c.dark}"></div><div style="display:flex;gap:4px;margin:8px 0">${[30,38,26].map(w=>`<span style="height:11px;width:${w}px;border-radius:99px;background:linear-gradient(135deg,${c.main},${c.dark})"></span>`).join("")}</div>${[88,72,82].map(w=>`<div style="height:4.5px;width:${w}%;border-radius:99px;background:#ddd6ea;margin:4.5px 0"></div>`).join("")}</div>`;
+  return lines;
+}
+/* ---- PDF generated on-phone (no library, no server) ---- */
+function cvPdfBlob(r){
+  r=cvNormalize(r);
+  const c=cvColour(r);
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+  const main=hex(c.main), dark=hex(c.dark);
+  const clean=v=>String(v||"").replace(/[^\x20-\x7E]/g,"?").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+  const wrap=(txt,max)=>{ const words=String(txt||"").split(/\s+/).filter(Boolean); const out=[]; let line="";
+    words.forEach(w=>{ if((line+" "+w).trim().length>max){ if(line)out.push(line); line=w; } else line=(line+" "+w).trim(); });
+    if(line)out.push(line); return out.length?out:[""]; };
+  const pages=[]; let ops=[], y=0;
+  const W=595,H=842,M=44;
+  const newPage=first=>{
+    ops=[]; y=H-M;
+    if(first && r.template==="band"){
+      ops.push(`${main.join(" ")} rg 0 ${H-118} ${W} 118 re f`);
+      ops.push(`1 1 1 rg BT /F2 21 Tf ${M} ${H-62} Td (${clean((r.name||"Your Name").toUpperCase())}) Tj ET`);
+      if(r.title) ops.push(`1 1 1 rg BT /F2 11.5 Tf ${M} ${H-82} Td (${clean(r.title)}) Tj ET`);
+      const contact=[r.city,r.phone,r.email].filter(Boolean).join("  |  ");
+      if(contact) ops.push(`1 1 1 rg BT /F1 9.5 Tf ${M} ${H-100} Td (${clean(contact)}) Tj ET`);
+      y=H-150;
+    } else if(first){
+      if(r.template==="side") ops.push(`${main.join(" ")} rg 0 0 128 ${H} re f`);
+      const x=r.template==="side"?150:M;
+      ops.push(`${dark.join(" ")} rg BT /F2 20 Tf ${x} ${y-6} Td (${clean((r.name||"Your Name").toUpperCase())}) Tj ET`); y-=26;
+      if(r.title){ ops.push(`${main.join(" ")} rg BT /F2 11.5 Tf ${x} ${y} Td (${clean(r.title)}) Tj ET`); y-=16; }
+      const contact=[r.city,r.phone,r.email].filter(Boolean).join("  |  ");
+      if(contact){ wrap(contact,r.template==="side"?62:88).forEach(l=>{ ops.push(`0.36 0.33 0.41 rg BT /F1 9.5 Tf ${x} ${y} Td (${clean(l)}) Tj ET`); y-=13; }); }
+      y-=6; ops.push(`${main.join(" ")} rg ${x} ${y} ${W-x-M} 2 re f`); y-=20;
+    }
+    pages.push(ops);
+  };
+  const need=h=>{ if(y-h<M){ newPage(false); } };
+  const text=(txt,size,bold,col,x)=>{ need(size+5);
+    ops.push(`${(col||[0.13,0.12,0.17]).join(" ")} rg BT /${bold?"F2":"F1"} ${size} Tf ${x||M} ${y} Td (${clean(txt)}) Tj ET`);
+    y-=size+4.5; };
+  const para=(txt,size)=>wrap(txt,92).forEach(l=>text(l,size||10,false));
+  const heading=txt=>{ need(30); y-=7;
+    ops.push(`${dark.join(" ")} rg BT /F2 11.5 Tf ${M} ${y} Td (${clean(txt.toUpperCase())}) Tj ET`);
+    ops.push(`${main.join(" ")} rg ${M} ${y-5} ${W-2*M} 1.6 re f`); y-=20; };
+  const entry=(head,sub,period,points)=>{
+    need(28);
+    ops.push(`0.13 0.12 0.17 rg BT /F2 10.5 Tf ${M} ${y} Td (${clean(head)}) Tj ET`);
+    if(period) ops.push(`${dark.join(" ")} rg BT /F2 10 Tf ${Math.max(M,W-M-period.length*5.6)} ${y} Td (${clean(period)}) Tj ET`);
+    y-=14;
+    if(sub) text(sub,10,true,[0.36,0.33,0.41]);
+    String(points||"").split("\n").map(v=>v.trim()).filter(Boolean).forEach(pt=>{
+      wrap(pt.replace(/^[-•]\s*/,""),88).forEach((l,li)=>text((li===0?"-  ":"    ")+l,10,false)); });
+    y-=5;
+  };
+  newPage(true);
+  if(r.objective){ heading("Objective"); para(r.objective); }
+  const exp=(r.experience||[]).filter(e=>e&&(e.role||e.company));
+  if(exp.length){ heading("Experience"); exp.forEach(e=>entry(e.role||"",e.company||"",e.period||"",e.points)); }
+  const edu=(r.education||[]).filter(e=>e&&(e.course||e.school));
+  if(edu.length){ heading("Education"); edu.forEach(e=>entry(e.course||"",e.school||"",e.year||"",e.score||"")); }
+  const skills=cvList(r.skills);
+  if(skills.length){ heading("Skills"); para(skills.join("  |  ")); }
+  const proj=(r.projects||[]).filter(e=>e&&(e.name||e.desc));
+  if(proj.length){ heading("Projects"); proj.forEach(e=>entry(e.name||"","","",e.desc||"")); }
+  const langs=cvList(r.languages);
+  if(langs.length){ heading("Languages"); para(langs.join("  |  ")); }
+  if(r.reference){ heading("Reference"); para(r.reference); }
+  /* assemble PDF objects with correct xref offsets */
+  const objs=[];
+  const addObj=body=>{ objs.push(body); return objs.length; };
+  const font1=addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const font2=addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const pageIds=[];
+  pages.forEach(pg=>{
+    const stream=pg.join("\n");
+    const cid=addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    pageIds.push(addObj(`<< /Type /Page /Parent PAGES /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${font1} 0 R /F2 ${font2} 0 R >> >> /Contents ${cid} 0 R >>`));
+  });
+  const pagesId=addObj(`<< /Type /Pages /Kids [${pageIds.map(i=>i+" 0 R").join(" ")}] /Count ${pageIds.length} >>`);
+  const catalogId=addObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  let pdf="%PDF-1.4\n"; const offsets=[0];
+  objs.forEach((body,i)=>{
+    offsets.push(pdf.length);
+    pdf+=`${i+1} 0 obj\n${body.replace(/PAGES/g,pagesId+" 0 R")}\nendobj\n`;
+  });
+  const xrefAt=pdf.length;
+  pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+  for(let i=1;i<=objs.length;i++) pdf+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+  pdf+=`trailer\n<< /Size ${objs.length+1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefAt}\n%%EOF`;
+  return new Blob([pdf],{type:"application/pdf"});
+}
+function cvFileName(r){
+  const clean=String((r&&r.name)||"Resume").normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,48);
+  return (clean||"Resume")+"-Resume.pdf";
+}
+async function cvDownloadPdf(i){
+  const r=data.resume[i]; if(!r) return;
+  try{
+    const blob=cvPdfBlob(r), name=cvFileName(r);
+    const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(isIOS && navigator.share && typeof File!=="undefined"){
+      const file=new File([blob],name,{type:"application/pdf"});
+      if(!navigator.canShare || navigator.canShare({files:[file]})){
+        toast(ct("Share sheet-ல Save to Files தொடுங்க ✓","Tap Save to Files in the share sheet ✓"));
+        await navigator.share({files:[file],title:name}); return;
+      }
+    }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a"); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast(ct("Resume PDF download ஆச்சு ✓","Resume PDF downloaded ✓"));
+  }catch(e){ if(e&&e.name==="AbortError") return;
+    toast(ct("PDF download முடியல — மறுபடி try பண்ணுங்க","PDF download failed — try again")); }
+}
+async function cvShare(i){
+  const r=data.resume[i]; if(!r) return;
+  const name=cvFileName(r);
+  try{
+    const file=new File([cvPdfBlob(r)],name,{type:"application/pdf"});
+    if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+      await navigator.share({files:[file],title:(r.name||"Resume")+" — Resume",
+        text:ct("என் Resume PDF — DrovVault-ல இருந்து","My Resume PDF — from DrovVault")});
+      return;
+    }
+  }catch(e){ if(e&&e.name==="AbortError") return; }
+  cvDownloadPdf(i);
+}
+/* ---- edit sheet ---- */
+let cvDraft=null, cvDraftIndex=null, cvGalleryCat="all";
+function cvField(id,label,val,ph,type){
+  return `<label>${label}</label><input type="${type||"text"}" id="${id}" value="${esc(val||"")}" placeholder="${esc(ph||"")}">`;
+}
+function cvCaptureDraft(){
+  if(!cvDraft) return;
+  const g=id=>{ const el=document.getElementById(id); return el?el.value:null; };
+  ["name","title","email","phone","city","objective","skills","languages","reference"].forEach(k=>{
+    const v=g("cv_"+k); if(v!==null) cvDraft[k]=v; });
+  [["education",["course","school","year","score"]],
+   ["experience",["role","company","period","points"]],
+   ["projects",["name","desc"]]].forEach(([sec,fields])=>{
+    (cvDraft[sec]||[]).forEach((row,ri)=>fields.forEach(f=>{
+      const v=g(`cv_${sec}_${ri}_${f}`); if(v!==null) row[f]=v; }));
+  });
+}
+function openResumeEdit(index){
+  cvDraftIndex=(index===undefined||index===null)?null:index;
+  cvDraft=cvNormalize(cvDraftIndex!==null?JSON.parse(JSON.stringify(data.resume[cvDraftIndex])):cvBlank());
+  renderResumeEdit();
+}
+function renderResumeEdit(){
+  const r=cvDraft, ta=lang==="ta";
+  const rowHTML=(sec,ri,fields)=>{
+    const row=r[sec][ri]||{};
+    return `<div class="resume-row"><button type="button" class="btn danger rowdel" data-cvrowdel="${sec}:${ri}" aria-label="Delete">🗑</button>`+
+      fields.map(([f,label,ph,area])=>area
+        ? `<label>${label}</label><textarea id="cv_${sec}_${ri}_${f}" rows="3" placeholder="${esc(ph||"")}">${esc(row[f]||"")}</textarea>`
+        : cvField(`cv_${sec}_${ri}_${f}`,label,row[f],ph)).join("")+`</div>`;
+  };
+  $("#sheet").innerHTML=`<h3>${cvDraftIndex!==null?ct("✏️ Resume மாத்துங்க","✏️ Edit Resume"):ct("＋ புது Resume Profile","＋ New Resume Profile")}</h3>
+    <p class="sub">${ct("ஒரு தடவ fill பண்ணினா save ஆயிடும். Family ஒவ்வொருத்தருக்கும் தனி profile வைக்கலாம். எல்லாம் encrypted-ஆ save ஆகும்.","Fill once and it stays saved. Keep a separate profile for each family member. Everything saves encrypted.")}</p>
+    <h4 class="resume-sec">👤 ${ct("Personal Details","Personal Details")}</h4>
+    ${cvField("cv_name",ct("பேர் *","Name *"),r.name,"Mohamed")}
+    ${cvField("cv_title",ct("வேலை / Title","Job / Title"),r.title,"Warehouse Supervisor")}
+    ${cvField("cv_phone","Mobile",r.phone,"98765 43210","tel")}
+    ${cvField("cv_email","Email",r.email,"name@gmail.com","email")}
+    ${cvField("cv_city",ct("ஊர்","City"),r.city,"Adirampattinam")}
+    <label>${ct("Photo (optional)","Photo (optional)")}</label>
+    <div style="display:flex;gap:10px;align-items:center;margin:6px 0 12px">
+      ${r.photo?`<img src="${r.photo}" alt="" style="width:54px;height:54px;border-radius:50%;object-fit:cover">`:""}
+      <button type="button" class="btn" id="cvPhotoBtn">📷 ${ct("Photo போடுங்க","Add photo")}</button>
+      ${r.photo?`<button type="button" class="btn danger" id="cvPhotoDel">${t("del")}</button>`:""}
+      <input type="file" id="cvPhotoInput" accept="image/*" style="display:none">
+    </div>
+    <label>Objective</label><textarea id="cv_objective" rows="3" placeholder="${ct("உங்க வேலை பத்தி 2-3 வரி","2-3 lines about your work")}">${esc(r.objective||"")}</textarea>
+    <h4 class="resume-sec">🎓 Education</h4>
+    ${r.education.map((_,ri)=>rowHTML("education",ri,[["course",ct("Course / படிப்பு","Course"),"B.Com"],["school",ct("School / College","School / College"),""],["year",ct("வருடம்","Year"),"2016 - 2019"],["score",ct("Mark / Grade (optional)","Mark / Grade (optional)"),""]])).join("")}
+    <button type="button" class="btn resume-addsec" data-cvrowadd="education">＋ Education ${ct("சேருங்க","add")}</button>
+    <h4 class="resume-sec">💼 Experience</h4>
+    ${r.experience.map((_,ri)=>rowHTML("experience",ri,[["role",ct("வேலை / Role","Role"),"Warehouse Supervisor"],["company",ct("Company","Company"),""],["period",ct("காலம்","Period"),"2025 - 2026"],["points",ct("வேலை விவரம் (ஒரு வரிக்கு ஒண்ணு)","Work points (one per line)"),"",true]])).join("")}
+    <button type="button" class="btn resume-addsec" data-cvrowadd="experience">＋ Experience ${ct("சேருங்க","add")}</button>
+    <h4 class="resume-sec">⭐ Skills</h4>
+    <label>${ct("Skills (comma போட்டு பிரிங்க)","Skills (separate with commas)")}</label>
+    <textarea id="cv_skills" rows="2" placeholder="Inventory, Tally, Excel, Data Entry">${esc(r.skills||"")}</textarea>
+    <label>${ct("Languages (comma போட்டு பிரிங்க)","Languages (separate with commas)")}</label>
+    <input type="text" id="cv_languages" value="${esc(r.languages||"")}" placeholder="Tamil, English, Hindi">
+    <h4 class="resume-sec">🚀 Projects</h4>
+    ${r.projects.map((_,ri)=>rowHTML("projects",ri,[["name",ct("Project பேர்","Project name"),"DrovGo"],["desc",ct("விவரம்","Description"),"",true]])).join("")}
+    <button type="button" class="btn resume-addsec" data-cvrowadd="projects">＋ Project ${ct("சேருங்க","add")}</button>
+    <label>Reference</label><textarea id="cv_reference" rows="2" placeholder="${ct("Reference பேர், வேலை, mobile (optional)","Reference name, role, mobile (optional)")}">${esc(r.reference||"")}</textarea>
+    <button class="btn primary block" id="cvSave">${t("save")}</button>
+    <button class="btn block" style="margin-top:10px" id="cvCancel">${t("cancel")}</button>`;
+  $("#modal").classList.add("on");
+  $("#cvCancel").onclick=()=>{ cvDraft=null; closeModal(); };
+  document.querySelectorAll("[data-cvrowadd]").forEach(b=>b.onclick=()=>{
+    cvCaptureDraft();
+    const sec=b.dataset.cvrowadd;
+    cvDraft[sec].push(sec==="education"?{course:"",school:"",year:"",score:""}
+      :sec==="experience"?{role:"",company:"",period:"",points:""}:{name:"",desc:""});
+    renderResumeEdit();
+  });
+  document.querySelectorAll("[data-cvrowdel]").forEach(b=>b.onclick=()=>{
+    cvCaptureDraft();
+    const [sec,ri]=b.dataset.cvrowdel.split(":");
+    cvDraft[sec].splice(+ri,1);
+    if(!cvDraft[sec].length) cvDraft[sec].push(sec==="education"?{course:"",school:"",year:"",score:""}
+      :sec==="experience"?{role:"",company:"",period:"",points:""}:{name:"",desc:""});
+    renderResumeEdit();
+  });
+  const pb=$("#cvPhotoBtn"), pi=$("#cvPhotoInput");
+  if(pb&&pi){ pb.onclick=()=>pi.click();
+    pi.onchange=()=>{ const f=pi.files&&pi.files[0]; if(!f) return;
+      const rd=new FileReader();
+      rd.onload=()=>{ const img=new Image();
+        img.onload=()=>{ cvCaptureDraft();
+          const cv=document.createElement("canvas"); const S=320;
+          cv.width=S; cv.height=S;
+          const side=Math.min(img.width,img.height);
+          cv.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,S,S);
+          cvDraft.photo=cv.toDataURL("image/jpeg",0.82);
+          renderResumeEdit(); };
+        img.src=rd.result; };
+      rd.readAsDataURL(f); }; }
+  const pd=$("#cvPhotoDel");
+  if(pd) pd.onclick=()=>{ cvCaptureDraft(); cvDraft.photo=""; renderResumeEdit(); };
+  $("#cvSave").onclick=()=>{
+    cvCaptureDraft();
+    if(!String(cvDraft.name||"").trim()){
+      toast(ct("பேர் போடுங்க — அது தான் resume-ல முதல்ல வரும்","Please add the name — it comes first on the resume"));
+      const el=$("#cv_name"); if(el) el.focus(); return; }
+    cvDraft.name=cvDraft.name.trim();
+    cvDraft.updatedAt=Date.now();
+    if(cvDraftIndex!==null && data.resume[cvDraftIndex]){
+      cvDraft._id=data.resume[cvDraftIndex]._id;
+      cvDraft.pinned=data.resume[cvDraftIndex].pinned;
+      cvDraft.sortOrder=data.resume[cvDraftIndex].sortOrder;
+      data.resume[cvDraftIndex]=cvDraft;
+    } else {
+      cvDraft._id=(typeof newId==="function"?newId():String(Date.now()));
+      cvDraft.sortOrder=(typeof topOrderValue==="function"?topOrderValue(data.resume,false):0);
+      data.resume.unshift(cvDraft);
+    }
+    const savedIndex=data.resume.indexOf(cvDraft);
+    cvDraft=null; cvDraftIndex=null;
+    saveState(); closeModal(); toast(t("saved")); render();
+    if(savedIndex>=0) setTimeout(()=>openResumeView(savedIndex),250);
+  };
+}
+/* ---- preview + template gallery ---- */
+function openResumeView(index){
+  const r=data.resume[index]; if(!r) return;
+  const ta=lang==="ta";
+  const cats=[["all",ct("All","All")],["professional",ct("Professional","Professional")],["modern",ct("Modern","Modern")]];
+  const shown=CV_TEMPLATES.filter(tpl=>cvGalleryCat==="all"||tpl.cat===cvGalleryCat);
+  $("#sheet").innerHTML=`<h3>📄 ${esc(r.name||"Resume")}</h3>
+    <p class="sub">${ct("Template தேர்ந்தெடுங்க, colour dot தொட்டா நிறம் மாறும். PDF download / share கீழ இருக்கு.","Pick a template, tap a colour dot to change the colour. PDF download / share is below.")}</p>
+    <div class="cv-wrap">${cvPageHTML(r)}</div>
+    <div class="chiprow">${cats.map(([id,label])=>`<button type="button" class="fchip ${cvGalleryCat===id?"on":""}" data-cvcat="${id}">${label}</button>`).join("")}</div>
+    <div class="cv-gallery">${shown.map(tpl=>`<button type="button" class="cv-thumb ${r.template===tpl.id?"on":""}" data-cvtpl="${tpl.id}">
+      <span class="cv-mini" style="display:block">${cvMiniHTML(tpl,r.colour)}</span>
+      <b>${esc(tpl.name[ta?0:1])}${r.template===tpl.id?" ✓":""}</b><small>${esc(tpl.sub[ta?0:1])}</small></button>`).join("")}</div>
+    <label>${ct("Colour — dot தொடுங்க","Colour — tap a dot")}</label>
+    <div class="cv-dots">${Object.entries(CV_COLOURS).map(([key,c])=>
+      `<button type="button" class="cv-dot ${r.colour===key?"on":""}" data-cvcolour="${key}" aria-label="${esc(c.label[ta?0:1])}" title="${esc(c.label[ta?0:1])}" style="background:linear-gradient(145deg,${c.main},${c.dark})"></button>`).join("")}
+      <b>${esc(cvColour(r).label[ta?0:1])}</b></div>
+    <button class="btn primary block" id="cvPdfBtn">${ct("⬇ PDF Download பண்ணுங்க","⬇ Download PDF")}</button>
+    <button class="btn block" style="margin-top:10px" id="cvShareBtn">${ct("↗ Share பண்ணுங்க (WhatsApp / Email)","↗ Share (WhatsApp / Email)")}</button>
+    <button class="btn block" style="margin-top:10px" id="cvEditBtn">${t("edit")}</button>
+    <button class="btn block" style="margin-top:10px" id="cvCloseBtn">${t("cancel")}</button>`;
+  $("#modal").classList.add("on");
+  $("#cvCloseBtn").onclick=closeModal;
+  $("#cvPdfBtn").onclick=()=>cvDownloadPdf(index);
+  $("#cvShareBtn").onclick=()=>cvShare(index);
+  $("#cvEditBtn").onclick=()=>openResumeEdit(index);
+  document.querySelectorAll("[data-cvcat]").forEach(b=>b.onclick=()=>{ cvGalleryCat=b.dataset.cvcat; openResumeView(index); });
+  document.querySelectorAll("[data-cvtpl]").forEach(b=>b.onclick=()=>{
+    r.template=b.dataset.cvtpl; r.updatedAt=Date.now(); saveState(); openResumeView(index); });
+  document.querySelectorAll("[data-cvcolour]").forEach(b=>b.onclick=()=>{
+    r.colour=b.dataset.cvcolour; r.updatedAt=Date.now(); saveState(); openResumeView(index); });
+}
+function bindResume(){
+  document.querySelectorAll("[data-cvadd]").forEach(b=>b.onclick=()=>openResumeEdit(null));
+  document.querySelectorAll("[data-cvview]").forEach(b=>b.onclick=()=>openResumeView(+b.dataset.cvview));
+  document.querySelectorAll("[data-cvedit]").forEach(b=>b.onclick=()=>openResumeEdit(+b.dataset.cvedit));
+  document.querySelectorAll("[data-cvpdf]").forEach(b=>b.onclick=()=>cvDownloadPdf(+b.dataset.cvpdf));
+  document.querySelectorAll("[data-cvshare]").forEach(b=>b.onclick=()=>cvShare(+b.dataset.cvshare));
+  document.querySelectorAll("[data-cvdel]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.cvdel, r=data.resume[i]; if(!r) return;
+    if(!confirm(ct(`"${r.name||"Resume"}" profile நீக்கலாமா?`,"Delete this resume profile?"))) return;
+    if(r._id && typeof addTombstone==="function") addTombstone("item:"+r._id);
+    data.resume.splice(i,1); saveState(); toast(t("deleted")); render();
+  });
+}
+
 /* ================= render ================= */
 function moduleCard(m){
   const [title,desc] = L[lang].mod[m.id];
@@ -1923,6 +2385,7 @@ function moduleCard(m){
     <span><h3>${title}</h3><p>${desc}</p>${count}</span></button>`;
 }
 function itemHTML(mod, it, i){
+  if(mod==="resume") return cvProfileCard(it,i);
   const cls = MODS.find(m=>m.id===mod).cls;
   let extra = "", actions = "";
   if(mod==="cards"){
@@ -2318,6 +2781,7 @@ const aiQuickQs = () => [
   ct("பெட்டகத்தில் மொத்தம் எத்தனை பொருட்கள்?","How many items in my Vault?"),
   ct("கடைசிக் குறிப்பு என்ன?","What is my latest note?"),
   ct("என் இரத்த வகை என்ன?","What is my blood group?"),
+  ct("என் Resume திறந்து காட்டுங்க","Open my Resume"),
   ct("செலவு add பண்ணுவது எப்படி?","How do I add an expense?")
 ];
 /* Safe markdown for bot answers only (29 Dec 2026, Mohamed: headline,
@@ -2417,7 +2881,7 @@ function aiHTML(){
     <div class="ai-chat" id="aiChat">${msgs.map(m=>
       m.role==="me"
         ? `<div class="ai-row me"><div class="ai-msg me">${esc(m.text)}</div></div>`
-        : `<div class="ai-row bot"><div class="ai-avatar" aria-hidden="true">${aiRobotSVG()}</div><div class="ai-msg bot">${m.typing?`<span class="ai-typing">${esc(m.text)}<i></i><i></i><i></i></span>`:aiMd(m.text)}${m.open?`<button type="button" class="ai-open" data-aiopen="${esc(m.open)}">${esc(m.openLabel||ct("திறங்க →","Open →"))}</button>`:""}</div></div>`).join("")}
+        : `<div class="ai-row bot"><div class="ai-avatar" aria-hidden="true">${aiRobotSVG()}</div><div class="ai-msg bot">${m.typing?`<span class="ai-typing">${esc(m.text)}<i></i><i></i><i></i></span>`:aiMd(m.text)}${m.confirm?`<button type="button" class="ai-confirm" data-aiconfirm="${esc(m.confirm.id)}" ${m.confirmDone?"disabled":""}>${esc(m.confirmDone?ct("✅ Update ஆச்சு","✅ Updated"):m.confirm.label)}</button>`:""}${m.open?`<button type="button" class="ai-open" data-aiopen="${esc(m.open)}">${esc(m.openLabel||ct("திறங்க →","Open →"))}</button>`:""}</div></div>`).join("")}
     </div>
     <div class="ai-composer">
       <span class="ai-composer-robot" aria-hidden="true">${aiRobotSVG()}</span>
@@ -2519,6 +2983,7 @@ function garbleFix(s){
     [/\b(owneru|founderu|yaar senja|yaaru senja|senjavanga)\b/g," owner founder யார் செய்தது "],
     [/\b(install pannu|app download|download app)\b/g," download install play store "],
     [/\b(daunload)\b/g," download "],
+    [/\b(resum|rezume|resumeu|risume)\b/g," resume "],
     [/\b(indha|intha|indha maasam|intha maasam|maasam|masam)\b/g," இந்த மாதம் "],
     [/\b(motham|motha|totala)\b/g," மொத்தம் total "],
     [/\b(kaatunga|kaattunga|thiranga|thirandhu kaattu)\b/g," காட்டு திற open "],
@@ -2741,11 +3206,22 @@ function bindAI(){
       try{ rec.start(); }catch(e){ aiListening=false; aiRec=null; micVisual(false); startRecording(); }
     };
   }
+  document.querySelectorAll("[data-aiconfirm]").forEach(b=>b.onclick=()=>{
+    const fn=aiConfirmStore[b.dataset.aiconfirm];
+    if(!fn) return;
+    delete aiConfirmStore[b.dataset.aiconfirm];
+    const msg=aiChat.find(m=>m.confirm&&m.confirm.id===b.dataset.aiconfirm);
+    if(msg) msg.confirmDone=true;
+    const doneText=fn();
+    aiChat.push({role:"bot",text:doneText,open:"resume",openLabel:ct("Resume திறங்க →","Open Resume →")});
+    render();
+    const chat=$("#aiChat"); if(chat) chat.scrollTop=chat.scrollHeight;
+  });
   document.querySelectorAll("[data-aiopen]").forEach(b=>b.onclick=()=>{
     const dest=b.dataset.aiopen;
     if(dest.startsWith("item:")){ const [,mod,idx]=dest.split(":"); aiDoAction({kind:"item",mod,index:+idx}); return; }
     if(dest.startsWith("note:")){ aiDoAction({kind:"note",index:+dest.split(":")[1]}); return; }
-    if(["govt","cards","bills","logins","health"].includes(dest)) view={name:"module",mod:dest,query:"",filter:"all",typeFilter:"all"};
+    if(["govt","cards","bills","logins","health","resume"].includes(dest)) view={name:"module",mod:dest,query:"",filter:"all",typeFilter:"all"};
     else if(dest==="emergency") view={name:"emergency",fromLock:false};
     else view={name:dest,mod:null,query:"",filter:"all",typeFilter:"all"};
     render(); const sc=$("#screens .screen"); if(sc) sc.scrollTop=0;
@@ -2768,10 +3244,11 @@ function aiExplainApp(){
 "3. **Bills & Warranties** — ரசீது புகைப்படம், தொகை, காலாவதி நினைவூட்டல்.\n"+
 "4. **Encrypted Logins** — கடவுச்சொற்கள் மறையாக்கத்தில்; OTP ஒருபோதும் சேமிக்கப்படாது.\n"+
 "5. **Health** — இரத்த வகை, மருத்துவ அறிக்கை, மருந்து விவரம்.\n"+
-"6. **Emergency Card** — பெட்டகத்தைத் திறக்காமலே அவசரத் தகவல் மட்டும் தெரியும்; வேறு எதுவும் தெரியாது.\n"+
-"7. **Daily Spend** — தினசரி வரவு–செலவு. வட்ட வரைபடத்தில் **செலவு plum நிறம், வரவு பச்சை நிறம்**, நடுவில் மீதித் தொகை. பிரிவுகளை **Customize**-இல் சேர்க்கலாம், வேண்டாததை மறைக்கலாம்.\n"+
-"8. **Notes** — குறிப்புகள் எழுதலாம், தேடலாம், முக்கியமானதை மேலே நிறுத்தலாம்.\n"+
-"9. **AI** — நான் தான். ஒரே ஒலிவாங்கி, தமிழில் (ta-IN) பேசலாம்; பதில் ஆண் குரலில் சற்று வேகமாக வரும்.\n\n"+
+"6. **Resume / CV** — உங்க resume, family resume; 6 premium template, colour மாத்தலாம், PDF download + share. என்கிட்ட சொன்னா confirm tap-க்கு அப்புறம் நானே update பண்ணுவேன்.\n"+
+"7. **Emergency Card** — பெட்டகத்தைத் திறக்காமலே அவசரத் தகவல் மட்டும் தெரியும்; வேறு எதுவும் தெரியாது.\n"+
+"8. **Daily Spend** — தினசரி வரவு–செலவு. வட்ட வரைபடத்தில் **செலவு plum நிறம், வரவு பச்சை நிறம்**, நடுவில் மீதித் தொகை. பிரிவுகளை **Customize**-இல் சேர்க்கலாம், வேண்டாததை மறைக்கலாம்.\n"+
+"9. **Notes** — குறிப்புகள் எழுதலாம், தேடலாம், முக்கியமானதை மேலே நிறுத்தலாம்.\n"+
+"10. **AI** — நான் தான். ஒரே ஒலிவாங்கி, தமிழில் (ta-IN) பேசலாம்; பதில் ஆண் குரலில் சற்று வேகமாக வரும்.\n\n"+
 "### எப்படிப் பயன்படுத்துவது?\n\n"+
 "1. **Vault**-இல் **+ Add new** தொட்டு ஆவணம் / அட்டை / புகைப்படம் சேருங்க.\n"+
 "2. **Spend**-இல் தினசரி வரவு–செலவைப் போடுங்க.\n"+
@@ -2792,10 +3269,11 @@ function aiExplainApp(){
 "3. **Bills & Warranties** — bill photo, amount, expiry reminder.\n"+
 "4. **Encrypted Logins** — passwords encrypted; OTPs are never stored.\n"+
 "5. **Health** — blood group, medical reports, medicine details.\n"+
-"6. **Emergency Card** — emergency info only, visible without unlocking; nothing else shows.\n"+
-"7. **Daily Spend** — daily income–expense. In the donut chart **expense is plum, income is green**, balance in the centre. Add or hide categories in **Customize**.\n"+
-"8. **Notes** — write, search and pin notes.\n"+
-"9. **AI** — that is me. One mic, speak in Tamil (ta-IN); answers come in a male voice, slightly fast.\n\n"+
+"6. **Resume / CV** — your resume and family resumes; 6 premium templates, colour change, PDF download + share. Tell me and I update it after your confirm tap.\n"+
+"7. **Emergency Card** — emergency info only, visible without unlocking; nothing else shows.\n"+
+"8. **Daily Spend** — daily income–expense. In the donut chart **expense is plum, income is green**, balance in the centre. Add or hide categories in **Customize**.\n"+
+"9. **Notes** — write, search and pin notes.\n"+
+"10. **AI** — that is me. One mic, speak in Tamil (ta-IN); answers come in a male voice, slightly fast.\n\n"+
 "### How to use it\n\n"+
 "1. In **Vault**, tap **+ Add new** and add a document / card / photo.\n"+
 "2. In **Spend**, add daily income–expense.\n"+
@@ -2975,6 +3453,14 @@ function aiUndoLast(){
       text:ct(`## ↩️ நீக்கிட்டேன்\n\n${gone.type==="income"?"வரவு":"செலவு"} **${inr(gone.amount)}** • ${gone.category} பதிவு நீக்கப்பட்டது.\n\n**இந்த மாத மீதி:** ${bal<0?"−":""}${inr(bal)}`,
         `## ↩️ Removed\n\n${gone.type==="income"?"Income":"Expense"} **${inr(gone.amount)}** • ${gone.category} entry removed.\n\n**Balance this month:** ${bal<0?"−":""}${inr(bal)}`)};
   }
+  if(last.kind==="resume"){
+    const ri=data.resume.findIndex(x=>x._id===last.id);
+    if(ri<0) return {role:"bot",text:ct("அந்த profile ஏற்கனவே இல்லை.","That profile is already gone.")};
+    data.resume[ri]=last.snapshot; saveState();
+    return {role:"bot",open:"resume",openLabel:ct("Resume திறங்க →","Open Resume →"),
+      text:ct(`## ↩️ பழையபடி மாத்திட்டேன்\n\n**${last.name||""}** resume update திரும்ப எடுத்தாச்சு.`,
+        `## ↩️ Put back\n\nThe resume update for **${last.name||""}** has been undone.`)};
+  }
   const i=notes.findIndex(n=>n._id===last.id);
   if(i<0) return {role:"bot",text:ct("அந்தக் குறிப்பு ஏற்கனவே இல்லை.","That note is already gone.")};
   const gone=notes[i];
@@ -2984,6 +3470,150 @@ function aiUndoLast(){
     text:ct(`## ↩️ நீக்கிட்டேன்\n\nகுறிப்பு **${gone.title||""}** நீக்கப்பட்டது.`,
       `## ↩️ Removed\n\nNote **${gone.title||""}** removed.`)};
 }
+/* ===== AI Resume actions (31 Dec 2026, Mohamed): the AI updates the
+   resume only after a confirm tap in chat. Nothing is guessed: what
+   will change is shown first, undo restores the exact old profile.
+   Resume content stays on this phone (local answer, never Gemini). */
+const aiConfirmStore = {};
+function aiResumePick(q){
+  const list=data.resume||[];
+  if(!list.length) return {index:-1};
+  const named=list.findIndex(r=>r.name && q.includes(String(r.name).toLowerCase().split(/\s+/)[0]));
+  if(named>=0) return {index:named};
+  if(list.length===1) return {index:0};
+  return {index:-2, names:list.map(r=>r.name)};
+}
+function aiResumePropose(index,descTa,descEn,mutate){
+  const r=data.resume[index]; if(!r) return null;
+  const id="cv"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  aiConfirmStore[id]=()=>{
+    const cur=data.resume.find(x=>x._id===r._id) || data.resume[index];
+    if(!cur) return ct("அந்த profile இப்போ இல்ல.","That profile is gone now.");
+    const snapshot=JSON.parse(JSON.stringify(cur));
+    mutate(cur);
+    cur.updatedAt=Date.now();
+    saveState();
+    aiLastAction={kind:"resume",id:cur._id,snapshot,name:cur.name};
+    return ct(`## ✅ Resume update ஆச்சு\n\n**${cur.name}** — ${descTa}\n\nதவறாக இருந்தால் “undo” என்று சொல்லுங்க, பழையபடி மாத்திடுவேன்.`,
+      `## ✅ Resume updated\n\n**${cur.name}** — ${descEn}\n\nIf that was wrong, say “undo” and I will put it back.`);
+  };
+  return {role:"bot",open:"resume",openLabel:ct("Resume திறங்க →","Open Resume →"),
+    confirm:{id,label:ct("✅ சரி, update பண்ணுங்க","✅ Yes, update it")},
+    text:ct(`## 📄 Resume update — உறுதி பண்ணுங்க\n\n**${r.name}** profile-ல இதை மாத்தட்டுமா?\n\n- ${descTa}\n\nகீழ **சரி** button தொட்டா மட்டும் தான் save ஆகும். வேண்டாம்னா தொடாதீங்க.`,
+      `## 📄 Resume update — please confirm\n\nShall I change this in **${r.name}**'s profile?\n\n- ${descEn}\n\nIt saves only when you tap **Yes** below. If not, just leave it.`)};
+}
+function aiResumeAnswer(q,raw){
+  if(!aiHas(q,"resume","ரெஸ்யூம்","ரிசியூம்"," cv ","cv-","cv ","சிவி")) return null;
+  const ask=(ta,en,extra)=>({role:"bot",text:ct(ta,en),...(extra||{})});
+  const list=data.resume||[];
+  const pick=aiResumePick(q);
+  const cleanTail=v=>String(v||"").replace(/\s*(add|சேர்|சேர்த்து|போடு|update|மாத்து|pannunga|pannu|பண்ணுங்க|பண்ணு|please)\s*$/i,"").trim();
+  /* create / open form */
+  if(aiHas(q,"புது","new","create","உருவாக்க") && aiHas(q,"profile","resume","cv","ரெஸ்யூம்")){
+    return ask("## 📄 புது Resume Profile\n\nForm திறக்கிறேன் — பேர், வேலை, education, experience, skills fill பண்ணி **Save** தொடுங்க. Family ஒவ்வொருத்தருக்கும் தனி profile வைக்கலாம்.",
+      "## 📄 New Resume Profile\n\nOpening the form — fill name, job, education, experience and skills, then tap **Save**. Keep a separate profile for each family member.",
+      {open:"resume",openLabel:ct("Resume திறங்க →","Open Resume →"),action:{kind:"resumeEdit",index:null}});
+  }
+  if(!list.length){
+    return ask("## 📄 இன்னும் Resume profile இல்ல\n\nVault → **Resume / CV**-ல முதல் profile உருவாக்குங்க. அப்புறம் என்கிட்ட “resume-ல skill add பண்ணு …”, “புது job add பண்ணு …”னு சொன்னா, confirm tap-க்கு அப்புறம் நானே update பண்ணுவேன்.",
+      "## 📄 No resume profile yet\n\nCreate the first profile in Vault → **Resume / CV**. After that, tell me “add a skill to my resume …” or “add a new job …” and I will update it after your confirm tap.",
+      {open:"resume",openLabel:ct("Resume திறங்க →","Open Resume →"),action:{kind:"resumeEdit",index:null}});
+  }
+  if(pick.index===-2 && aiHas(q,"add","சேர்","update","மாத்து","change")){
+    return ask(`## 📄 எந்த profile?\n\n${pick.names.map((n,i)=>`${i+1}. **${n}**`).join("\n")}\n\nபேர் சேர்த்து மறுபடி சொல்லுங்க — உதாரணம்: “${pick.names[0]} resume-ல skill add பண்ணு Excel”.`,
+      `## 📄 Which profile?\n\n${pick.names.map((n,i)=>`${i+1}. **${n}**`).join("\n")}\n\nSay it again with the name — for example: “Add Excel skill to ${pick.names[0]}'s resume”.`);
+  }
+  const idx=pick.index>=0?pick.index:0;
+  const r=list[idx];
+  /* template / colour change */
+  const tplHit=CV_TEMPLATES.find(tpl=>q.includes(tpl.id)||q.includes(tpl.name[1].toLowerCase()));
+  if(aiHas(q,"template","design","style","டெம்ப்ளேட்") && tplHit){
+    return aiResumePropose(idx,`Template: **${tplHit.name[0]}**`,`Template: **${tplHit.name[1]}**`,
+      cur=>{ cur.template=tplHit.id; });
+  }
+  const colHit=Object.entries(CV_COLOURS).find(([k,c])=>q.includes(k)||q.includes(c.label[0]));
+  if(aiHas(q,"colour","color","நிறம்","கலர்") && colHit){
+    return aiResumePropose(idx,`Colour: **${colHit[1].label[0]}**`,`Colour: **${colHit[1].label[1]}**`,
+      cur=>{ cur.colour=colHit[0]; });
+  }
+  /* skill add */
+  let m=String(raw||"").match(/(?:add|சேர்|சேர்த்து|போடு)\s+(.+?)\s*(?:skill|திறமை)\b/i)
+      || String(raw||"").match(/(?:skill|skills|திறமை)\s*(?:add|சேர்|சேர்த்து|போடு)?\s*[:\-–]?\s*(.+)$/i)
+      || String(raw||"").match(/(.+?)\s*(?:skill|திறமை)\s*(?:add|சேர்|சேர்த்து|போடு)/i);
+  if(m && aiHas(q,"skill","திறமை")){
+    const skill=cleanTail(m[1].replace(/^(resume|cv|ரெஸ்யூம்)[- ]?(ல|இல்)?\s*/i,"")
+      .replace(/\s+(to|in|on)\s+(my\s+)?(resume|cv)$/i,"").replace(/\s+(resume|cv)[- ]?(ல|இல்)$/i,""));
+    if(skill && skill.length<60 && !/^(add|சேர்)$/i.test(skill)){
+      if(cvList(r.skills).some(x=>x.toLowerCase()===skill.toLowerCase()))
+        return ask(`## 📄 ஏற்கனவே இருக்கு\n\n**${skill}** skill **${r.name}** resume-ல ஏற்கனவே இருக்கு.`,
+          `## 📄 Already there\n\n**${skill}** is already in **${r.name}**'s skills.`,
+          {open:"resume",openLabel:ct("Resume திறங்க →","Open Resume →")});
+      return aiResumePropose(idx,`புது skill: **${skill}**`,`New skill: **${skill}**`,
+        cur=>{ cur.skills=[...cvList(cur.skills),skill].join(", "); });
+    }
+  }
+  /* experience / job add: "job add: Role, Company, Period" or "Role at Company" */
+  if(aiHas(q,"job","experience","வேலை") && aiHas(q,"add","சேர்","போடு","புது","new")){
+    let tail=String(raw||"").split(/[:\-–]/).slice(1).join("-").trim();
+    if(!tail){
+      const mm=String(raw||"").match(/(?:job|experience|வேலை)\s*(?:add|சேர்|சேர்த்து|போடு)?\s*(.+)$/i);
+      tail=mm?cleanTail(mm[1]):"";
+    }
+    const parts=tail.split(",").map(x=>x.trim()).filter(Boolean);
+    let role="",company="",period="";
+    if(parts.length>=2){ [role,company,period]=parts; }
+    else if(/\s+at\s+/i.test(tail)){ [role,company]=tail.split(/\s+at\s+/i).map(x=>x.trim()); }
+    else role=tail;
+    if(role){
+      return aiResumePropose(idx,
+        `புது Experience: **${role}**${company?" — "+company:""}${period?" ("+period+")":""}`,
+        `New experience: **${role}**${company?" — "+company:""}${period?" ("+period+")":""}`,
+        cur=>{ cur.experience=[{role,company:company||"",period:period||"",points:""},
+          ...(cur.experience||[]).filter(e=>e&&(e.role||e.company))]; });
+    }
+    return ask("## 💼 புது வேலை — விவரம் சொல்லுங்க\n\nஇப்படி சொல்லுங்க: “resume job add: Warehouse Supervisor, Prystine, 2025 - 2026” — confirm tap-க்கு அப்புறம் சேர்த்துடுவேன்.",
+      "## 💼 New job — tell me the details\n\nSay it like this: “resume job add: Warehouse Supervisor, Prystine, 2025 - 2026” — I will add it after your confirm tap.");
+  }
+  /* education add */
+  if(aiHas(q,"education","படிப்பு","course") && aiHas(q,"add","சேர்","போடு","புது","new")){
+    let tail=String(raw||"").split(/[:\-–]/).slice(1).join("-").trim();
+    if(!tail){
+      const mm=String(raw||"").match(/(?:education|படிப்பு|course)\s*(?:add|சேர்|சேர்த்து|போடு)?\s*(.+)$/i);
+      tail=mm?cleanTail(mm[1]):"";
+    }
+    const parts=tail.split(",").map(x=>x.trim()).filter(Boolean);
+    if(parts.length && parts[0]){
+      const [course,school,year]=parts;
+      return aiResumePropose(idx,
+        `புது Education: **${course}**${school?" — "+school:""}${year?" ("+year+")":""}`,
+        `New education: **${course}**${school?" — "+school:""}${year?" ("+year+")":""}`,
+        cur=>{ cur.education=[...(cur.education||[]).filter(e=>e&&(e.course||e.school)),
+          {course,school:school||"",year:year||"",score:""}]; });
+    }
+    return ask("## 🎓 Education — விவரம் சொல்லுங்க\n\nஇப்படி சொல்லுங்க: “resume education add: B.Com, ABC College, 2016 - 2019”.",
+      "## 🎓 Education — tell me the details\n\nSay it like this: “resume education add: B.Com, ABC College, 2016 - 2019”.");
+  }
+  /* objective / title / phone / email / city update */
+  const setMatch=String(raw||"").match(/(objective|title|phone|mobile|email|city|ஊர்)\s*(?:update|மாத்து|change|set)?\s*[:\-–]\s*(.+)$/i);
+  if(setMatch){
+    const fieldMap={objective:"objective",title:"title",phone:"phone",mobile:"phone",email:"email",city:"city","ஊர்":"city"};
+    const field=fieldMap[setMatch[1].toLowerCase()]||"objective";
+    const val=cleanTail(setMatch[2]);
+    if(val) return aiResumePropose(idx,`${field}: **${val}**`,`${field}: **${val}**`,
+      cur=>{ cur[field]=val; });
+  }
+  /* download / share / open / show */
+  if(aiHas(q,"download","pdf","share","அனுப்பு","பதிவிறக்க")){
+    return ask(`## 📄 ${r.name} — Resume\n\nTemplate, colour மாத்தி, **PDF Download / Share** பண்ண preview திறக்கிறேன்.`,
+      `## 📄 ${r.name} — Resume\n\nOpening the preview — change template/colour, then **Download PDF / Share**.`,
+      {open:"resume",openLabel:ct("Resume திறங்க →","Open Resume →"),action:{kind:"resumeView",index:idx}});
+  }
+  /* explain / how */
+  return ask(`## 📄 Resume / CV\n\nVault-ல **Resume / CV** module-ல உங்க resume-ம் family resume-ம் இருக்கு — இப்போ **${list.length} profile**: ${list.map(x=>"**"+x.name+"**").join(", ")}.\n\n### நான் என்ன update பண்ணுவேன்?\n\n- “resume-ல skill add பண்ணு Excel”\n- “resume job add: Supervisor, Company, 2025 - 2026”\n- “resume education add: B.Com, College, 2019”\n- “resume template side panel” / “resume colour green”\n\nஎல்லாம் **confirm tap-க்கு அப்புறம் தான்** save ஆகும். Template gallery-ல **6 premium template** (All / Professional / Modern), colour dot தொட்டா நிறம் மாறும், **PDF download + share** உண்டு. Resume தகவல் வெளியே போகாது — encrypted-ஆ இந்த phone + cloud-ல மட்டும்.`,
+    `## 📄 Resume / CV\n\nYour resume and family resumes are in Vault → **Resume / CV** — **${list.length} profile(s)** now: ${list.map(x=>"**"+x.name+"**").join(", ")}.\n\n### What can I update?\n\n- “Add Excel skill to my resume”\n- “Resume job add: Supervisor, Company, 2025 - 2026”\n- “Resume education add: B.Com, College, 2019”\n- “Resume template side panel” / “Resume colour green”\n\nEverything saves only **after your confirm tap**. The gallery has **6 premium templates** (All / Professional / Modern), colour dots change the colour, and **PDF download + share** are built in. Resume data never leaves — encrypted on this phone + cloud only.`,
+    {open:"resume",openLabel:ct("Resume திறங்க →","Open Resume →")});
+}
+
 function aiActionAnswer(q,raw){
   const ask=(ta,en)=>({role:"bot",text:ct(ta,en)});
   /* complete an open clarifying question */
@@ -3009,6 +3639,7 @@ function aiActionAnswer(q,raw){
       aiPending=null; /* unrelated reply: fall through to normal handling */
     }
   }
+  const cvAns=aiResumeAnswer(q,raw); if(cvAns) return cvAns;
   /* undo / delete last AI-added */
   if(/\bundo\b/.test(q)||aiHas(q,"கடைசியாகச் சேர்த்த","கடைசியா சேர்த்த","last add","delete last","remove last")
      ||(aiHas(q,"கடைசி","last")&&aiHas(q,"நீக்கு","அழி","delete","remove","திரும்ப எடு")))
@@ -3086,8 +3717,8 @@ function aiKnowledgeAnswer(q){
       "spend",ct("Spend திறங்க →","Open Spend →"));
   /* module list */
   if(aiHas(q,"module","பகுதிகள்","என்னென்ன") || (aiHas(q,"vault","பெட்டக") && aiHas(q,"என்ன இருக்கு","என்ன உள்ளது","what is inside")))
-    return help("## பெட்டகத்தின் பகுதிகள்\n\n1. **Govt Proofs** — Aadhaar, PAN, Ration Card, Licence, RC, Passport\n2. **Cards** — வங்கி அட்டைகள், எண் மறைத்து\n3. **Bills & Warranties** — ரசீது, காலாவதி நினைவூட்டல்\n4. **Encrypted Logins** — கடவுச்சொற்கள் மறையாக்கத்தில், OTP சேமிக்காது\n5. **Health** — இரத்த வகை, அறிக்கை, மருந்து\n6. **Emergency Card** — திறக்காமலே அவசரத் தகவல் மட்டும்\n\nஅதோடு **Daily Spend**, **Notes**, **AI**-யும் உண்டு.",
-      "## Vault modules\n\n1. **Govt Proofs** — Aadhaar, PAN, Ration Card, Licence, RC, Passport\n2. **Cards** — bank cards, number masked\n3. **Bills & Warranties** — receipts, expiry reminders\n4. **Encrypted Logins** — passwords encrypted, OTPs never stored\n5. **Health** — blood group, reports, medicine\n6. **Emergency Card** — emergency info only, without unlocking\n\nPlus **Daily Spend**, **Notes** and **AI**.",
+    return help("## பெட்டகத்தின் பகுதிகள்\n\n1. **Govt Proofs** — Aadhaar, PAN, Ration Card, Licence, RC, Passport\n2. **Cards** — வங்கி அட்டைகள், எண் மறைத்து\n3. **Bills & Warranties** — ரசீது, காலாவதி நினைவூட்டல்\n4. **Encrypted Logins** — கடவுச்சொற்கள் மறையாக்கத்தில், OTP சேமிக்காது\n5. **Health** — இரத்த வகை, அறிக்கை, மருந்து\n6. **Resume / CV** — resume profile, template, PDF\n7. **Emergency Card** — திறக்காமலே அவசரத் தகவல் மட்டும்\n\nஅதோடு **Daily Spend**, **Notes**, **AI**-யும் உண்டு.",
+      "## Vault modules\n\n1. **Govt Proofs** — Aadhaar, PAN, Ration Card, Licence, RC, Passport\n2. **Cards** — bank cards, number masked\n3. **Bills & Warranties** — receipts, expiry reminders\n4. **Encrypted Logins** — passwords encrypted, OTPs never stored\n5. **Health** — blood group, reports, medicine\n6. **Resume / CV** — resume profiles, templates, PDF\n7. **Emergency Card** — emergency info only, without unlocking\n\nPlus **Daily Spend**, **Notes** and **AI**.",
       "home",ct("பெட்டகத்தைத் திறங்க →","Open Vault →"));
   /* Emergency explained (not the blood-group lookup) */
   if(aiHas(q,"emergency","அவசர") && aiHas(q,"என்ன","எப்படி","what","how","விளக்க") && !aiHas(q,"blood","இரத்த","contact","எண்"))
@@ -3188,8 +3819,16 @@ function aiDoAction(action){
           if(img) setTimeout(()=>img.click(),650); } } },80);
     return;
   }
+  if(action.kind==="resumeView"){
+    view={name:"module",mod:"resume",query:"",filter:"all",typeFilter:"all"};
+    render(); setTimeout(()=>openResumeView(action.index),120); return;
+  }
+  if(action.kind==="resumeEdit"){
+    view={name:"module",mod:"resume",query:"",filter:"all",typeFilter:"all"};
+    render(); setTimeout(()=>openResumeEdit(action.index),120); return;
+  }
   if(action.kind==="view"){
-    if(["govt","cards","bills","logins","health"].includes(action.dest))
+    if(["govt","cards","bills","logins","health","resume"].includes(action.dest))
       view={name:"module",mod:action.dest,query:"",filter:"all",typeFilter:"all"};
     else if(action.dest==="emergency") view={name:"emergency",fromLock:false};
     else view={name:action.dest,mod:null,query:"",filter:"all",typeFilter:"all"};
@@ -3302,9 +3941,9 @@ function aiAnswer(raw){
   }
   /* vault counts */
   if(aiHas(q,"மொத்தம்","how many","count","items","vault-ல","vault la")){
-    const total=["govt","cards","bills","logins","health"].reduce((a,m)=>a+(data[m]||[]).length,0);
-    return {role:"bot",text:ct(`## பெட்டகத்தில் மொத்தம் ${total} பொருட்கள்\n\n- **Govt Proofs:** ${data.govt.length}\n- **Cards:** ${data.cards.length}\n- **Bills & Warranties:** ${data.bills.length}\n- **Encrypted Logins:** ${data.logins.length}\n- **Health:** ${data.health.length}\n- **Notes:** ${notes.length}\n- **Spend பதிவுகள்:** ${spend.length}`,
-      `## ${total} items in your Vault\n\n- **Govt Proofs:** ${data.govt.length}\n- **Cards:** ${data.cards.length}\n- **Bills & Warranties:** ${data.bills.length}\n- **Encrypted Logins:** ${data.logins.length}\n- **Health:** ${data.health.length}\n- **Notes:** ${notes.length}\n- **Spend entries:** ${spend.length}`),
+    const total=["govt","cards","bills","logins","health","resume"].reduce((a,m)=>a+(data[m]||[]).length,0);
+    return {role:"bot",text:ct(`## பெட்டகத்தில் மொத்தம் ${total} பொருட்கள்\n\n- **Govt Proofs:** ${data.govt.length}\n- **Cards:** ${data.cards.length}\n- **Bills & Warranties:** ${data.bills.length}\n- **Encrypted Logins:** ${data.logins.length}\n- **Health:** ${data.health.length}\n- **Resume / CV:** ${(data.resume||[]).length}\n- **Notes:** ${notes.length}\n- **Spend பதிவுகள்:** ${spend.length}`,
+      `## ${total} items in your Vault\n\n- **Govt Proofs:** ${data.govt.length}\n- **Cards:** ${data.cards.length}\n- **Bills & Warranties:** ${data.bills.length}\n- **Encrypted Logins:** ${data.logins.length}\n- **Health:** ${data.health.length}\n- **Resume / CV:** ${(data.resume||[]).length}\n- **Notes:** ${notes.length}\n- **Spend entries:** ${spend.length}`),
       open:"home",openLabel:ct("பெட்டகத்தைத் திறங்க →","Open Vault →")};
   }
   /* general app help (local knowledge, no API needed) */
@@ -3395,14 +4034,14 @@ function render(){
     let results = "";
     const filterChips = `<div class="chiprow">` +
       [["all",t("filterAll")],["govt",L[lang].mod.govt[0]],["cards",L[lang].mod.cards[0]],
-       ["bills",L[lang].mod.bills[0]],["logins",L[lang].mod.logins[0]],["health",L[lang].mod.health[0]]]
+       ["bills",L[lang].mod.bills[0]],["logins",L[lang].mod.logins[0]],["health",L[lang].mod.health[0]],["resume",L[lang].mod.resume[0]]]
       .map(([id,label])=>`<button class="fchip ${view.filter===id?"on":""}" data-filter="${id}">${label}</button>`).join("") + `</div>`;
     if(q || view.filter!=="all"){
       const hits = [];
-      ["govt","cards","bills","logins","health"].forEach(mod=>{
+      ["govt","cards","bills","logins","health","resume"].forEach(mod=>{
         if(view.filter!=="all" && view.filter!==mod) return;
         orderedEntries(data[mod]).forEach(([it,i])=>{
-          const hay=(it.name+" "+(it.sub||"")+" "+inferType(mod,it)+" "+(it.detail||"")+" "+(it.date||"")).toLowerCase();
+          const hay=(it.name+" "+(it.sub||"")+(mod==="resume"?" resume cv "+(it.title||"")+" "+(it.skills||""):" "+inferType(mod,it))+" "+(it.detail||"")+" "+(it.date||"")).toLowerCase();
           if(!q || hay.includes(q)) hits.push([mod,it,i]);
         });
       });
@@ -3418,6 +4057,16 @@ function render(){
       <div class="grid">${MODS.map(moduleCard).join("")}</div>
       <button class="btn primary block" style="margin-top:16px" data-add="govt">${t("add")}</button>
       <div class="legal">${t("legal")}</div>
+    </section>`;
+  } else if(view.name==="module" && view.mod==="resume"){
+    const [title,desc] = L[lang].mod.resume;
+    html = `<section class="screen on">
+      <div class="back-row"><button type="button" class="back-btn" data-nav="home" aria-label="Back / பின்னாடி" title="Back / பின்னாடி">←</button>
+        <div><h2>${title}</h2><p>${desc}</p></div></div>
+      <div class="reminder" style="margin:0 0 14px"><span>📄</span><span>${ct("உங்க resume-ம் family resume-ம் இங்கேயே. Template + colour மாத்தலாம், PDF download / share பண்ணலாம். AI-கிட்ட சொன்னாலும் update பண்ணும்.","Your resume and family resumes live here. Change template + colour, download / share PDF. The AI can update it too.")}</span></div>
+      ${data.resume.length ? orderedEntries(data.resume).map(([r,i])=>cvProfileCard(r,i)).join("")
+        : `<div class="empty">${ct("இன்னும் resume profile இல்ல. கீழ button-ல முதல் profile உருவாக்குங்க.","No resume profile yet. Create your first profile with the button below.")}</div>`}
+      <button class="btn primary block" data-cvadd="1">${ct("＋ புது Resume Profile","＋ New Resume Profile")}</button>
     </section>`;
   } else if(view.name==="module"){
     const mod = view.mod, [title,desc] = L[lang].mod[mod];
@@ -3560,12 +4209,13 @@ function render(){
   if(da) da.onclick = async () => {
     if(!confirm(t("confirmDelete"))) return;
     try{ if(cloud.session){ const c=await cloudClient(); await c.deleteAll(cloud.session.user_id); } }catch(e){}
-    data={govt:[],cards:[],bills:[],logins:[],health:[],emergency:[]}; notes=[]; spend=[]; spendCats={custom:[],hidden:[],_v:0}; EMG={name:"",blood:"",allergies:"",insurance:"",c1:["",""],c2:["",""]};
+    data={govt:[],cards:[],bills:[],logins:[],health:[],resume:[],emergency:[]}; notes=[]; spend=[]; spendCats={custom:[],hidden:[],_v:0}; EMG={name:"",blood:"",allergies:"",insurance:"",c1:["",""],c2:["",""]};
     profile=null; cloud={session:null,dek:null,lastSync:0};
     ["dv_profile","dv_pin_hash","dv_pin_salt","dv_webauthn","dv_cloud_session","dv_dek_pin","dv_tombstones","dv_cloud_profile","dv_cloud_prompt","dv_emg"].forEach(k=>store.remove(k));
     idb.clear(); toast(t("deletedAll")); showLock();
   };
   bindDynamic();
+  bindResume();
   if(view.name==="spend") bindSpend();
   if(view.name==="ai") bindAI();
   resetIdle();
@@ -4071,7 +4721,7 @@ function cloudErrText(e){
 }
 function newId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
 function ensureIds(){
-  ["govt","cards","bills","logins","health"].forEach(mod=>data[mod].forEach(it=>{ if(!it._id) it._id=newId(); }));
+  ["govt","cards","bills","logins","health","resume"].forEach(mod=>(data[mod]||[]).forEach(it=>{ if(!it._id) it._id=newId(); }));
   notes.forEach(n=>{ if(!n._id) n._id=newId(); });
   spend.forEach(e=>{ if(!e._id) e._id=newId(); });
 }
@@ -4084,7 +4734,7 @@ function addTombstone(clientId){
 function collectEntries(){
   ensureIds();
   const out=[{client_id:"meta:profile", obj:{kind:"meta", profile:profile||{}, emg:EMG, spendCats}, ref:null}];
-  ["govt","cards","bills","logins","health"].forEach(mod=>data[mod].forEach(it=>
+  ["govt","cards","bills","logins","health","resume"].forEach(mod=>(data[mod]||[]).forEach(it=>
     out.push({client_id:"item:"+it._id, obj:{kind:"item", mod, item:it}, ref:it})));
   notes.forEach(n=>out.push({client_id:"note:"+n._id, obj:{kind:"note", note:n}, ref:n}));
   spend.forEach(e=>out.push({client_id:"spend:"+e._id, obj:{kind:"spend", entry:e}, ref:e}));
@@ -4142,8 +4792,8 @@ async function cloudPullMerge(){
     if(row.deleted){
       if(local && local.ref && row.version >= localV){
         if(obj.kind==="deleted" || true){
-          ["govt","cards","bills","logins","health"].forEach(mod=>{
-            const i=data[mod].findIndex(x=>"item:"+x._id===row.client_id);
+          ["govt","cards","bills","logins","health","resume"].forEach(mod=>{
+            const i=(data[mod]||[]).findIndex(x=>"item:"+x._id===row.client_id);
             if(i>=0){ data[mod].splice(i,1); changed++; } });
           const ni=notes.findIndex(x=>"note:"+x._id===row.client_id);
           if(ni>=0){ notes.splice(ni,1); changed++; }
@@ -4855,7 +5505,7 @@ document.querySelectorAll(".langBtn").forEach(b=>b.onclick=()=>setLang(b.dataset
 (async()=>{
   await idb.open();
   const saved=await idb.get("state");
-  if(saved && saved.data){ data={govt:[],cards:[],bills:[],logins:[],health:[],emergency:[],...saved.data}; ["govt","cards","bills","logins","health","emergency"].forEach(m=>{ if(!Array.isArray(data[m])) data[m]=[]; }); notes=saved.notes||[]; spend=saved.spend||[]; if(saved.spendCats) spendCats={custom:saved.spendCats.custom||[],hidden:saved.spendCats.hidden||[],_v:saved.spendCats._v||0}; removeDemoSeed(); }
+  if(saved && saved.data){ data={govt:[],cards:[],bills:[],logins:[],health:[],resume:[],emergency:[],...saved.data}; ["govt","cards","bills","logins","health","resume","emergency"].forEach(m=>{ if(!Array.isArray(data[m])) data[m]=[]; }); notes=saved.notes||[]; spend=saved.spend||[]; if(saved.spendCats) spendCats={custom:saved.spendCats.custom||[],hidden:saved.spendCats.hidden||[],_v:saved.spendCats._v||0}; removeDemoSeed(); }
   else saveState();
   handleMagicLinkReturn();
   render(); drawPin(); renderAuth();
