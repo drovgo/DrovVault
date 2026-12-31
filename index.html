@@ -1433,6 +1433,19 @@ html[data-mode="dark"] .resume-row{background:rgba(255,255,255,.05)}
 .cv-dots{display:flex;gap:11px;align-items:center;margin:8px 0 14px;flex-wrap:wrap}
 .cv-dot{width:36px;height:36px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.14),0 8px 16px rgba(0,0,0,.16);cursor:pointer;padding:0}
 .cv-dot.on{outline:3px solid var(--gold);outline-offset:2px}
+.cv-wrap{cursor:zoom-in;position:relative}
+.cv-wrap .cv-zoomhint{position:absolute;right:10px;bottom:10px;background:rgba(28,13,38,.82);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.cv-btnrow{display:flex;gap:10px}.cv-btnrow .btn{flex:1}
+.cv-fullbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 10px}
+.cv-fullbar .btn{padding:9px 13px}
+.cv-zoomval{font-weight:900;min-width:52px;text-align:center}
+.cv-full-scroll{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;max-height:68dvh;border-radius:16px;border:1.6px solid #e7def2;background:linear-gradient(145deg,#f6f1fb,#fff);box-shadow:inset 0 1px 0 #fff,0 14px 30px rgba(70,55,110,.14);padding:10px}
+.cv-full-stage{position:relative;margin:0 auto}
+.cv-full-page{width:794px;min-height:1123px;transform-origin:top left;box-shadow:0 10px 28px rgba(40,25,70,.20);border-radius:4px}
+.cv-full-page .cv-page{min-height:1123px;font-size:15px;padding:44px 46px}
+.cv-full-page .cv-page h1{font-size:30px}
+.cv-full-page .cv-page h2{font-size:15px}
+
 .ai-confirm{display:block;margin-top:11px;border:0;border-radius:13px;padding:11px 16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#0e7a4a,#0b5c38);box-shadow:0 4px 0 rgba(11,92,56,.35),0 12px 22px rgba(14,122,74,.25);cursor:pointer}
 .ai-confirm:disabled{opacity:.55}
 </style>
@@ -2374,7 +2387,7 @@ function openResumeView(index){
   const shown=CV_TEMPLATES.filter(tpl=>cvGalleryCat==="all"||tpl.cat===cvGalleryCat);
   $("#sheet").innerHTML=`<h3>📄 ${esc(r.name||"Resume")}</h3>
     <p class="sub">${ct("Template தேர்ந்தெடுங்க, colour dot தொட்டா நிறம் மாறும். PDF download / share கீழ இருக்கு.","Pick a template, tap a colour dot to change the colour. PDF download / share is below.")}</p>
-    <div class="cv-wrap">${cvPageHTML(r)}</div>
+    <div class="cv-wrap" id="cvPreviewTap" role="button" aria-label="View CV full">${cvPageHTML(r)}<span class="cv-zoomhint">🔍 ${ct("Full view","Full view")}</span></div>
     <div class="chiprow">${cats.map(([id,label])=>`<button type="button" class="fchip ${cvGalleryCat===id?"on":""}" data-cvcat="${id}">${label}</button>`).join("")}</div>
     <div class="cv-gallery">${shown.map(tpl=>`<button type="button" class="cv-thumb ${r.template===tpl.id?"on":""}" data-cvtpl="${tpl.id}">
       <span class="cv-mini" style="display:block">${cvMiniHTML(tpl,r.colour)}</span>
@@ -2383,20 +2396,73 @@ function openResumeView(index){
     <div class="cv-dots">${Object.entries(CV_COLOURS).map(([key,c])=>
       `<button type="button" class="cv-dot ${r.colour===key?"on":""}" data-cvcolour="${key}" aria-label="${esc(c.label[ta?0:1])}" title="${esc(c.label[ta?0:1])}" style="background:linear-gradient(145deg,${c.main},${c.dark})"></button>`).join("")}
       <b>${esc(cvColour(r).label[ta?0:1])}</b></div>
-    <button class="btn primary block" id="cvPdfBtn">${ct("⬇ PDF Download பண்ணுங்க","⬇ Download PDF")}</button>
+    <div class="cv-btnrow"><button class="btn block" id="cvFullBtn">👁 ${ct("View CV","View CV")}</button><button class="btn primary block" id="cvPdfBtn">${ct("⬇ PDF Download","⬇ Download PDF")}</button></div>
     <button class="btn block" style="margin-top:10px" id="cvShareBtn">${ct("↗ Share பண்ணுங்க (WhatsApp / Email)","↗ Share (WhatsApp / Email)")}</button>
     <button class="btn block" style="margin-top:10px" id="cvEditBtn">${t("edit")}</button>
     <button class="btn block" style="margin-top:10px" id="cvCloseBtn">${t("cancel")}</button>`;
   $("#modal").classList.add("on");
   $("#cvCloseBtn").onclick=closeModal;
   $("#cvPdfBtn").onclick=()=>cvDownloadPdf(index);
+  $("#cvFullBtn").onclick=()=>openResumeFull(index);
+  const pv=$("#cvPreviewTap"); if(pv) pv.onclick=()=>openResumeFull(index);
   $("#cvShareBtn").onclick=()=>cvShare(index);
   $("#cvEditBtn").onclick=()=>openResumeEdit(index);
   document.querySelectorAll("[data-cvcat]").forEach(b=>b.onclick=()=>{ cvGalleryCat=b.dataset.cvcat; openResumeView(index); });
   document.querySelectorAll("[data-cvtpl]").forEach(b=>b.onclick=()=>{
-    r.template=b.dataset.cvtpl; r.updatedAt=Date.now(); saveState(); openResumeView(index); });
+    r.template=b.dataset.cvtpl; r.updatedAt=Date.now(); saveState(); openResumeFull(index); });
   document.querySelectorAll("[data-cvcolour]").forEach(b=>b.onclick=()=>{
     r.colour=b.dataset.cvcolour; r.updatedAt=Date.now(); saveState(); openResumeView(index); });
+}
+
+/* ---- full A4 View CV: zoom + scroll, colour live ---- */
+let cvZoom=null;
+function openResumeFull(index){
+  const r=data.resume[index]; if(!r) return;
+  const ta=lang==="ta";
+  const tpl=CV_TEMPLATES.find(t=>t.id===r.template)||CV_TEMPLATES[0];
+  $("#sheet").innerHTML=`<h3>👁 ${esc(r.name||"Resume")} — ${esc(tpl.name[ta?0:1])}</h3>
+    <p class="sub">${ct("Full A4 view. Zoom button / pinch பண்ணி பெருசா பாருங்க, scroll பண்ணி கீழ பாருங்க. Colour dot தொட்டா preview உடனே மாறும்.","Full A4 view. Use the zoom buttons or pinch, and scroll to see the rest. Tap a colour dot and the preview updates live.")}</p>
+    <div class="cv-fullbar">
+      <button type="button" class="btn" id="cvBackBtn">← ${ct("Template","Templates")}</button>
+      <button type="button" class="btn" id="cvZoomOut" aria-label="Zoom out">−</button>
+      <span class="cv-zoomval" id="cvZoomVal">100%</span>
+      <button type="button" class="btn" id="cvZoomIn" aria-label="Zoom in">＋</button>
+      <button type="button" class="btn" id="cvZoomFit">${ct("Fit","Fit")}</button>
+    </div>
+    <div class="cv-dots" style="margin:2px 0 10px">${Object.entries(CV_COLOURS).map(([key,c])=>
+      `<button type="button" class="cv-dot ${r.colour===key?"on":""}" data-cvfullcolour="${key}" aria-label="${esc(c.label[ta?0:1])}" title="${esc(c.label[ta?0:1])}" style="background:linear-gradient(145deg,${c.main},${c.dark})"></button>`).join("")}
+      <b>${esc(cvColour(r).label[ta?0:1])}</b></div>
+    <div class="cv-full-scroll" id="cvFullScroll"><div class="cv-full-stage" id="cvFullStage">
+      <div class="cv-full-page" id="cvFullPage">${cvPageHTML(r)}</div>
+    </div></div>
+    <div class="cv-btnrow" style="margin-top:12px"><button class="btn block" id="cvFullEdit">${t("edit")}</button><button class="btn primary block" id="cvFullPdf">⬇ ${ct("PDF Download","Download PDF")}</button></div>
+    <button class="btn block" style="margin-top:10px" id="cvFullShare">↗ ${ct("Share பண்ணுங்க (WhatsApp / Email)","Share (WhatsApp / Email)")}</button>
+    <button class="btn block" style="margin-top:10px" id="cvFullClose">${t("cancel")}</button>`;
+  $("#modal").classList.add("on");
+  const scroll=$("#cvFullScroll"), stage=$("#cvFullStage"), page=$("#cvFullPage"), val=$("#cvZoomVal");
+  const fitZoom=()=>Math.max(.28,Math.min(1,(scroll.clientWidth-20)/794));
+  if(cvZoom===null) cvZoom=fitZoom();
+  const applyZoom=()=>{
+    cvZoom=Math.max(.28,Math.min(1.8,cvZoom));
+    page.style.transform=`scale(${cvZoom})`;
+    stage.style.width=(794*cvZoom)+"px";
+    stage.style.height=(Math.max(1123,page.scrollHeight)*cvZoom)+"px";
+    val.textContent=Math.round(cvZoom*100)+"%";
+  };
+  requestAnimationFrame(()=>{ if(cvZoom>fitZoom()+.001 && cvZoom<=1) cvZoom=fitZoom(); applyZoom(); });
+  $("#cvZoomIn").onclick=()=>{ cvZoom+=.15; applyZoom(); };
+  $("#cvZoomOut").onclick=()=>{ cvZoom-=.15; applyZoom(); };
+  $("#cvZoomFit").onclick=()=>{ cvZoom=fitZoom(); applyZoom(); scroll.scrollTo({top:0,left:0}); };
+  page.ondblclick=()=>{ cvZoom=(cvZoom<.9?1:fitZoom()); applyZoom(); };
+  $("#cvBackBtn").onclick=()=>openResumeView(index);
+  $("#cvFullClose").onclick=closeModal;
+  $("#cvFullPdf").onclick=()=>cvDownloadPdf(index);
+  $("#cvFullShare").onclick=()=>cvShare(index);
+  $("#cvFullEdit").onclick=()=>openResumeEdit(index);
+  document.querySelectorAll("[data-cvfullcolour]").forEach(b=>b.onclick=()=>{
+    r.colour=b.dataset.cvfullcolour; r.updatedAt=Date.now(); saveState();
+    openResumeFull(index); /* re-render keeps cvZoom, preview updates live */
+  });
 }
 function bindResume(){
   document.querySelectorAll("[data-cvadd]").forEach(b=>b.onclick=()=>openResumeEdit(null));
